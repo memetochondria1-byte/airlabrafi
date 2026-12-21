@@ -234,7 +234,7 @@ function updateGrabHighlight(){
     const sx=(world.x*.5+.5)*innerWidth, sy=(-world.y*.5+.5)*innerHeight;
     near=Math.hypot(state.cursor.x-sx,state.cursor.y-sy)<105;
   }
-  const intensity=near&&!state.pinch?.8:.25;
+  const intensity=near&&!state.pinch ? .8 : .25;
   redMat.emissiveIntensity=intensity;blueMat.emissiveIntensity=intensity;
   magnet.scale.setScalar(near?1.045:1);
 }
