@@ -256,7 +256,8 @@ function updatePhysics(dt){
   const direction=$('#direction');
   direction.textContent=Math.abs(state.current)<.025?'No induced current':state.current>0?'Current direction: clockwise':'Current direction: counter-clockwise';
   direction.parentElement.classList.toggle('active',Math.abs(state.current)>=.025);
-  needle.rotation.z=THREE.MathUtils.damp(needle.rotation.z,THREE.MathUtils.clamp(state.current*.13,-.65,.65),8,dt);\n  updateTutorialProgress(performance.now());updateGrabHighlight();
+  needle.rotation.z=THREE.MathUtils.damp(needle.rotation.z,THREE.MathUtils.clamp(state.current*.13,-.65,.65),8,dt);
+  updateTutorialProgress(performance.now());updateGrabHighlight();
   magnet.position.x=state.x;
   magnet.position.y=.03+Math.sin(performance.now()*.0014)*.025;
   const pulse=1+Math.min(.08,Math.abs(state.current)*.012);
