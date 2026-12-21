@@ -177,16 +177,37 @@ async function startCamera(){
     $('#enable-camera').disabled=true;$('#camera-toggle').disabled=true;
     state.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
     video.srcObject=state.stream;await video.play();video.classList.add('ready');
-    const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
-    const files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-    state.tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.55,minTrackingConfidence:.55});
+    // Load MediaPipe with a CDN fallback so a single blocked host does not stop camera setup.
+    let vision;
+    try {
+      vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+    } catch (cdnError) {
+      console.warn('jsDelivr MediaPipe import failed; trying unpkg',cdnError);
+      vision=await import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/+esm');
+    }
+    let files;
+    try {
+      files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    } catch (cdnError) {
+      console.warn('jsDelivr MediaPipe WASM failed; trying unpkg',cdnError);
+      files=await vision.FilesetResolver.forVisionTasks('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/wasm');
+    }
+    const modelUrl='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+    const options={runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.55,minTrackingConfidence:.55};
+    try {
+      state.tracker=await vision.HandLandmarker.createFromOptions(files,{...options,baseOptions:{modelAssetPath:modelUrl,delegate:'GPU'}});
+    } catch (gpuError) {
+      console.warn('GPU hand tracking unavailable; retrying on CPU',gpuError);
+      state.tracker=await vision.HandLandmarker.createFromOptions(files,{...options,baseOptions:{modelAssetPath:modelUrl,delegate:'CPU'}});
+    }
     state.cameraOn=true;state.tracking=true;$('#camera-state').classList.add('on');$('#camera-state span').textContent='Camera live';
     $('#camera-toggle').textContent='◉';$('#camera-toggle').setAttribute('aria-label','Stop camera');
     $('#permission-screen').classList.add('hidden');showToast('Camera ready · pinch to grab');
     runHandLoop();
   }catch(error){
     console.error(error);stopCamera();$('#permission-screen').classList.remove('hidden');
-    showToast(error.name==='NotAllowedError'?'Camera permission was denied':'Could not start hand tracking');
+    const reason=error.name==='NotAllowedError'?'Camera permission denied. Allow camera access in Chrome site settings.':error.name==='NotFoundError'?'No camera was found on this device.':error.name==='NotReadableError'?'Camera is busy in another app. Close other camera apps and retry.':error.name==='SecurityError'?'Camera requires a secure HTTPS page.':'Camera setup failed: '+(error.message||error.name||'unknown error');
+    showToast(reason);
     $('#enable-camera').disabled=false;$('#camera-toggle').disabled=false;
   }
 }
