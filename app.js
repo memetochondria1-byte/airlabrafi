@@ -12,7 +12,7 @@ const state = {
   current: 0, emf: 0, previousFlux: 0, lastTime: performance.now(),
   cameraOn: false, tracking: false, tracker: null, stream: null,
   hands: [], pinch: false, wasPinching: false, cursor: null,
-  twoOpen: false, vSince: 0, vLatched: false, lastReset: 0,
+  twoOpen: false, vSince: 0, vLatched: false, lastReset: 0, holdSince: 0,
   tutorial: true, step: 0, lastStepAdvance: 0, dragging: false,
   toastTimer: 0
 };
@@ -158,7 +158,7 @@ function handleHands(hands,now){
   const pinchDist=Math.hypot(primary[4].x-primary[8].x,primary[4].y-primary[8].y);
   const pinching=pinchDist<.052;
   state.cursor={x:screenX,y:screenY,pinch:pinching};
-  if(pinching){setTargetFromScreen(screenX);state.pinch=true;$('#gesture-status').textContent='MAGNET GRABBED · MOVE YOUR HAND';}
+  if(pinching){setTargetFromScreen(screenX);state.pinch=true;$('#gesture-status').textContent='MAGNET GRABBED · MOVE YOUR HAND';if(state.tutorial&&state.step===0)setStep(1);}
   else {state.pinch=false;if(state.wasPinching)$('#gesture-status').textContent='MAGNET RELEASED';}
   state.wasPinching=pinching;
 
@@ -216,6 +216,28 @@ $('#camera-toggle').addEventListener('click',()=>state.cameraOn?stopCamera():sta
 $('#continue-mouse').addEventListener('click',()=>$('#permission-screen').classList.add('hidden'));
 addEventListener('beforeunload',stopCamera);
 
+function updateTutorialProgress(now){
+  if(!state.tutorial)return;
+  if(state.step===1&&Math.abs(state.x)<.72){setStep(2);state.holdSince=now;return;}
+  if(state.step===2){
+    if(Math.abs(state.x)>.9){state.holdSince=now;return;}
+    if(!state.holdSince)state.holdSince=now;
+    if(now-state.holdSince>1400&&Math.abs(state.velocity)<.04){setStep(3);state.holdSince=0;return;}
+  }
+  if(state.step===3&&Math.abs(state.x)>1.45){setStep(4);return;}
+  if(state.step===4&&Math.abs(state.velocity)>1.05){setStep(5);return;}
+}
+function updateGrabHighlight(){
+  let near=false;
+  if(state.cursor){
+    const world=magnet.getWorldPosition(new THREE.Vector3()).project(camera);
+    const sx=(world.x*.5+.5)*innerWidth, sy=(-world.y*.5+.5)*innerHeight;
+    near=Math.hypot(state.cursor.x-sx,state.cursor.y-sy)<105;
+  }
+  const intensity=near&&!state.pinch?.8:.25;
+  redMat.emissiveIntensity=intensity;blueMat.emissiveIntensity=intensity;
+  magnet.scale.setScalar(near?1.045:1);
+}
 function updatePhysics(dt){
   const oldX=state.x;
   const smooth=1-Math.exp(-dt*10);
@@ -234,7 +256,7 @@ function updatePhysics(dt){
   const direction=$('#direction');
   direction.textContent=Math.abs(state.current)<.025?'No induced current':state.current>0?'Current direction: clockwise':'Current direction: counter-clockwise';
   direction.parentElement.classList.toggle('active',Math.abs(state.current)>=.025);
-  needle.rotation.z=THREE.MathUtils.damp(needle.rotation.z,THREE.MathUtils.clamp(state.current*.13,-.65,.65),8,dt);
+  needle.rotation.z=THREE.MathUtils.damp(needle.rotation.z,THREE.MathUtils.clamp(state.current*.13,-.65,.65),8,dt);\n  updateTutorialProgress(performance.now());updateGrabHighlight();
   magnet.position.x=state.x;
   magnet.position.y=.03+Math.sin(performance.now()*.0014)*.025;
   const pulse=1+Math.min(.08,Math.abs(state.current)*.012);
