@@ -32,6 +32,7 @@ function chapterInfo(s){
  return {items:Array.isArray(s[6])?s[6]:[],term:"TOPIC",statusBn:"বিষয়ভিত্তিক টপিক সূচি · পূর্ণ সিলেবাস অডিট বাকি",statusEn:"Topic index only · full syllabus audit pending"};
 }
 function chapters(s){const items=chapterInfo(s).items;return Array.isArray(items)?items.slice():[];}
+// Defensive chapter-list fallback keeps subject cards and search renderable when a curriculum entry is absent.
 function chapterPlural(s){return chapterInfo(s).term==="CHAPTER"?"CHAPTERS":"TOPICS";}
 function chapterSingular(s){return chapterInfo(s).term==="CHAPTER"?"CHAPTER":"TOPIC";}
 function chapterStatus(s){return tr(chapterInfo(s).statusBn,chapterInfo(s).statusEn);}
