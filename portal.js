@@ -95,10 +95,59 @@ function openExperiment(index){
       </aside>
       <div class="faraday-tutorial-strip"><span class="faraday-tutorial-index" id="tutorial-index">01 / 04</span><span id="tutorial-text">${tr("যন্ত্রের অংশগুলো পর্যবেক্ষণ করুন।","Inspect the apparatus and identify its main parts.")}</span><button id="tutorial-next" type="button">${tr("পরের ধাপ","Next step")} →</button></div>
     </section>
+    <section class="lab-observation" aria-label="Experiment observation record" style="display:grid;grid-template-columns:minmax(220px,.8fr) minmax(280px,1.2fr);gap:18px;margin:18px 0;padding:20px;border:1px solid rgba(124,228,199,.18);border-radius:18px;background:rgba(9,27,29,.82)">
+      <div>
+        <div class="faraday-result-label">${tr("পরীক্ষণের ধাপ","EXPERIMENT STEPS")}</div>
+        <h3 style="margin:8px 0 12px;color:#e8fff5">${tr("নিজে করে পর্যবেক্ষণ করুন","Explore and record")}</h3>
+        <ol style="padding-left:22px;color:#b9d5ce;line-height:1.8">
+          <li id="lab-step-one">${tr("যন্ত্রের অংশ পর্যবেক্ষণ করুন","Inspect the apparatus")}</li>
+          <li id="lab-step-two">${tr("একটি পরামিতি পরিবর্তন করুন","Change at least one parameter")}</li>
+          <li id="lab-step-three">${tr("পাঠ পর্যবেক্ষণ খাতায় যোগ করুন","Record the reading")}</li>
+        </ol>
+        <button id="lab-step-observe" type="button" class="faraday-reset-control">${tr("১ · পর্যবেক্ষণ সম্পন্ন","1 · Mark inspected")}</button>
+        <button id="lab-step-adjust" type="button" class="faraday-reset-control">${tr("২ · পরিবর্তন সম্পন্ন","2 · Mark adjusted")}</button>
+        <button id="lab-record-reading" type="button" class="faraday-reset-control" disabled>${tr("৩ · পাঠ যোগ করুন","3 · Add reading")}</button>
+        <p id="lab-step-feedback" aria-live="polite" style="color:#9dc9bb;font-size:12px;margin-top:8px">${tr("ধাপগুলো ক্রমানুসারে সম্পন্ন করুন।","Complete the steps in order.")}</p>
+      </div>
+      <div>
+        <div class="faraday-result-label">${tr("পর্যবেক্ষণ সারণি","OBSERVATION TABLE")}</div>
+        <div style="overflow:auto;margin-top:10px">
+          <table style="width:100%;border-collapse:collapse;color:#d9eee7;font-size:12px">
+            <thead><tr><th style="text-align:left;padding:9px;border-bottom:1px solid #31534c">${tr("পাঠ","Reading")}</th><th style="text-align:left;padding:9px;border-bottom:1px solid #31534c">${tr("পরামিতি","Parameters")}</th><th style="text-align:left;padding:9px;border-bottom:1px solid #31534c">${tr("ফলাফল","Result")}</th></tr></thead>
+            <tbody id="lab-observation-rows"><tr><td colspan="3" style="padding:12px;color:#86a99d">${tr("এখনো কোনো পাঠ যোগ করা হয়নি।","No readings recorded yet.")}</td></tr></tbody>
+          </table>
+        </div>
+        <button id="lab-clear-readings" type="button" class="faraday-reset-control">${tr("সারণি পরিষ্কার","Clear table")}</button>
+      </div>
+    </section>
     <svg aria-hidden="true" style="display:none"><path id="curve"></path><circle id="dot"></circle></svg>
   </div>`;
  $("#back-experiment-catalog").onclick=openExperimentCatalog;
  if(item.id!=="hsc-c-acid")setupPractical(item);else $("#controls").innerHTML="<p class=\"experiment-safety\">শুধু ভার্চুয়াল যন্ত্রে হাত/মাউসের action দিয়ে পাঠ নেওয়া হবে।</p>";
+ let inspected=false,adjusted=false,readingCount=0,parameterChanged=false;
+ const stepFeedback=$("#lab-step-feedback");
+ const refreshSteps=()=>{
+   $("#lab-step-one").style.color=inspected?"#79e2b7":"#b9d5ce";
+   $("#lab-step-two").style.color=adjusted?"#79e2b7":"#b9d5ce";
+   $("#lab-step-three").style.color=readingCount?"#79e2b7":"#b9d5ce";
+   $("#lab-record-reading").disabled=!(inspected&&adjusted);
+ };
+ $("#controls").addEventListener("input",()=>{parameterChanged=true;});
+ $("#lab-step-observe").onclick=()=>{inspected=true;stepFeedback.textContent=tr("যন্ত্র পর্যবেক্ষণ সম্পন্ন। এবার একটি পরামিতি পরিবর্তন করুন।","Apparatus inspected. Now change a parameter.");refreshSteps();};
+ $("#lab-step-adjust").onclick=()=>{if(!inspected){stepFeedback.textContent=tr("আগে প্রথম ধাপ সম্পন্ন করুন।","Complete step 1 first.");return;}if($("#controls input[type=range]").length&&!parameterChanged){stepFeedback.textContent=tr("আগে অন্তত একটি slider পরিবর্তন করুন।","Change at least one slider first.");return;}adjusted=true;stepFeedback.textContent=tr("পরিবর্তন সম্পন্ন। এবার পাঠ সারণিতে যোগ করুন।","Parameter change complete. Record the reading.");refreshSteps();};
+ const recordReading=()=>{
+   const values=[...$("#controls input[type=range]")].map(el=>{const label=el.closest(".control")?.querySelector("label")?.childNodes?.[0]?.textContent?.trim()||el.id;return label+": "+el.value;});
+   const result=$("#result")?.textContent||"—",unit=$("#unit")?.textContent||"";
+   readingCount++;
+   const row=document.createElement("tr");
+   [String(readingCount),values.length?values.join(" · "):tr("বর্তমান যন্ত্রের অবস্থা","Current apparatus state"),result+" "+unit].forEach(value=>{const cell=document.createElement("td");cell.textContent=value;cell.style.cssText="padding:9px;border-bottom:1px solid rgba(124,228,199,.12);vertical-align:top";row.appendChild(cell);});
+   const body=$("#lab-observation-rows");if(readingCount===1)body.innerHTML="";body.appendChild(row);
+   stepFeedback.textContent=tr("পাঠ সারণিতে যোগ হয়েছে। প্রয়োজনে পরামিতি বদলে আবার যোগ করুন।","Reading added. Change a parameter and record another reading if needed.");
+ };
+ $("#lab-record-reading").onclick=()=>{if(!(inspected&&adjusted))return;recordReading();refreshSteps();};
+ $("#lab-clear-readings").onclick=()=>{readingCount=0;$("#lab-observation-rows").innerHTML='<tr><td colspan="3" style="padding:12px;color:#86a99d">'+tr("এখনো কোনো পাঠ যোগ করা হয়নি。","No readings recorded yet.")+'</td></tr>';refreshSteps();};
+ $("#reset-sim").addEventListener("click",()=>{inspected=false;adjusted=false;parameterChanged=false;readingCount=0;$("#lab-observation-rows").innerHTML='<tr><td colspan="3" style="padding:12px;color:#86a99d">'+tr("এখনো কোনো পাঠ যোগ করা হয়নি。","No readings recorded yet.")+'</td></tr>';stepFeedback.textContent=tr("ধাপগুলো ক্রমানুসারে সম্পন্ন করুন।","Complete the steps in order.");refreshSteps();});
+ refreshSteps();
  const firstControl=item.controls?.[0];
  const secondControl=item.controls?.[1];
  const tutorialSteps=[
@@ -127,7 +176,7 @@ function setupPractical(configs){
    cfg.controls.forEach(a=>{v[a[0]]=+$("#"+a[0]).value;let shown=v[a[0]];if(a[0]==="cell")shown=shown===0?tr("উদ্ভিদকোষ","Plant cell"):tr("প্রাণীকোষ","Animal cell");if(a[0]==="compound")shown=shown===0?tr("আয়নিক","Ionic"):tr("সমযোজী","Covalent");$("#"+a[0]+"-out").textContent=shown+" "+a[7];});
    const r=cfg.calc(v);
    $("#result").textContent=typeof r.result==="number"?r.result.toLocaleString(undefined,{maximumFractionDigits:3}):r.result;
-   $("#unit").textContent=r.unit;$("#formula").textContent=r.formula;$("#explanation").textContent=tr(r.bn,r.en);
+   $("#unit").textContent=r.unit;$("#formula").textContent=r.formula||cfg.formula||"—";$("#explanation").textContent=tr(r.bn,r.en);
    const numeric=typeof r.result==="number"&&Number.isFinite(r.result)?Math.abs(r.result):0;
    const ratio=Math.min(1,numeric/(numeric+10));
    const pts=[];for(let j=0;j<=100;j++){const x=j/100,y=.08+.84*x*(.25+.75*ratio);pts.push([50+x*520,260-y*215]);}
