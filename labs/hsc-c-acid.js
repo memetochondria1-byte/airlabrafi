@@ -59,7 +59,7 @@ export function mount(item){
     const hit=ray.intersectObjects([tap,flask],true);
     if(g.type==='press'){
       if(hit.some(h=>tap===h.object||tap.children.includes(h.object)||h.object.parent===tap)){
-        state.open=!state.open;tap.rotation.z=state.open?-.38:0;state.step=Math.max(state.step,1);update();
+        state.open=!state.open;tap.rotation.z=state.open?-.38:0;state.step=state.open?Math.max(state.step,1):(state.volume>0?3:state.step);update();
       }else if(state.open){state.open=false;tap.rotation.z=0;state.step=3;update();}
     }
   }
@@ -71,7 +71,7 @@ export function mount(item){
   function frame(now){if(engine){const dt=Math.min(.05,(now-previous)/1000);previous=now;
     if(state.open){state.volume=Math.min(20,state.volume+dt*.85);drop.visible=true;drop.position.y=-1.5+Math.sin(now*.014)*.07;
       const endpoint=Math.abs(state.volume-10)<.32;
-      liquid.material=endpoint?material(0xd77dba,.1,.2,true,.82):state.volume>10?material(0x7a78c7,.1,.2,true,.82):indicator;
+      liquid.material=endpoint?endpointIndicator:state.volume>10?overshotIndicator:indicator;
       liquid.scale.y=1+state.volume*.012;liquid.position.y=-.42+(state.volume*.0015);
       if(endpoint){state.complete=true;state.step=2;}
       update();
