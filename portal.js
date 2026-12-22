@@ -42,10 +42,30 @@ function openSubject(id){
  selected=data.find(s=>s[0]===id);$("#workspace").classList.remove("hidden");$("#workspace").scrollIntoView({behavior:"smooth"});
  $("#crumb").textContent=level+" · "+selected[1].toUpperCase();$("#subject-title").textContent=tr(selected[3],selected[4]);$("#subject-desc").textContent=selected[5]+" · "+chapterStatus(selected);$("#chapter-level").textContent=level;$("#chapter-count").textContent=chapters(selected).length+" "+chapterPlural(selected);
  $("#chapter-list").innerHTML=chapters(selected).map((c,i)=>'<button class="chapter-item" data-i="'+i+'"><small>'+chapterSingular(selected)+' '+String(i+1).padStart(2,"0")+'</small>'+c+' <span style="float:right">›</span></button>').join("");
+ const experimentList=window.ProtivaExperimentCatalog?.[level]?.[selected[0]]||[];
+ if(experimentList.length){
+  $("#chapter-list").insertAdjacentHTML("afterbegin",'<button class="experiment-index" id="open-experiments"><span data-bn="সব ব্যবহারিক ও পরীক্ষণ" data-en="All practicals & experiments">'+tr("সব ব্যবহারিক ও পরীক্ষণ","All practicals & experiments")+'</span><small>'+experimentList.length+' '+tr("টি activity","activities")+' ↗</small></button>');
+  $("#open-experiments").onclick=openExperimentCatalog;
+ }
  document.querySelectorAll(".chapter-item").forEach(b=>b.onclick=()=>openChapter(+b.dataset.i));
  $("#activity-view").classList.add("hidden");$("#activity-empty").classList.remove("hidden");
 }
 function kind(s){if(["physics","chemistry","biology","highermath","math"].includes(s[0]))return s[0];if(["economics","accounting","finance","business"].includes(s[0]))return "business";if(["geo","history","civics","islamichistory"].includes(s[0]))return "humanities";return "general";}
+function experimentEntries(){return window.ProtivaExperimentCatalog?.[level]?.[selected?.[0]]||[];}
+function openExperimentCatalog(){
+ const items=experimentEntries();if(!items.length)return;
+ document.querySelectorAll(".chapter-item").forEach(b=>b.classList.remove("active"));
+ $("#activity-empty").classList.add("hidden");$("#activity-view").classList.remove("hidden");
+ const note=level==="SSC"?tr("SSC তালিকায় বোর্ড-নির্দেশিত বিষয় ও পাঠ্যক্রমভিত্তিক virtual activity আলাদা করে দেখানো হয়েছে। নির্দিষ্ট practical question স্কুলের নির্দেশিকার সঙ্গে মিলিয়ে নিন।","SSC board practical subjects and curriculum-aligned virtual activities are distinguished. Confirm exact practical questions with your school notice."):tr("HSC তালিকাটি practical notebook ও প্রচলিত reference checklist থেকে তৈরি। আপনার কলেজের নির্ধারিত তালিকাই চূড়ান্ত।","HSC entries are a reference checklist. Your college-issued practical list is authoritative.");
+ $("#activity-view").innerHTML='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[4]+' · PRACTICAL INDEX</span><h3 data-bn="ব্যবহারিক ও পরীক্ষণ ক্যাটালগ" data-en="Practical & experiment catalogue">'+tr("ব্যবহারিক ও পরীক্ষণ ক্যাটালগ","Practical & experiment catalogue")+'</h3><p>'+note+'</p></div><span class="tag">'+items.length+' ITEMS</span></div><div class="experiment-grid">'+items.map((x,i)=>'<button class="experiment-card" data-exp="'+i+'"><span class="experiment-meta">'+x.paper+'</span><h4 data-bn="'+x.nameBn+'" data-en="'+x.nameEn+'">'+tr(x.nameBn,x.nameEn)+'</h4><span class="experiment-open">'+tr("মডেল খুলুন","Open model")+' ↗</span></button>').join("")+'</div><p class="experiment-safety" data-bn="সব মডেল ভার্চুয়াল ও শিক্ষামূলক। বাস্তব রাসায়নিক, আগুন, জীব নমুনা বা বৈদ্যুতিক যন্ত্র নিয়ে কাজের নির্দেশনা এখানে দেওয়া হয় না।" data-en="All models are virtual and educational. No instructions for handling real chemicals, flames, biological specimens or electrical equipment are provided here.">'+tr("সব মডেল ভার্চুয়াল ও শিক্ষামূলক। বাস্তব রাসায়নিক, আগুন, জীব নমুনা বা বৈদ্যুতিক যন্ত্র নিয়ে কাজের নির্দেশনা এখানে দেওয়া হয় না।","All models are virtual and educational. No instructions for handling real chemicals, flames, biological specimens or electrical equipment are provided here.")+'</p>';
+ document.querySelectorAll(".experiment-card").forEach(b=>b.onclick=()=>openExperiment(+b.dataset.exp));
+}
+function openExperiment(index){
+ const item=experimentEntries()[index];if(!item)return;
+ $("#activity-view").innerHTML='<button class="experiment-back" id="back-experiment-catalog">← '+tr("সব পরীক্ষণ","All experiments")+'</button><div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[4]+' · '+item.paper+'</span><h3 data-bn="'+item.nameBn+'" data-en="'+item.nameEn+'">'+tr(item.nameBn,item.nameEn)+'</h3><p>'+tr(item.bn,item.en)+'</p></div><span class="tag">'+tr("VIRTUAL MODEL","VIRTUAL MODEL")+'</span></div><div class="sim-layout"><div class="sim-stage"><svg id="sim-svg" viewBox="0 0 620 310"><defs><linearGradient id="g1"><stop stop-color="#65dfbd"/><stop offset="1" stop-color="#6daeff"/></linearGradient></defs><path d="M35 260H585 M50 35V260" stroke="#315d56"/><path id="curve" d="" fill="none" stroke="url(#g1)" stroke-width="4"/><circle id="dot" cx="310" cy="150" r="7" fill="#d4fff0"/><text x="48" y="25" fill="#9bbdb1" font-size="10">LIVE MODEL</text></svg></div><aside class="sim-controls"><h4>'+tr("পরামিতি পরিবর্তন করুন","Adjust parameters")+'</h4><div id="controls"></div><div class="result-box"><small>LIVE RESULT</small><strong id="result">0.00</strong><small id="unit"></small></div></aside></div><div class="explain"><div class="formula-line" id="formula">'+item.formula+'</div><span id="explanation"></span></div><div class="sim-footer"><span>'+tr("শিক্ষামূলক simulation · বাস্তব পরীক্ষার বিকল্প নয়","Educational simulation · not a substitute for a physical experiment")+'</span><button id="reset-sim">'+tr("Reset","Reset")+' ↺</button></div>';
+ $("#back-experiment-catalog").onclick=openExperimentCatalog;
+ setupPractical(item);
+}
 function openChapter(i){
  const c=chapters(selected)[i],k=kind(selected);
  document.querySelectorAll(".chapter-item").forEach((b,n)=>b.classList.toggle("active",n===i));
