@@ -1,0 +1,13 @@
+/* Dedicated entry module for ssc-hm-log.
+ * Apparatus geometry and experiment-specific motion are registered in experiment-lab.js.
+ * This file pins the route to one catalogue ID so unrelated experiments cannot be mounted here.
+ */
+import { mountExperimentLab } from '../experiment-lab.js';
+
+const EXPERIMENT_ID = "ssc-hm-log";
+export function mount(item) {
+  if (!item || item.id !== EXPERIMENT_ID) {
+    throw new Error('Experiment route mismatch: expected ' + EXPERIMENT_ID);
+  }
+  return mountExperimentLab(item);
+}

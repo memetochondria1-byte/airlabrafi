@@ -1,0 +1,31 @@
+# স্প্রিং ধ্রুবক নির্ণয় (Spring constant determination)
+
+- **Catalogue ID:** `hsc-p-spring`
+- **Curriculum label:** HSC Physics 1st paper · reference practical
+- **Learning aim:** Explore the model and interpret its calculated output.
+- **Model relation:** `k = mg/x`
+
+## Virtual apparatus
+
+Dedicated ID-specific Three.js apparatus branch: `experiment-lab.js`. Dedicated route: `labs/hsc-p-spring.js`. This is a virtual learning model, not a physical procedure.
+
+## Parameters
+
+- ভর / Mass: .05–1 kg; initial .3
+- প্রসারণ / Extension: .01–.2 m; initial .05
+
+## Student workflow
+
+1. Inspect the apparatus and rotate it with pointer/touch drag; select visible parts where supported. Optional hand tracking uses pinch/drag.
+2. Change a parameter and observe the model's response and live output.
+3. Record the current reading in the observation table; repeat with a new setting and compare.
+
+## Output and reset
+
+Live output and unit appear beside the model. The observation table captures current settings and result. Reset restores the initial model; clear removes rows.
+
+## Model limitations
+
+Simplified virtual model only. It does not model instrument calibration, measurement uncertainty, or environmental variation. Confirm exact practical wording and status with current NCTB/board guidance and the teacher's practical notebook.
+
+**Implementation status:** source routed; browser/camera not tested.
