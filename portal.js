@@ -1,0 +1,79 @@
+const $=s=>document.querySelector(s);
+const data=[
+["physics","Science","⚛","পদার্থবিজ্ঞান","Physics","ভৌত রাশি, গতি, বল, শক্তি, চাপ, তাপ, তরঙ্গ, আলো, বিদ্যুৎ ও চৌম্বকত্ব",["ভৌত রাশি ও পরিমাপ","গতি","বল","কাজ, ক্ষমতা ও শক্তি","পদার্থের অবস্থা ও চাপ","তাপ","তরঙ্গ ও শব্দ","আলোর প্রতিফলন","আলোর প্রতিসরণ","স্থির ও চল বিদ্যুৎ","চৌম্বক ক্রিয়া","তড়িৎচৌম্বক আবেশ","আধুনিক পদার্থবিজ্ঞান","ভেক্টর","গতিবিদ্যা","নিউটনীয় বলবিদ্যা","মহাকর্ষ","পর্যাবৃত্ত গতি","তাপগতিবিদ্যা","জ্যামিতিক ও ভৌত আলোকবিজ্ঞান","সেমিকন্ডাক্টর"]],
+["chemistry","Science","⚗","রসায়ন","Chemistry","পরমাণু, পর্যায় সারণি, বন্ধন, বিক্রিয়া, দ্রবণ, অম্ল-ক্ষার ও জৈব রসায়ন",["পদার্থের অবস্থা","পদার্থের গঠন","পর্যায় সারণি","রাসায়নিক বন্ধন","রাসায়নিক বিক্রিয়া","মোল ও গণনা","অম্ল, ক্ষারক ও লবণ","ধাতু ও অধাতু","পরিবেশ রসায়ন","গুণগত রসায়ন","জৈব রসায়ন","পরিমাণগত রসায়ন","তড়িৎ রসায়ন","অর্থনৈতিক রসায়ন"]],
+["biology","Science","🧬","জীববিজ্ঞান","Biology","কোষ, উদ্ভিদ, মানবদেহ, বংশগতি, বিবর্তন ও বাস্তুতন্ত্র",["জীবন পাঠ","জীবকোষ ও টিস্যু","কোষ বিভাজন","জীবনীশক্তি","খাদ্য ও পুষ্টি","জীবে পরিবহন","গ্যাসীয় বিনিময়","রেচন","চলন ও সমন্বয়","প্রজনন","বংশগতি ও বিবর্তন","অণুজীব","উদ্ভিদ শারীরতত্ত্ব","জীবপ্রযুক্তি","প্রাণীর বিভিন্নতা","মানবদেহের শারীরবৃত্ত","পরিবেশ ও সংরক্ষণ"]],
+["highermath","Science","∑","উচ্চতর গণিত","Higher Mathematics","বীজগণিত, জ্যামিতি, ত্রিকোণমিতি, ভেক্টর, ক্যালকুলাস ও সম্ভাবনা",["সেট ও ফাংশন","বীজগণিত","জ্যামিতি","ত্রিকোণমিতি","সূচক ও লগারিদম","স্থানাঙ্ক জ্যামিতি","ভেক্টর","ঘন জ্যামিতি","ম্যাট্রিক্স ও নির্ণায়ক","সরলরেখা ও বৃত্ত","বিন্যাস ও সমাবেশ","ফাংশন ও লেখচিত্র","অন্তরীকরণ","যোগজীকরণ","স্থিতিবিদ্যা","সমতলে কণার গতি","সম্ভাবনা"]],
+["math","Science","📐","সাধারণ গণিত","General Mathematics","সংখ্যা, বীজগণিত, জ্যামিতি, পরিমিতি, ত্রিকোণমিতি ও পরিসংখ্যান",["বাস্তব সংখ্যা","সেট ও ফাংশন","বীজগাণিতিক রাশি","সূচক ও লগারিদম","সমীকরণ","রেখা, কোণ ও ত্রিভুজ","ব্যবহারিক জ্যামিতি","বৃত্ত","ত্রিকোণমিতি","দূরত্ব ও উচ্চতা","সসীম ধারা","সদৃশতা ও প্রতিসাম্য","ক্ষেত্রফল","পরিমিতি","পরিসংখ্যান"]],
+["ict","Common","⌘","তথ্য ও যোগাযোগ প্রযুক্তি","ICT","ডিজিটাল ডিভাইস, সংখ্যা পদ্ধতি, লজিক, নেটওয়ার্ক, ওয়েব ও প্রোগ্রামিং",["তথ্য ও যোগাযোগ প্রযুক্তি","কম্পিউটার ও নিরাপত্তা","ইন্টারনেট","লেখালেখি ও হিসাব","মাল্টিমিডিয়া","প্রোগ্রামিং","নেটওয়ার্কিং","সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস","HTML ও ওয়েব ডিজাইন","ডেটাবেজ"]],
+["agri","Science","🌱","কৃষিশিক্ষা","Agriculture Studies","মাটি, বীজ, ফসল, সেচ, সার, মৎস্য ও প্রাণিসম্পদ",["কৃষি প্রযুক্তি","কৃষি উপকরণ","কৃষি ও জলবায়ু","ফসল উৎপাদন","বনায়ন","মৎস্য সম্পদ","পশুসম্পদ","মৃত্তিকা বিজ্ঞান","সেচ ও পানি ব্যবস্থাপনা","কৃষি অর্থনীতি"]],
+["geo","Humanities","🌍","ভূগোল ও পরিবেশ","Geography & Environment","মানচিত্র, ভূ-প্রকৃতি, আবহাওয়া, জলবায়ু, জনসংখ্যা ও সম্পদ",["মহাবিশ্ব ও পৃথিবী","মানচিত্র পঠন","পৃথিবীর গঠন","বায়ুমণ্ডল","বারিমণ্ডল","জনসংখ্যা","সম্পদ ও অর্থনীতি","বাংলাদেশের ভূগোল","প্রাকৃতিক ভূগোল","জলবায়ু ও পরিবেশ","দুর্যোগ ব্যবস্থাপনা"]],
+["economics","Humanities","📈","অর্থনীতি","Economics","চাহিদা, যোগান, বাজার, উৎপাদন, জাতীয় আয়, মুদ্রা ও অর্থনীতি",["অর্থনীতির পরিচয়","মৌলিক ধারণা","উপযোগ, চাহিদা ও যোগান","উৎপাদন ও ব্যয়","বাজার","জাতীয় আয়","মুদ্রা ও ব্যাংক","বেকারত্ব ও মুদ্রাস্ফীতি","বাংলাদেশের অর্থনীতি","আন্তর্জাতিক বাণিজ্য"]],
+["civics","Humanities","⚖","পৌরনীতি ও সুশাসন","Civics & Good Governance","রাষ্ট্র, নাগরিকত্ব, সংবিধান, সরকার, গণতন্ত্র ও সুশাসন",["রাষ্ট্র ও নাগরিকতা","আইন, স্বাধীনতা ও সাম্য","সরকারব্যবস্থা","সংবিধান","গণতন্ত্র ও নির্বাচন","সুশাসন","ই-গভর্ন্যান্স","নাগরিক অধিকার","রাজনৈতিক দল ও নেতৃত্ব"]],
+["history","Humanities","🏛","ইতিহাস","History","ঐতিহাসিক কালপঞ্জি, সভ্যতা, মানচিত্র ও সামাজিক পরিবর্তন",["ইতিহাস পরিচিতি","প্রাচীন সভ্যতা","প্রাচীন বাংলার ইতিহাস","মধ্যযুগের বাংলা","ইউরোপীয়দের আগমন","ব্রিটিশ শাসন","ভাষা আন্দোলন","স্বাধীনতা আন্দোলন","মুক্তিযুদ্ধ","আধুনিক বিশ্ব"]],
+["accounting","Business","▤","হিসাববিজ্ঞান","Accounting","লেনদেন, জাবেদা, খতিয়ান, রেওয়ামিল ও আর্থিক বিবরণী",["হিসাববিজ্ঞানের পরিচিতি","লেনদেন","হিসাব সমীকরণ","জাবেদা","খতিয়ান","রেওয়ামিল","আর্থিক বিবরণী","ব্যাংক সমন্বয়","অংশীদারি হিসাব","কোম্পানি হিসাব"]],
+["finance","Business","৳","ফিন্যান্স, ব্যাংকিং ও বিমা","Finance, Banking & Insurance","অর্থের সময়মূল্য, সুদ, ব্যাংকিং, বিনিয়োগ ধারণা ও ঝুঁকি",["অর্থায়নের ধারণা","অর্থের সময়মূল্য","ঝুঁকি ও মুনাফা","মূলধন ব্যয়","দীর্ঘমেয়াদি অর্থায়ন","মূলধন বাজেটিং","ব্যাংকিং ব্যবস্থা","কেন্দ্রীয় ব্যাংক","বিমা"]],
+["business","Business","▦","ব্যবসায় উদ্যোগ","Business Entrepreneurship","ব্যবসায় পরিকল্পনা, মালিকানা, ব্যবস্থাপনা, উৎপাদন ও বিপণন",["ব্যবসায়ের পরিচিতি","ব্যবসায় পরিবেশ","মালিকানার ধরন","ব্যবসায় পরিকল্পনা","ব্যবস্থাপনা","সংগঠন ও নেতৃত্ব","উৎপাদন ব্যবস্থাপনা","বিপণন","ব্যবসায় অর্থায়ন"]],
+["bangla","Common","ক","বাংলা","Bangla","সাহিত্য, ভাষা, ব্যাকরণ, রচনা ও পাঠ-বোঝার activity",["গদ্য পাঠ","কবিতা পাঠ","সহপাঠ","বাংলা ব্যাকরণ","ধ্বনি ও বর্ণ","শব্দ ও পদ","বাক্য ও বিরামচিহ্ন","নির্মিতি ও লিখন"]],
+["english","Common","A","ইংরেজি","English","Reading, vocabulary, grammar, sentence structure ও writing practice",["Reading comprehension","Vocabulary","Grammar","Sentence transformation","Tense and verb forms","Voice and narration","Paragraph and email","Composition"]],
+["religion","Common","✧","ধর্ম ও নৈতিক শিক্ষা","Religion & Moral Education","নৈতিক ধারণা, মূল্যবোধ, ইতিহাস ও guided learning",["বিশ্বাস ও নৈতিকতা","ধর্মীয় আচার","নৈতিক গুণাবলি","আদর্শ জীবন","মানবিক মূল্যবোধ"]],
+["logic","Humanities","◇","যুক্তিবিদ্যা","Logic","যুক্তি, বচন, অনুমান, সত্যক সারণি ও বৈধতা",["যুক্তিবিদ্যার পরিচয়","বচন ও শ্রেণিবিভাগ","অনুমান","অবরোহ যুক্তি","আরোহ যুক্তি","সত্যক সারণি","যুক্তির বৈধতা"]],
+["statistics","Humanities","▥","পরিসংখ্যান","Statistics","তথ্য, সারণি, গ্রাফ, গড়, বিচ্যুতি, সহসম্বন্ধ ও সম্ভাবনা",["তথ্য ও উপাত্ত","গড়, মধ্যক ও প্রচুরক","সারণি ও লেখচিত্র","বিচ্যুতি","সহসম্বন্ধ ও রিগ্রেশন","সম্ভাবনা","সূচক সংখ্যা"]],
+["psychology","Humanities","◉","মনোবিজ্ঞান","Psychology","অনুভূতি, মনোযোগ, স্মৃতি, শেখা, চিন্তা ও আচরণ",["মনোবিজ্ঞানের পরিচয়","অনুভূতি ও প্রত্যক্ষণ","মনোযোগ","শিখন","স্মৃতি","চিন্তা ও বুদ্ধি","প্রেষণা ও আবেগ"]],
+["socialwork","Humanities","♧","সমাজকর্ম","Social Work","সমাজ, সামাজিক সমস্যা, কল্যাণ, কেস স্টাডি ও কমিউনিটি উন্নয়ন",["সমাজকর্মের ধারণা","সমাজ ও ব্যক্তি","সামাজিক সমস্যা","সমাজকল্যাণ","কমিউনিটি উন্নয়ন"]],
+["islamichistory","Humanities","☼","ইসলামের ইতিহাস ও সংস্কৃতি","Islamic History & Culture","সভ্যতা, ঐতিহাসিক মানচিত্র, শাসনব্যবস্থা ও সাংস্কৃতিক বিকাশ",["ইসলামপূর্ব আরব","ইসলামের আবির্ভাব","খুলাফায়ে রাশেদিন","উমাইয়া ও আব্বাসীয়","স্পেনের মুসলিম সভ্যতা","উপমহাদেশে মুসলিম শাসন","বাংলার মুসলিম শাসন"]],
+["home","Common","⌂","গার্হস্থ্য বিজ্ঞান","Home Science","পুষ্টি, খাদ্যগোষ্ঠী, বাজেট, বস্ত্র ও গৃহ ব্যবস্থাপনা",["খাদ্য ও পুষ্টি","স্বাস্থ্য ও পরিচ্ছন্নতা","বস্ত্র ও পোশাক","শিশু বিকাশ","পরিবার সম্পদ ব্যবস্থাপনা","গৃহ ব্যবস্থাপনা"]]
+];
+let level="SSC",group="All",lang="bn",selected=null;
+const tr=(bn,en)=>lang==="bn"?bn:en;
+function chapters(s){return s[7].slice();}
+function render(){
+ const q=$("#search").value.toLowerCase().trim();
+ const list=data.filter(s=>(group==="All"||s[1]===group)&&[s[3],s[4],s[5],...chapters(s)].join(" ").toLowerCase().includes(q));
+ $("#subject-grid").innerHTML=list.map(s=>'<button class="subject-card" data-id="'+s[0]+'"><div class="subject-top"><span class="subject-icon">'+s[2]+'</span><span class="subject-count">'+chapters(s).length+' '+tr("অধ্যায়","CHAPTERS")+'</span></div><h3>'+tr(s[3],s[4])+'</h3><p>'+s[5]+'</p><span class="subject-arrow">↗</span></button>').join("");
+ $("#empty").classList.toggle("hidden",list.length>0);
+ document.querySelectorAll(".subject-card").forEach(b=>b.onclick=()=>openSubject(b.dataset.id));
+}
+function openSubject(id){
+ selected=data.find(s=>s[0]===id);$("#workspace").classList.remove("hidden");$("#workspace").scrollIntoView({behavior:"smooth"});
+ $("#crumb").textContent=level+" · "+selected[1].toUpperCase();$("#subject-title").textContent=tr(selected[3],selected[4]);$("#subject-desc").textContent=selected[5];$("#chapter-level").textContent=level;$("#chapter-count").textContent=chapters(selected).length+" CHAPTERS";
+ $("#chapter-list").innerHTML=chapters(selected).map((c,i)=>'<button class="chapter-item" data-i="'+i+'"><small>CHAPTER '+String(i+1).padStart(2,"0")+'</small>'+c+' <span style="float:right">›</span></button>').join("");
+ document.querySelectorAll(".chapter-item").forEach(b=>b.onclick=()=>openChapter(+b.dataset.i));
+ $("#activity-view").classList.add("hidden");$("#activity-empty").classList.remove("hidden");
+}
+function kind(s){if(["physics","chemistry","biology","highermath","math"].includes(s[0]))return s[0];if(["economics","accounting","finance","business"].includes(s[0]))return "business";if(["geo","history","civics","islamichistory"].includes(s[0]))return "humanities";return "general";}
+function openChapter(i){
+ const c=chapters(selected)[i],k=kind(selected);
+ document.querySelectorAll(".chapter-item").forEach((b,n)=>b.classList.toggle("active",n===i));
+ $("#activity-empty").classList.add("hidden");$("#activity-view").classList.remove("hidden");
+ const label={physics:"Physics model",chemistry:"Chemistry explorer",biology:"Biology explorer",highermath:"Higher Math studio",math:"Math studio",business:"Business simulator",humanities:"Map & timeline explorer",general:"Guided learning activity"}[k];
+ $("#activity-view").innerHTML='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[1].toUpperCase()+' · CHAPTER '+(i+1)+'</span><h3>'+c+'</h3><p>'+tr("এই অধ্যায়ের ধারণা interactive model দিয়ে অনুসন্ধান করুন।","Explore this chapter with an interactive model.")+'</p></div><span class="tag">'+label+'</span></div><div class="sim-layout"><div class="sim-stage"><svg id="sim-svg" viewBox="0 0 620 310"><defs><linearGradient id="g1"><stop stop-color="#65dfbd"/><stop offset="1" stop-color="#6daeff"/></linearGradient></defs><path d="M35 260H585 M50 35V260" stroke="#315d56"/><path id="curve" d="" fill="none" stroke="url(#g1)" stroke-width="4"/><circle id="dot" cx="310" cy="150" r="7" fill="#d4fff0"/><text x="48" y="25" fill="#9bbdb1" font-size="10">LIVE MODEL</text></svg></div><aside class="sim-controls"><h4>'+tr("পরামিতি পরিবর্তন করুন","Adjust parameters")+'</h4><div id="controls"></div><div class="result-box"><small>LIVE RESULT</small><strong id="result">0.00</strong><small id="unit"></small></div></aside></div><div class="explain"><div class="formula-line" id="formula">y = f(x)</div><span id="explanation"></span></div><div class="sim-footer"><span>'+tr("শিক্ষামূলক simulation · বাস্তব পরীক্ষার বিকল্প নয়","Educational simulation · not a substitute for a physical experiment")+'</span><button id="reset-sim">'+tr("Reset","Reset")+' ↺</button></div>';
+ setup(k);
+}
+function setup(k){
+ let p=k==="physics"?[["mass",tr("ভর","Mass"),1,1000,100,"kg"],["acc",tr("ত্বরণ","Acceleration"),0,20,2,"m/s²"]]:k==="chemistry"?[["conc",tr("ঘনমাত্রা","Concentration"),.1,5,1,"mol/L"],["vol",tr("আয়তন","Volume"),10,500,100,"mL"]]:k==="biology"?[["light",tr("আলোর তীব্রতা","Light intensity"),0,100,60,"%"],["co2","CO₂",0,100,50,"%"]]:k==="highermath"||k==="math"?[["x","x",-10,10,2,""],["a",tr("সহগ a","Coefficient a"),-5,5,1,""]]:k==="business"?[["price",tr("একক মূল্য","Unit price"),1,1000,100,"৳"],["qty",tr("পরিমাণ","Quantity"),1,500,40,"unit"]]:k==="humanities"?[["year",tr("সময়কাল","Time period"),1900,2026,1971,""],["scale",tr("দূরত্বের স্কেল","Distance scale"),1,100,25,"km"]]:[["value",tr("মান পরিবর্তন","Change value"),0,100,50,""]];
+ const host=$("#controls");
+ function draw(){
+ host.innerHTML=p.map(a=>'<div class="control"><label for="'+a[0]+'">'+a[1]+' <output id="'+a[0]+'-out">'+a[4]+' '+a[5]+'</output></label><input id="'+a[0]+'" type="range" min="'+a[2]+'" max="'+a[3]+'" value="'+a[4]+'" step="'+(a[0]==="conc"||a[0]==="acc"||a[0]==="x"||a[0]==="a"?.1:1)+'"></div>').join("");
+ p.forEach(a=>$("#"+a[0]).oninput=update);update();
+ }
+ function update(){
+ const v={};p.forEach(a=>{v[a[0]]=+$("#"+a[0]).value;$("#"+a[0]+"-out").textContent=v[a[0]]+" "+a[5]});
+ let r=0,f="",d="",u="";
+ if(k==="physics"){r=v.mass*v.acc;f="F = m × a";u="N";d=tr("নিউটনের দ্বিতীয় সূত্র: বল = ভর × ত্বরণ।","Newton's second law: force equals mass times acceleration.");}
+ else if(k==="chemistry"){r=v.conc*v.vol/1000;f="n = C × V";u="mol";d=tr("দ্রবণের মোল সংখ্যা = ঘনমাত্রা × আয়তন (লিটারে)।","Amount of substance = concentration × volume in litres.");}
+ else if(k==="biology"){r=(v.light*v.co2)/(v.light+v.co2+1)*2;f="Conceptual photosynthesis model";u="relative rate";d=tr("আলো ও CO₂-এর প্রাপ্যতা সালোকসংশ্লেষের হারকে প্রভাবিত করে। এটি ধারণাগত মডেল, বাস্তব পরিমাপ নয়।","Light and CO₂ availability affect photosynthesis. This is a conceptual model, not a real measurement.");}
+ else if(k==="math"||k==="highermath"){r=v.a*v.x*v.x;f="y = a x²";u="y";d=tr("সহগ ও x পরিবর্তন করে quadratic function-এর গ্রাফ দেখুন।","Change the coefficient and x to explore a quadratic graph.");}
+ else if(k==="business"){r=v.price*v.qty;f="Revenue = Price × Quantity";u="৳";d=tr("একক মূল্য ও বিক্রিত পরিমাণ থেকে মোট বিক্রয় আয়।","Total sales revenue from unit price and quantity.");}
+ else if(k==="humanities"){r=v.year;f="Timeline / map scale";u="year · "+v.scale+" km";d=tr("সময়কাল ও স্কেল পরিবর্তন করে কালপঞ্জি বা মানচিত্রের ধারণা অনুসন্ধান করুন।","Adjust the period and scale to explore a timeline or map.");}
+ else{r=v.value;f="Input → concept";u="units";d=tr("নির্দেশিত শেখার activity। নির্দিষ্ট অধ্যায়ের পাঠ্যবইয়ের সঙ্গে মিলিয়ে দেখুন।","Guided activity. Compare with the relevant textbook chapter.");}
+ $("#result").textContent=Number(r).toLocaleString(undefined,{maximumFractionDigits:2});$("#unit").textContent=u;$("#formula").textContent=f;$("#explanation").textContent=d;
+ const pts=[];for(let i=0;i<=100;i++){let x=i/100,y=x;if(k==="math"||k==="highermath")y=Math.min(1,Math.abs(v.a*(x*10-5)**2)/100);if(k==="physics")y=x*Math.min(1,v.mass*v.acc/20000);if(k==="chemistry")y=x*v.conc/5;if(k==="biology")y=x*v.light*v.co2/10000;if(k==="business")y=x*v.price*v.qty/500000;pts.push([50+x*520,260-Math.min(1,y)*215]);}
+ $("#curve").setAttribute("d",pts.map((q,i)=>(i?"L":"M")+q[0]+" "+q[1]).join(" "));$("#dot").setAttribute("cx",pts[50][0]);$("#dot").setAttribute("cy",pts[50][1]);
+ }
+ draw();$("#reset-sim").onclick=draw;
+}
+$("#language").onclick=()=>{lang=lang==="bn"?"en":"bn";document.documentElement.lang=lang;$("#language").textContent=lang==="bn"?"EN":"বাংলা";document.querySelectorAll("[data-bn][data-en]").forEach(e=>e.innerHTML=e.dataset[lang]);render();if(selected)openSubject(selected[0]);};
+document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));render();if(selected)openSubject(selected[0]);});
+document.querySelectorAll(".group").forEach(b=>b.onclick=()=>{group=b.dataset.group;document.querySelectorAll(".group").forEach(x=>x.classList.toggle("active",x===b));render();});
+$("#search").oninput=render;$("#back").onclick=()=>{$("#workspace").classList.add("hidden");$("#explore").scrollIntoView({behavior:"smooth"});};render();
