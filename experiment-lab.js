@@ -214,8 +214,8 @@ function buildApparatus(item, group) {
     else{box(g,0,-.7,0,4.2,.22,1.6,M(0x79583d,.05,.95));const plants=[];for(let i=0;i<5;i++){const x=-1.5+i*.75;plants.push(rod(g,[x,-.6,0],[x,.4,0],.04,green));for(let j=0;j<3;j++)ball(g,x+(j%2?-.2:.2),j*.18,0,.16,mint);}parts={plants};addLabel('MEDICINAL HERB GARDEN',0,1.2,0);}
   }else if(id==='ssc-home-food'||id==='ssc-home-measure'){
     kind='home-science-model';const g=new THREE.Group();group.add(g);target=g;
-    if(id==='ssc-home-food'){cyl(g,0,-.3,0,1.1,1.1,.12,white,64);for(let i=0;i<4;i++){const s=mesh(new THREE.CylinderGeometry(.5,.5,.07,24,1,false,i*Math.PI/2,Math.PI/2),[green,gold,coral,blue][i],g,0,-.2,.02);s.rotation.y=i*Math.PI/2;}addLabel('FOOD GROUPS · NUTRITION PLATE',0,1,0);}
-    else{box(g,0,-.6,0,3.8,.12,1.5,dark);box(g,0,-.48,.05,2.8,.06,1,coral);for(let i=0;i<=20;i++)box(g,-1.3+i*.13,-.4,.58,.018,i%5===0?.2:.1,.025,gold);addLabel('FABRIC MEASUREMENT',0,1,0);}
+    if(id==='ssc-home-food'){cyl(g,0,-.3,0,1.1,1.1,.12,white,64);const portions=[];for(let i=0;i<4;i++){const portion=mesh(new THREE.CylinderGeometry(.5,.5,.07,24,1,false,i*Math.PI/2,Math.PI/2),[green,gold,coral,blue][i],g,0,-.2,.02);portion.rotation.y=i*Math.PI/2;portions.push(portion);}parts={portions};addLabel('FOOD GROUPS · NUTRITION PLATE',0,1,0);}
+    else{box(g,0,-.6,0,3.8,.12,1.5,dark);const fabric=box(g,0,-.48,.05,2.8,.06,1,coral),ticks=[];for(let i=0;i<=20;i++)ticks.push(box(g,-1.3+i*.13,-.4,.58,.018,i%5===0?.2:.1,.025,gold));parts={fabric,ticks};addLabel('FABRIC MEASUREMENT',0,1,0);}
   }else if(id==='ssc-a-soil'){
     kind='soil-profile';const g=new THREE.Group();group.add(g);target=g;const layers=[box(g,0,-.55,0,3.8,.28,1.2,M(0x79583d,.05,.95)),box(g,0,-.22,0,3.8,.24,1.2,M(0x9b744d,.05,.95)),box(g,0,.08,0,3.8,.3,1.2,M(0x5e4938,.05,.95))];for(let i=0;i<7;i++){ball(g,-1.5+i*.5,-.25,.2,.07,white);ball(g,-1.5+i*.5,.05,.2,.055,gold);}parts={layers};addLabel('SOIL PROFILE · SAND, SILT & CLAY',0,1.35,0);
   }else if(id.startsWith('ssc-a-')||id.startsWith('ssc-home-')){
