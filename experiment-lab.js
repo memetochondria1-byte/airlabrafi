@@ -307,8 +307,8 @@ export function mountExperimentLab(item) {
         if(p.crystal)p.crystal.scale.setScalar(.55+mass/35);
         (p.water||[]).forEach((o,i)=>{o.visible=i<Math.max(1,Math.round(mass/10));o.position.y=.05+(i%2)*.12+Math.sin(phase+i)*.025;});
       }else if(experimentId==='hsc-p-pendulum'){
-        const length=Number(document.querySelector('#l')?.value||1),angle=Number(document.querySelector('#angle')?.value||15);
-        const swing=Math.sin(phase*Math.sqrt(9.81/Math.max(.25,length)))*THREE.MathUtils.degToRad(Math.min(35,angle));
+        const length=Number(document.querySelector('#l')?.value||.8),period=Number(document.querySelector('#t')?.value||1.8);
+        const swing=Math.sin((Math.PI*2*phase)/Math.max(.5,period))*Math.min(.42,.12+length*.18);
         if(p.pivot)p.pivot.rotation.z=swing;
       }else if(experimentId==='hsc-p-spring'){
         const mass=Number(document.querySelector('#m')?.value||100),extension=Number(document.querySelector('#x')?.value||5);
