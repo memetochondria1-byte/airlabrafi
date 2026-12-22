@@ -406,6 +406,48 @@ export function mountExperimentLab(item) {
         bones.forEach((bone,i)=>{const chosen=selected===0?(i===2||i===3||i===4||i===5):selected===1?(i>=14):selected===2?i===1:(i===0||i===1);if(bone.material)bone.material.emissive?.setHex(chosen?0x6a4b1b:0x000000);});
       }else if(experimentId==='hsc-b-ts'||experimentId==='hsc-b-histology'){
         model.rotation.y=phase*.08;
+      }else if(experimentId==='ssc-a-soil'){
+        const values=['#sand','#silt','#clay'].map(sel=>Number(document.querySelector(sel)?.value||30)),layers=p.layers||[];
+        layers.forEach((layer,i)=>{const ratio=values[i]/100;layer.scale.y=.45+ratio*.9;layer.position.y=[-.62,-.22,.18][i]+ratio*.12;});
+      }else if(experimentId==='ssc-a-storage'||experimentId==='ssc-a-silage'){
+        const moisture=Number(document.querySelector('#moisture')?.value||12),days=Number(document.querySelector('#days')?.value||30),air=Number(document.querySelector('#air')?.value||20);
+        (p.bins||[]).forEach((bin,i)=>{bin.material.color.setHex(moisture>16?0x9c7450:0xaebfbd);bin.scale.y=.85+moisture/100;});
+        (p.lids||[]).forEach((lid,i)=>{lid.rotation.y=experimentId==='ssc-a-silage'?air/100*.5:days/180*.12;});
+      }else if(experimentId==='ssc-a-seed'){
+        const sample=Number(document.querySelector('#sample')?.value||1)-1;
+        (p.sprouts||[]).forEach((sprout,i)=>{sprout.scale.y=.65+(i===sample?1.1:.25);});
+        (p.seeds||[]).forEach((seed,i)=>{seed.material.emissive?.setHex(i===sample?0x4b4320:0x000000);seed.scale.setScalar(i===sample?1.35:1);});
+      }else if(experimentId==='ssc-a-pond'){
+        const clarity=Number(document.querySelector('#clarity')?.value||55),plankton=Number(document.querySelector('#plankton')?.value||65);
+        if(p.water){p.water.material.transparent=true;p.water.material.opacity=.3+clarity/150;p.water.material.color.setHex(clarity>55?0x548edb:0x557b70);}
+        (p.plankton||[]).forEach((o,i)=>{o.visible=i<Math.round(plankton/5);o.position.y=-.25+Math.sin(phase+i)*.06;});
+        (p.fish||[]).forEach((fish,i)=>{fish.position.x=-1.4+i*.7+Math.sin(phase*.35+i)*.035;});
+      }else if(experimentId==='ssc-a-feed'){
+        const total=Number(document.querySelector('#total')?.value||10),protein=Number(document.querySelector('#protein')?.value||25);
+        (p.pellets||[]).forEach((pellet,i)=>{pellet.visible=i<Math.max(1,Math.round(total/8+protein/12));pellet.scale.setScalar(.75+protein/100);});
+      }else if(experimentId==='ssc-a-timber'){
+        const diameter=Number(document.querySelector('#d')?.value||30),length=Number(document.querySelector('#l')?.value||200);
+        if(p.log)p.log.scale.set(diameter/30,length/200,diameter/30);
+        (p.rings||[]).forEach((ring,i)=>ring.scale.setScalar(.7+diameter/100+i*.04));
+      }else if(experimentId==='ssc-a-broiler'){
+        const mass=Number(document.querySelector('#mass')?.value||10),share=Number(document.querySelector('#share')?.value||20);
+        (p.birds||[]).forEach((bird,i)=>bird.scale.set(1.2*(.8+mass/50),.8*(.8+mass/50),.8));
+        (p.feed||[]).forEach((pellet,i)=>{pellet.visible=i<Math.max(1,Math.round(share/10));});
+      }else if(experimentId==='ssc-a-lime'){
+        const area=Number(document.querySelector('#area')?.value||1000),rate=Number(document.querySelector('#rate')?.value||20);
+        
+        if(p.pond)p.pond.scale.set(1,1,Math.min(2,Math.max(.5,area/1000)));
+        (p.particles||[]).forEach((o,i)=>{o.visible=i<Math.max(1,Math.round(rate/12));});
+      }else if(experimentId==='ssc-a-medicinal'){
+        const selected=Number(document.querySelector('#plant')?.value||1)-1;
+        (p.plants||[]).forEach((plant,i)=>{plant.scale.y=i===selected?1.35:1;plant.material.emissive?.setHex(i===selected?0x1f5a35:0x000000);});
+      }else if(experimentId==='ssc-home-food'){
+        const servings=Number(document.querySelector('#servings')?.value||4),portion=Number(document.querySelector('#portion')?.value||150);
+        (p.portions||[]).forEach((o,i)=>{o.visible=i<Math.min(4,servings);o.scale.setScalar(.75+portion/600);});
+      }else if(experimentId==='ssc-home-measure'){
+        const actual=Number(document.querySelector('#actual')?.value||60),scale=Number(document.querySelector('#scale')?.value||2);
+        if(p.fabric)p.fabric.scale.x=actual/60;
+        (p.ticks||[]).forEach((tick,i)=>tick.visible=i%Math.max(1,scale)===0);
       }else if(experimentId.startsWith('ssc-hm-')){
         // Mathematical diagrams are intentionally stable; controls change the calculated model, not a decorative wobble.
       }else if(experimentId.startsWith('ssc-a-')||experimentId.startsWith('ssc-home-')){
