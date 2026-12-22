@@ -51,3 +51,11 @@ Virtual-only conceptual model. Do not reproduce this as a physical experiment wi
 - Headless browser test: **not run**.
 - Camera: **not tested**.
 - Definition-of-done checklist: **not checked** until browser mouse/touch tests pass.
+
+
+## Latest branch fixes (22 December 2026)
+- Shared engine twist deltas are normalized to the `[-π, π]` interval.
+- Tilt is measured relative to the hand angle captured at pinch start, with a dead zone; the baseline resets on release.
+- `toggleCamera()` now invokes `startCamera()` rather than returning its function reference.
+- The pilot's endpoint and overshoot indicator materials are now defined before the animation loop uses them.
+- These are source fixes only. Browser interaction, pointer mapping, fake-landmark tests, camera behavior, observation table/graph, and mobile layout remain **UNTESTED / INCOMPLETE**.
