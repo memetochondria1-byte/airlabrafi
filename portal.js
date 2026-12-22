@@ -95,6 +95,7 @@ function openExperiment(index){
       </aside>
       <div class="faraday-tutorial-strip"><span class="faraday-tutorial-index">01 / INTERACT</span><span>${tr("মডেল ঘোরাতে টানুন · বস্তু ধরতে Pinch করুন · দুই হাত দিয়ে Zoom করুন","Drag to rotate · pinch to grab the apparatus · use two hands to zoom")}</span><span class="faraday-tutorial-hint">CAMERA TRACKING · ON DEVICE</span></div>
     </section>
+    <svg aria-hidden="true" style="display:none"><path id="curve"></path><circle id="dot"></circle></svg>
   </div>`;
  $("#back-experiment-catalog").onclick=openExperimentCatalog;
  setupPractical(item);
