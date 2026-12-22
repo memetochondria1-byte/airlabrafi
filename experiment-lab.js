@@ -129,7 +129,7 @@ function buildApparatus(item, group) {
   }else if(id==='hsc-c-acid'){
     kind='titration-apparatus';const g=new THREE.Group();group.add(g);target=g;stand(-1.45);box(g,-1.45,.58,0,.8,.08,.12,steel);cyl(g,-.85,0,0,.075,.075,1.55,glass);ring(g,-.85,.78,0,.09,.02,steel);rod(g,[-.85,-.8,0],[-.85,-1.12,0],.025,glass);const flask=mesh(new THREE.ConeGeometry(.43,.72,40),glass,g,.55,-.72,0);flask.rotation.z=Math.PI;addLabel('ACID BASE TITRATION',0,1.25,0);
   }else if(id==='ssc-c-molar'||id==='hsc-c-standard'||id==='hsc-c-oxalic'){
-    kind='solution-preparation';const g=new THREE.Group();group.add(g);target=g;box(g,-1,-.8,0,1.2,.12,.8,dark);cyl(g,-1,-.5,0,.34,.34,.12,steel);const f=mesh(new THREE.SphereGeometry(.46,32,24),glass,g,.1,-.1,0);f.scale.set(1,.9,.7);cyl(g,.1,.48,0,.1,.1,.62,glass);ring(g,.1,.8,0,.11,.02,steel);cyl(g,1.3,-.1,0,.2,.2,1.1,glass);addLabel('VOLUMETRIC FLASK · STANDARD SOLUTION',0,1.25,0);
+    kind='solution-preparation';const g=new THREE.Group();group.add(g);target=g;box(g,-1,-.8,0,1.2,.12,.8,dark);cyl(g,-1,-.5,0,.34,.34,.12,steel);const f=mesh(new THREE.SphereGeometry(.46,32,24),glass,g,.1,-.1,0);f.scale.set(1,.9,.7);const liquid=cyl(g,.1,-.34,.02,.34,.34,.22,blue);cyl(g,.1,.48,0,.1,.1,.62,glass);ring(g,.1,.8,0,.11,.02,steel);cyl(g,1.3,-.1,0,.2,.2,1.1,glass);parts={liquid,flask:f};addLabel('VOLUMETRIC FLASK · STANDARD SOLUTION',0,1.25,0);
   }else if(id==='hsc-c-redox'){
     kind='redox-cell';const g=new THREE.Group();group.add(g);target=g;beaker(g,-1,-.1,0,1,.38,blue);beaker(g,1,-.1,0,1,.38,green);rod(g,[-1,.3,0],[-1,1,0],.07,copper);rod(g,[1,.3,0],[1,1,0],.07,steel);line(g,[[-1,1,0],[-.4,1.3,0],[.4,1.3,0],[1,1,0]],0xd9b66e);addLabel('REDOX · ELECTRON TRANSFER CELL',0,1.55,0);
   }else if(id==='hsc-c-cation'||id==='hsc-c-anion'){
@@ -317,7 +317,7 @@ export function mountExperimentLab(item) {
         particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.23)%1.35;o.position.y=o.userData.baseY+offset;o.visible=light>0&&chlorophyll>0;});
       }else if(experimentId.includes('resp')){
         const particles=p.energy||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.15)found.push(o);});return found;})();
-        const speed=.35+Number(document.querySelector('#oxygen')?.value||50)/100;
+        const dt=Number(document.querySelector('#dt')?.value||1.5),time=Number(document.querySelector('#t')?.value||10);const speed=.25+dt/Math.max(1,time);
         particles.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;o.position.x=o.userData.baseX+Math.sin(phase*speed+i)*.08;});
         (p.atp||[]).forEach((o,i)=>{o.scale.setScalar(.85+.15*(.5+.5*Math.sin(phase*1.5+i)));});
       }else if(experimentId.includes('crystal')){
@@ -331,8 +331,9 @@ export function mountExperimentLab(item) {
         const ionic=Number(document.querySelector('#kind')?.value??document.querySelector('#compound')?.value??0)===0;
         ions.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;const drift=ionic?.13:.018;o.position.x=o.userData.baseX+Math.sin(phase*(ionic?1.1:.3)+i*1.7)*drift;});
       }else if(experimentId.includes('flower')){
-        const petals=p.petals||[];
-        petals.forEach((o,i)=>{o.scale.y=1.35+Math.sin(phase*.25+i*.4)*.025;});
+        const petals=p.petals||[],petalCount=Number(document.querySelector('#c')?.value||4),stamenCount=Number(document.querySelector('#a')?.value||6);
+        petals.forEach((o,i)=>{o.visible=i<petalCount;o.scale.y=1.35+Math.sin(phase*.25+i*.4)*.025;});
+        (p.stamens||[]).forEach((o,i)=>o.visible=i<stamenCount);
       }else if(experimentId==='hsc-b-mitosis'){
         model.rotation.y=Math.sin(phase*.3)*.025;
       }else if(experimentId==='hsc-b-ts'||experimentId==='hsc-b-histology'){
