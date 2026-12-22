@@ -113,6 +113,32 @@ function openExperiment(index){
  updateTutorial();
   import("./experiment-lab.js?v=20261222-11").then(m=>m.mountExperimentLab(item)).catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
+function setupPractical(configs){
+ const host=$("#controls");
+ const list=Array.isArray(configs)?configs:[configs];
+ host.innerHTML=(list.length>1?'<div class="control"><label for="practical-choice">'+tr("পরীক্ষণ নির্বাচন","Choose practical")+'</label><select id="practical-choice">'+list.map((x,i)=>'<option value="'+i+'">'+tr(x.nameBn,x.nameEn)+'</option>').join("")+'</select></div><div id="practical-fields"></div>':'<div id="practical-fields"></div>');
+ const fields=$("#practical-fields");
+ function renderConfig(cfg){
+  fields.innerHTML=cfg.controls.map(a=>'<div class="control"><label for="'+a[0]+'">'+tr(a[1],a[2])+' <output id="'+a[0]+'-out">'+a[6]+' '+a[7]+'</output></label><input id="'+a[0]+'" type="range" min="'+a[3]+'" max="'+a[4]+'" step="'+a[5]+'" value="'+a[6]+'"></div>').join("");
+  function update(){
+   const v={};
+   cfg.controls.forEach(a=>{v[a[0]]=+$("#"+a[0]).value;let shown=v[a[0]];if(a[0]==="cell")shown=shown===0?tr("উদ্ভিদকোষ","Plant cell"):tr("প্রাণীকোষ","Animal cell");if(a[0]==="compound")shown=shown===0?tr("আয়নিক","Ionic"):tr("সমযোজী","Covalent");$("#"+a[0]+"-out").textContent=shown+" "+a[7];});
+   const r=cfg.calc(v);
+   $("#result").textContent=typeof r.result==="number"?r.result.toLocaleString(undefined,{maximumFractionDigits:3}):r.result;
+   $("#unit").textContent=r.unit;$("#formula").textContent=r.formula;$("#explanation").textContent=tr(r.bn,r.en);
+   const numeric=typeof r.result==="number"&&Number.isFinite(r.result)?Math.abs(r.result):0;
+   const ratio=Math.min(1,numeric/(numeric+10));
+   const pts=[];for(let j=0;j<=100;j++){const x=j/100,y=.08+.84*x*(.25+.75*ratio);pts.push([50+x*520,260-y*215]);}
+   $("#curve").setAttribute("d",pts.map((q,j)=>(j?"L":"M")+q[0]+" "+q[1]).join(" "));
+   $("#dot").setAttribute("cx",pts[50][0]);$("#dot").setAttribute("cy",pts[50][1]);
+  }
+  cfg.controls.forEach(a=>$("#"+a[0]).oninput=update);
+  update();
+ }
+ function draw(){const index=list.length>1?+$("#practical-choice").value:0;renderConfig(list[index]);}
+ if(list.length>1)$("#practical-choice").onchange=draw;
+ draw();$("#reset-sim").onclick=draw;
+}
 // Explicit chapter-to-catalogue mapping. Unmapped chapters never receive a subject-generic simulation.
 const chapterExperimentMap = {
   HSC: {
