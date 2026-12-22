@@ -37,13 +37,15 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     const now=performance.now();
     if(!hands.length){drawCursor(null,false);if(lastPinch){onGesture({type:'release'});lastPinch=false;}return;}
     const lm=hands[0],p=pointFromLandmarks(lm),d=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y);
-    pinch=d<.052;drawCursor(p,pinch);
+    pinch=lastPinch?(d<.068):(d<.045);drawCursor(p,pinch);
     if(pinch&&!lastPinch)onGesture({type:'press',...p,source:'hand'});
-    if(pinch)onGesture({type:'move',...p,source:'hand'});
+    onGesture({type:'hover',...p,source:'hand'});if(pinch)onGesture({type:'move',...p,source:'hand'});
     if(!pinch&&lastPinch)onGesture({type:'release',...p,source:'hand'});
     const angle=Math.atan2(lm[8].y-lm[0].y,lm[8].x-lm[0].x);
     if(pinch&&previousAngle!==null){let delta=angle-previousAngle;if(Math.abs(delta)>.16)onGesture({type:'twist',delta,...p,source:'hand'});}
     previousAngle=angle;
+    const palmTilt=Math.atan2(lm[9].y-lm[0].y,lm[9].x-lm[0].x);
+    if(pinch&&Math.abs(palmTilt)>.72)onGesture({type:'tilt',angle:palmTilt,...p,source:'hand'});
     if(hands.length>1&&openHand(hands[0])&&openHand(hands[1])&&now-lastReset>1800){lastReset=now;onReset();setStatus('TWO OPEN HANDS · RESET');}
     else setStatus(pinch?'HAND PINCH · GRABBED':'HAND TRACKED · PINCH TO INTERACT');
     lastPinch=pinch;
@@ -74,7 +76,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   function pointerPosition(e){const r=renderer.domElement.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
   let pointerDown=false;
   const down=e=>{pointerDown=true;renderer.domElement.setPointerCapture?.(e.pointerId);onGesture({type:'press',...pointerPosition(e),source:'pointer'});};
-  const move=e=>{if(pointerDown)onGesture({type:'move',...pointerPosition(e),source:'pointer'});};
+  const move=e=>{const p=pointerPosition(e);onGesture({type:'hover',...p,source:'pointer'});if(pointerDown)onGesture({type:'move',...p,source:'pointer'});};
   const up=e=>{if(pointerDown)onGesture({type:'release',...pointerPosition(e),source:'pointer'});pointerDown=false;};
   renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',up);
   cameraButton.addEventListener('click',()=>tracking?stopCamera():startCamera());resetButton.addEventListener('click',onReset);
