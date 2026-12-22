@@ -93,12 +93,24 @@ function openExperiment(index){
         <div id="controls"></div>
         <button id="reset-sim" class="faraday-reset-control" type="button">${tr("সব মান রিসেট","Reset all values")} ↺</button>
       </aside>
-      <div class="faraday-tutorial-strip"><span class="faraday-tutorial-index">01 / INTERACT</span><span>${tr("মডেল ঘোরাতে টানুন · বস্তু ধরতে Pinch করুন · দুই হাত দিয়ে Zoom করুন","Drag to rotate · pinch to grab the apparatus · use two hands to zoom")}</span><span class="faraday-tutorial-hint">CAMERA TRACKING · ON DEVICE</span></div>
+      <div class="faraday-tutorial-strip"><span class="faraday-tutorial-index" id="tutorial-index">01 / 04</span><span id="tutorial-text">${tr("যন্ত্রের অংশগুলো পর্যবেক্ষণ করুন।","Inspect the apparatus and identify its main parts.")}</span><button id="tutorial-next" type="button">${tr("পরের ধাপ","Next step")} →</button></div>
     </section>
     <svg aria-hidden="true" style="display:none"><path id="curve"></path><circle id="dot"></circle></svg>
   </div>`;
  $("#back-experiment-catalog").onclick=openExperimentCatalog;
  setupPractical(item);
+ const firstControl=item.controls?.[0];
+ const secondControl=item.controls?.[1];
+ const tutorialSteps=[
+  tr("যন্ত্রের অংশগুলো পর্যবেক্ষণ করুন এবং কোন অংশ কী কাজ করে তা শনাক্ত করুন।","Inspect the apparatus and identify the purpose of its main parts."),
+  firstControl?tr(firstControl[1]+" পরিবর্তন করে মডেলের পরিবর্তন লক্ষ্য করুন।","Adjust "+firstControl[2]+" and observe how the apparatus responds."):tr("মডেলের বিভিন্ন অংশ ঘুরিয়ে ভালোভাবে দেখুন।","Rotate the model to inspect it from different angles."),
+  secondControl?tr(secondControl[1]+" পরিবর্তন করে দ্বিতীয় পরামিতির প্রভাব তুলনা করুন।","Change "+secondControl[2]+" and compare the effect of a second parameter."):tr("ক্যামেরা চালু করে Pinch gesture দিয়ে মডেলটি ধরুন।","Enable the camera and use a pinch gesture to grab the model."),
+  tr("লাইভ ফলাফল ও সূত্র মিলিয়ে পর্যবেক্ষণটি ব্যাখ্যা করুন।","Compare the live result with the formula and explain the observation.")
+ ];
+ let tutorialIndex=0;
+ const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
+ $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
+ updateTutorial();
   import("./experiment-lab.js?v=20261222-11").then(m=>m.mountExperimentLab(item)).catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
 function openChapter(i){
