@@ -245,6 +245,7 @@ export function mountExperimentLab(item) {
   const bounds=new THREE.Box3().setFromObject(group),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
   const maxDim=Math.max(size.x,size.y,size.z,2.8),distance=(maxDim*.5)/Math.tan(THREE.MathUtils.degToRad(camera.fov*.5))*1.48;
   camera.position.set(center.x+distance*.10,center.y+distance*.17,center.z+distance);camera.lookAt(center);
+  const initialCameraPosition=camera.position.clone();
   const grid=new THREE.GridHelper(12,24,0x24564e,0x173c39);grid.position.y=-1.55;scene.add(grid);
   let raf=0,disposed=false,lastVideo=-1,tracker=null,stream=null,tracking=false;
   const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);
@@ -516,10 +517,11 @@ export function mountExperimentLab(item) {
   async function startCamera(){
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera is unavailable. Use HTTPS and a supported browser.');
-      cameraButton.disabled=true;
-      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:540}}});
-      video.srcObject=stream;await video.play();video.classList.add('is-live');
-      let vision;try{vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');}catch(e){vision=await import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/+esm');}
+      cameraButton.disabled=true;if(state)state.textContent='REQUESTING CAMERA PERMISSION…';if(gesture)gesture.textContent='Allow camera access in the browser permission prompt.';
+      const timed=(promise,label,ms=18000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out. Check permission and connection, then retry.')),ms))]);
+      stream=await timed(navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:540}}}),'Camera request',20000);
+      video.srcObject=stream;await timed(video.play(),'Camera playback',12000);video.classList.add('is-live');if(state)state.textContent='LOADING HAND TRACKER…';
+      let vision;try{vision=await timed(import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm'),'Hand tracker download');}catch(e){vision=await timed(import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/+esm'),'Hand tracker fallback download');}
       let files;try{files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');}catch(e){files=await vision.FilesetResolver.forVisionTasks('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/wasm');}
       const model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
       try{tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2});}
@@ -529,7 +531,7 @@ export function mountExperimentLab(item) {
     finally{cameraButton.disabled=false;}
   }
   cameraButton?.addEventListener('click',()=>tracking?stopCamera():startCamera());
-  $('#lab3d-reset')?.addEventListener('click',()=>{group.rotation.set(0,0,0);group.position.set(0,0,0);group.scale.setScalar(1);if(apparatus?.object){apparatus.object.position.set(0,0,0);apparatus.object.rotation.set(0,0,0);}if(gesture)gesture.textContent=(apparatus.kind||'EXPERIMENT').toUpperCase()+' · DRAG TO ROTATE · PINCH TO MOVE';});
+  $('#lab3d-reset')?.addEventListener('click',()=>{group.rotation.set(0,0,0);group.position.set(0,0,0);group.scale.setScalar(1);camera.position.copy(initialCameraPosition);camera.lookAt(center);zoom=1;if(apparatus?.object){apparatus.object.position.set(0,0,0);apparatus.object.rotation.set(0,0,0);}if(gesture)gesture.textContent=(apparatus.kind||'EXPERIMENT').toUpperCase()+' · DRAG TO ROTATE · PINCH TO MOVE';});
   let cleaned=false,pageObserver=null;
   const cleanup=()=>{if(cleaned)return;cleaned=true;disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();renderer.domElement.remove();video.remove();if(pageObserver)pageObserver.disconnect();if(host.dataset)delete host.dataset.mounted;};
   activeCleanup=cleanup;
