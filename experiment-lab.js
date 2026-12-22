@@ -338,12 +338,12 @@ export function mountExperimentLab(item) {
         if(p.image)p.image.position.x=Math.min(2.1,v/50*2.1);
       }else if(experimentId.includes('gas')||experimentId.includes('fermentation')){
         const particles=p.bubbles||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)found.push(o);});return found;})();
-        const amount=Number(document.querySelector('#n')?.value||20),acid=Number(document.querySelector('#a')?.value||25);
+        const amount=Number(document.querySelector('#n')?.value||document.querySelector('#glucose')?.value||20),acid=Number(document.querySelector('#a')?.value||25);
         const rate=.12+Math.min(1,Math.min(amount,acid)/60)*.65;
         particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.visible=i<Math.max(2,Math.round(Math.min(amount,acid)/6));});
       }else if(experimentId.includes('photo')){
         const particles=p.oxygen||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.13)found.push(o);});return found;})();
-        const light=Number(document.querySelector('#light')?.value||70),chlorophyll=Number(document.querySelector('#chlorophyll')?.value||80);
+        const light=Number(document.querySelector('#light')?.value||70),chlorophyll=Number(document.querySelector('#chlorophyll')?.value||document.querySelector('#co2')?.value||80);
         const rate=.08+(light/100)*(chlorophyll/100)*.55;
         particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.23)%1.35;o.position.y=o.userData.baseY+offset;o.visible=light>0&&chlorophyll>0;});
       }else if(experimentId.includes('resp')){
@@ -379,11 +379,31 @@ export function mountExperimentLab(item) {
         const ionic=Number(document.querySelector('#kind')?.value??document.querySelector('#compound')?.value??0)===0;
         ions.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;const drift=ionic?.13:.018;o.position.x=o.userData.baseX+Math.sin(phase*(ionic?1.1:.3)+i*1.7)*drift;});
       }else if(experimentId.includes('flower')){
-        const petals=p.petals||[],petalCount=Number(document.querySelector('#c')?.value||4),stamenCount=Number(document.querySelector('#a')?.value||6);
+        const petals=p.petals||[],petalCount=Number(document.querySelector('#petals')?.value??document.querySelector('#c')?.value??4),stamenCount=Number(document.querySelector('#stamens')?.value??document.querySelector('#a')?.value??6);
         petals.forEach((o,i)=>{o.visible=i<petalCount;o.scale.y=1.35+Math.sin(phase*.25+i*.4)*.025;});
-        (p.stamens||[]).forEach((o,i)=>o.visible=i<stamenCount);(p.sepals||[]).forEach((o,i)=>o.visible=i<Number(document.querySelector('#k')?.value||4));(p.carpels||[]).forEach((o,i)=>o.visible=i<Number(document.querySelector('#g')?.value||1));
+        (p.stamens||[]).forEach((o,i)=>o.visible=i<stamenCount);(p.sepals||[]).forEach((o,i)=>o.visible=i<Number(document.querySelector('#sepals')?.value??document.querySelector('#k')?.value??4));(p.carpels||[]).forEach((o,i)=>o.visible=i<Number(document.querySelector('#carpels')?.value??document.querySelector('#g')?.value??1));
       }else if(experimentId==='hsc-b-mitosis'){
-        model.rotation.y=Math.sin(phase*.3)*.025;
+        const values=['pro','meta','ana','telo'].map(id=>Number(document.querySelector('#'+id)?.value||0)),total=Math.max(1,...values);
+        (p.cells||[]).forEach((cell,i)=>{cell.scale.set(1.15,1+values[i]/total*.18,.65);cell.material.emissive?.setHex(values[i]>0?0x123d34:0x000000);});
+        (p.chromosomes||[]).forEach((stage,i)=>stage.forEach((rod,j)=>{rod.scale.y=.8+values[i]/100*.4;}));
+      }else if(experimentId==='hsc-b-ts'){
+        const selected=Number(document.querySelector('#sample')?.value||0);
+        (p.sections||[]).forEach((section,i)=>{section.disc.material.emissive?.setHex(i===selected?0x214d3e:0x000000);section.bundles.forEach(b=>b.material.emissive?.setHex(i===selected?0x315d50:0x000000));});
+      }else if(experimentId==='hsc-b-histology'){
+        const selected=Number(document.querySelector('#slide')?.value||0);
+        (p.cells||[]).forEach((cell,i)=>{cell.material.color.setHex(selected<2?(i%5===0?0xe88778:0xdca2a0):(selected===2?0x6c9fd8:selected===3?0xd9b66e:0x72c9a6));cell.scale.setScalar(selected<2?1:.7+(i%3)*.12);});
+      }else if(experimentId==='hsc-b-specimens'){
+        const selected=Number(document.querySelector('#specimen')?.value||0);
+        (p.specimens||[]).forEach((specimen,i)=>{specimen.scale.setScalar(i===selected?1.25:.78);specimen.material.emissive?.setHex(i===selected?0x285b4b:0x000000);});
+      }else if(experimentId==='hsc-b-mouthparts'){
+        const selected=Number(document.querySelector('#part')?.value||0);
+        (p.structures||[]).forEach((structure,i)=>{structure.material.color.setHex(i===selected?0xe88778:0xaebfbd);structure.scale.setScalar(i===selected?1.35:1);});
+      }else if(experimentId==='hsc-b-animal'){
+        const selected=Number(document.querySelector('#group')?.value||0)%4;
+        (p.bodies||[]).forEach((body,i)=>{body.scale.set(.72*(i===selected?1.3:1),1.2*(i===selected?1.3:1),.55);body.material.emissive?.setHex(i===selected?0x234e61:0x000000);});
+      }else if(experimentId==='hsc-b-skeleton'){
+        const selected=Number(document.querySelector('#bone')?.value||0),bones=p.bones||[];
+        bones.forEach((bone,i)=>{const chosen=selected===0?(i===2||i===3||i===4||i===5):selected===1?(i>=14):selected===2?i===1:(i===0||i===1);if(bone.material)bone.material.emissive?.setHex(chosen?0x6a4b1b:0x000000);});
       }else if(experimentId==='hsc-b-ts'||experimentId==='hsc-b-histology'){
         model.rotation.y=phase*.08;
       }else if(experimentId.startsWith('ssc-hm-')){
