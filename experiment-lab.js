@@ -124,9 +124,16 @@ export function mountExperimentLab(item) {
     if(!tracking)group.rotation.y=Math.sin(t*.00018)*.12;
     if(apparatus?.kind==='magnet'&&!tracking){apparatus.object.position.x=Math.sin(t*.0007)*.82;apparatus.coil.rotation.x=Math.sin(t*.0004)*.035;}
     if(apparatus?.kind==='pendulum'&&!tracking)apparatus.object.rotation.z=Math.sin(t*.001)*.32;
-    if(apparatus?.kind==='cell'&&!tracking)apparatus.object.scale.setScalar(1+Math.sin(t*.0015)*.025);
+    if(apparatus?.kind==='cell'&&!tracking)apparatus.object.scale.setScalar(1+Math.sin(t*.0015)*.035);
     if(apparatus?.kind==='molecule'&&!tracking)apparatus.object.rotation.y=t*.0006;
-    if(apparatus?.kind==='plant'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.0005)*.16;
+    if(apparatus?.kind==='plant'&&!tracking)apparatus.object.rotation.z=Math.sin(t*.0005)*.08;
+    if(apparatus?.kind==='precision-instrument'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.00045)*.025;
+    if(apparatus?.kind==='motion-apparatus'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.00055)*.045;
+    if(apparatus?.kind==='electrical-circuit'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.0007)*.035;
+    if(apparatus?.kind==='chemistry-glassware'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.00035)*.035;
+    if(apparatus?.kind==='biology-specimen'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.00045)*.055;
+    if(apparatus?.kind==='mathematics-graph'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.0003)*.025;
+    if(apparatus?.kind==='agriculture-model'&&!tracking)apparatus.object.rotation.z=Math.sin(t*.00065)*.018;
     if(tracking&&tracker&&video.readyState>=2&&video.currentTime!==lastVideo){
       lastVideo=video.currentTime;
       const result=tracker.detectForVideo(video,performance.now()),hands=result.landmarks||[];
