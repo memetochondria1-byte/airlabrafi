@@ -172,7 +172,7 @@ function buildApparatus(item, group) {
   }else if(id==='ssc-b-resp'){
     kind='respiration-energy';const g=new THREE.Group();group.add(g);target=g;const mito=mesh(new THREE.SphereGeometry(.55,40,28),coral,g,0,.05,0);mito.scale.set(1.55,.7,.6);ring(g,0,.05,.08,.62,.04,gold);const energy=[];for(let i=0;i<5;i++)energy.push(ball(g,-1.2+i*.6,.8,.15,.09,blue));const atp=[];for(let i=0;i<4;i++)atp.push(ball(g,-.9+i*.6,-.65,.12,.11,gold));parts={mito,energy,atp};addLabel('CELLULAR RESPIRATION · ATP ENERGY',0,1.35,0);
   }else if(id==='ssc-b-flower'||id==='hsc-b-flower'){
-    kind='flower-anatomy';const g=new THREE.Group();group.add(g);target=g;rod(g,[0,-1,0],[0,.45,0],.06,green);const petals=[];for(let i=0;i<6;i++){const a=i*Math.PI/3;const p=ball(g,Math.cos(a)*.48,.58+Math.sin(a)*.48,0,.27,coral);p.scale.set(.75,1.35,.55);petals.push(p);}parts={petals};cyl(g,0,.68,0,.09,.09,.62,gold);for(let i=0;i<6;i++){const a=i*Math.PI/3;rod(g,[Math.cos(a)*.2,.55+Math.sin(a)*.2,0],[Math.cos(a)*.35,.95+Math.sin(a)*.2,0],.025,steel);}addLabel('FLOWER · REPRODUCTIVE PARTS',0,1.45,0);
+    kind='flower-anatomy';const g=new THREE.Group();group.add(g);target=g;rod(g,[0,-1,0],[0,.45,0],.06,green);const petals=[],sepals=[],stamens=[],carpels=[];for(let i=0;i<6;i++){const a=i*Math.PI/3;const p=ball(g,Math.cos(a)*.48,.58+Math.sin(a)*.48,0,.27,coral);p.scale.set(.75,1.35,.55);petals.push(p);const sepal=ball(g,Math.cos(a)*.35,.38+Math.sin(a)*.35,-.12,.16,green);sepal.scale.set(.65,1.3,.5);sepals.push(sepal);}parts={petals,sepals,stamens,carpels};cyl(g,0,.68,0,.09,.09,.62,gold);for(let i=0;i<6;i++){const a=i*Math.PI/3;stamens.push(rod(g,[Math.cos(a)*.2,.55+Math.sin(a)*.2,.05],[Math.cos(a)*.35,.95+Math.sin(a)*.2,.05],.025,steel));}for(let i=0;i<2;i++)carpels.push(rod(g,[0,.72,.1],[0,1.25+i*.08,.1],.045,coral));addLabel('FLOWER · REPRODUCTIVE PARTS',0,1.45,0);
   }else if(id==='hsc-b-mitosis'){
     kind='mitosis-stages';const g=new THREE.Group();group.add(g);target=g;for(let i=0;i<4;i++){const x=-1.35+i*.9;const cell=ball(g,x,0,0,.36,glass);cell.scale.set(1.15,1,.65);ring(g,x,0,0,.37,.025,mint);for(let j=0;j<4;j++)rod(g,[x-.13+j*.08,-.16,.18],[x+.13-j*.08,.16,.18],.035,i%2?coral:gold);addLabel(['PROPHASE','METAPHASE','ANAPHASE','TELOPHASE'][i],x,-.62,.25);}addLabel('MITOSIS · FOUR STAGES',0,1.2,0);
   }else if(id==='hsc-b-animal'){
@@ -287,6 +287,13 @@ export function mountExperimentLab(item) {
         const d=Number(document.querySelector('#d')?.value||40),h=Number(document.querySelector('#h')?.value||3);
         if(p.screw){p.screw.position.y=.18+h*.025;p.knob.position.y=.58+h*.025;p.sphere.scale.y=.72+h*.018;}
         if(p.plate)p.plate.scale.setScalar(.85+d/180);
+      }else if(experimentId==='ssc-c-molar'||experimentId==='hsc-c-standard'){
+        const volume=Number(document.querySelector('#v')?.value||250),p=apparatus.parts;
+        if(p.liquid){const fill=THREE.MathUtils.clamp(volume/1000,.05,1);p.liquid.scale.y=fill;p.liquid.position.y=-.42+(fill*.11);}
+      }else if(experimentId==='ssc-c-hydrate'){
+        const mass=Number(document.querySelector('#m')?.value||10),p=apparatus.parts;
+        if(p.crystal)p.crystal.scale.setScalar(.55+mass/35);
+        (p.water||[]).forEach((o,i)=>{o.visible=i<Math.max(1,Math.round(mass/10));o.position.y=.05+(i%2)*.12+Math.sin(phase+i)*.025;});
       }else if(experimentId==='hsc-p-pendulum'){
         model.rotation.z=Math.sin(phase*1.05)*(.18+drive);
       }else if(experimentId==='hsc-p-spring'){
@@ -333,7 +340,7 @@ export function mountExperimentLab(item) {
       }else if(experimentId.includes('flower')){
         const petals=p.petals||[],petalCount=Number(document.querySelector('#c')?.value||4),stamenCount=Number(document.querySelector('#a')?.value||6);
         petals.forEach((o,i)=>{o.visible=i<petalCount;o.scale.y=1.35+Math.sin(phase*.25+i*.4)*.025;});
-        (p.stamens||[]).forEach((o,i)=>o.visible=i<stamenCount);
+        (p.stamens||[]).forEach((o,i)=>o.visible=i<stamenCount);(p.sepals||[]).forEach((o,i)=>o.visible=i<Number(document.querySelector('#k')?.value||4));(p.carpels||[]).forEach((o,i)=>o.visible=i<Number(document.querySelector('#g')?.value||1));
       }else if(experimentId==='hsc-b-mitosis'){
         model.rotation.y=Math.sin(phase*.3)*.025;
       }else if(experimentId==='hsc-b-ts'||experimentId==='hsc-b-histology'){
