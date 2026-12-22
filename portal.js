@@ -136,7 +136,7 @@ function openExperiment(index){
  $("#lab-step-observe").onclick=()=>{inspected=true;stepFeedback.textContent=tr("যন্ত্র পর্যবেক্ষণ সম্পন্ন। এবার একটি পরামিতি পরিবর্তন করুন।","Apparatus inspected. Now change a parameter.");refreshSteps();};
  $("#lab-step-adjust").onclick=()=>{if(!inspected){stepFeedback.textContent=tr("আগে প্রথম ধাপ সম্পন্ন করুন।","Complete step 1 first.");return;}if($("#controls input[type=range]").length&&!parameterChanged){stepFeedback.textContent=tr("আগে অন্তত একটি slider পরিবর্তন করুন।","Change at least one slider first.");return;}adjusted=true;stepFeedback.textContent=tr("পরিবর্তন সম্পন্ন। এবার পাঠ সারণিতে যোগ করুন।","Parameter change complete. Record the reading.");refreshSteps();};
  const recordReading=()=>{
-   const values=[...$("#controls input[type=range]")].map(el=>{const label=el.closest(".control")?.querySelector("label")?.childNodes?.[0]?.textContent?.trim()||el.id;return label+": "+el.value;});
+   const values=[...$("#controls input, #controls select")].map(el=>{const label=el.closest(".control")?.querySelector("label")?.childNodes?.[0]?.textContent?.trim()||el.id;return label+": "+el.value;});
    const result=$("#result")?.textContent||$("#titration-volume")?.textContent||"—",unit=$("#unit")?.textContent||($("#titration-volume")?"mL":"");
    readingCount++;
    const row=document.createElement("tr");
