@@ -109,8 +109,8 @@ function buildApparatus(item, group) {
     kind='mechanical-power';const g=new THREE.Group();group.add(g);target=g;stand(-1.45);ring(g,-1.45,.45,0,.22,.04,gold);rod(g,[-1.45,.4,0],[.7,.4,0],.045,steel);ball(g,.7,.4,0,.13,copper);rod(g,[.7,.4,0],[.7,-.55,0],.025,steel);target=box(g,.7,-.82,0,.48,.48,.48,blue);parts={load:target};label('WORK · FORCE · POWER',0,1.25,0);
   }else if(id==='ssc-p-speed'||id==='hsc-p-pendulum'||id==='hsc-p-spring'||id==='hsc-p-young'){
     kind='motion-apparatus';const g=new THREE.Group();group.add(g);target=g;
-    if(id.includes('pendulum')){stand(-1.5);rod(g,[-1.5,.4,0],[-.1,-.45,0],.025,copper);ball(g,-.1,-.52,0,.24,blue);ring(g,-1.5,.43,0,.12,.025,gold);target=g;addLabel('PENDULUM · OSCILLATION',0,1.15,0);}
-    else if(id.includes('spring')){stand(-1.5);for(let i=0;i<18;i++){const a=i/18*Math.PI*2*5;const y=.15-i*.065;ball(g,-.3+Math.cos(a)*.15,y,0,.035,copper);}target=box(g,-.3,-1.05,0,.5,.3,.42,blue);addLabel('SPRING · LOAD & EXTENSION',0,1.15,0);}
+    if(id.includes('pendulum')){stand(-1.5);const pivot=new THREE.Group();pivot.position.set(-1.5,.4,0);g.add(pivot);const pendulumRod=rod(pivot,[0,0,0],[1.4,-.95,0],.025,copper);const bob=ball(pivot,1.4,-.95,0,.24,blue);ring(g,-1.5,.43,0,.12,.025,gold);target=pivot;parts={pivot,pendulumRod,bob};addLabel('PENDULUM · OSCILLATION',0,1.15,0);}
+    else if(id.includes('spring')){stand(-1.5);const coil=new THREE.Group();g.add(coil);const pts=[];for(let i=0;i<=180;i++){const a=i/180*Math.PI*2*9;pts.push(new THREE.Vector3(-.3+Math.cos(a)*.15,.18-i/180*1.08,Math.sin(a)*.15));}const spring=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),180,.027,10,false),copper);coil.add(spring);const load=box(g,-.3,-1.05,0,.5,.3,.42,blue);target=load;parts={coil,spring,load};addLabel('SPRING · LOAD & EXTENSION',0,1.15,0);}
     else if(id.includes('young')){stand(-1.6);stand(1.6);box(g,0,.48,0,2.9,.08,.18,steel);for(let i=0;i<2;i++)target=cyl(g,-.25+i*.5,-.15,0,.07,.07,1.05,copper);addLabel('YOUNG MODULUS · WIRE',0,1.15,0);}
     else{box(g,0,-.65,0,4,.12,.55,steel).rotation.z=-.12;const cart=box(g,-1,.0,0,.72,.35,.5,blue);const wheels=[];for(let i=0;i<4;i++){const wheel=cyl(g,-1.25+(i%2)*.5,-.22,((i>>1)-.5)*.42,.13,.13,.08,dark);wheel.rotation.x=Math.PI/2;wheels.push(wheel);}target=cart;parts={cart,wheels};addLabel('INCLINED TRACK · MOTION',0,1.15,0);}
   }else if(id.startsWith('hsc-p-ohm')||id.startsWith('hsc-p-meterbridge')||id.startsWith('hsc-p-pot')||id.startsWith('hsc-p-diode')||id.startsWith('hsc-p-logic')){
@@ -304,9 +304,14 @@ export function mountExperimentLab(item) {
         if(p.crystal)p.crystal.scale.setScalar(.55+mass/35);
         (p.water||[]).forEach((o,i)=>{o.visible=i<Math.max(1,Math.round(mass/10));o.position.y=.05+(i%2)*.12+Math.sin(phase+i)*.025;});
       }else if(experimentId==='hsc-p-pendulum'){
-        model.rotation.z=Math.sin(phase*1.05)*(.18+drive);
+        const length=Number(document.querySelector('#l')?.value||1),angle=Number(document.querySelector('#angle')?.value||15);
+        const swing=Math.sin(phase*Math.sqrt(9.81/Math.max(.25,length)))*THREE.MathUtils.degToRad(Math.min(35,angle));
+        if(p.pivot)p.pivot.rotation.z=swing;
       }else if(experimentId==='hsc-p-spring'){
-        model.position.y=-1.05+Math.sin(phase*1.3)*(.04+drive*.45);
+        const mass=Number(document.querySelector('#m')?.value||100),extension=Number(document.querySelector('#x')?.value||5);
+        const displacement=Math.sin(phase*1.3)*Math.min(.22,.025+mass/900+extension/100);
+        if(p.coil){p.coil.scale.y=1+displacement*.7;p.coil.position.y=-displacement*.35;}
+        if(p.load)p.load.position.y=-1.05-displacement;
       }else if(experimentId==='ssc-p-speed'){
         const distance=Number(document.querySelector('#d')?.value||2),time=Number(document.querySelector('#t')?.value||2.5);
         model.position.x=-1+(.5+.5*Math.sin(phase*Math.PI*2/Math.max(.5,time)))*Math.min(2.2,distance/5*2.2);
