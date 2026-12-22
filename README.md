@@ -26,6 +26,10 @@ Open http://localhost:8000.
 ## Deploy
 The GitHub Actions workflow publishes the repository root to GitHub Pages on pushes to main. In repository Settings → Pages, choose **GitHub Actions** as the source if it is not already selected. Check the Actions tab for the deployment result.
 
+## Curriculum audit and practical models
+
+See [CURRICULUM_AUDIT.md](./CURRICULUM_AUDIT.md) for the current source-based audit, known coverage gaps and testing limitations. The level-specific maps are in `curriculum.js`; safe virtual SSC practical models are in `practicals.js`. HSC outlines and non-science topic indexes are not yet a complete verified textbook chapter catalogue.
+
 ## Curriculum accuracy note
 This release provides a broad subject/topic index and interactive concept models. It is **not yet a verified, exhaustive transcription of every current NCTB textbook chapter, practical instruction or optional-subject syllabus**. Chapter titles and sequencing can differ by class, paper, group, edition and examination year. Do not treat a topic card as proof that a practical has been implemented or that the model is an experimentally calibrated instrument. A complete syllabus audit requires checking the official textbook PDFs and practical sections for each cohort.
 
