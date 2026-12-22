@@ -448,8 +448,28 @@ export function mountExperimentLab(item) {
         const actual=Number(document.querySelector('#actual')?.value||60),scale=Number(document.querySelector('#scale')?.value||2);
         if(p.fabric)p.fabric.scale.x=actual/60;
         (p.ticks||[]).forEach((tick,i)=>tick.visible=i%Math.max(1,scale)===0);
-      }else if(experimentId.startsWith('ssc-hm-')){
-        // Mathematical diagrams are intentionally stable; controls change the calculated model, not a decorative wobble.
+      }else if(experimentId==='ssc-hm-triangle'){
+        const a=Number(document.querySelector('#a')?.value||5),b=Number(document.querySelector('#b')?.value||6),c=Number(document.querySelector('#c')?.value||7);
+        const valid=a+b>c&&a+c>b&&b+c>a,scale=2.5/Math.max(a,b,c),x=((a*a+c*c-b*b)/(2*a))*scale,y=Math.sqrt(Math.max(0,c*c-((a*a+c*c-b*b)/(2*a))**2))*scale;
+        const A=new THREE.Vector3(-1.25,-.72,0),B=new THREE.Vector3(-1.25+a*scale,-.72,0),C=new THREE.Vector3(-1.25+x,-.72+y,0);
+        if(p.edges?.[0]){p.edges[0].geometry.dispose();p.edges[0].geometry.setFromPoints(valid?[A,B,C,A]:[A,B,new THREE.Vector3(.1,.1,0),A]);}
+        if(p.edges?.[1]){p.edges[1].geometry.dispose();p.edges[1].geometry.setFromPoints([C,new THREE.Vector3(C.x,-.72,0)]);}
+      }else if(experimentId==='ssc-hm-function'){
+        const m=Number(document.querySelector('#m')?.value||2),c=Number(document.querySelector('#c')?.value||1),points=[];
+        for(let i=0;i<=60;i++){const x=-1.8+i*.06;points.push(new THREE.Vector3(x,THREE.MathUtils.clamp((m*x+c)*.18,-1.2,1.2),.1));}
+        if(p.graph){p.graph.geometry.dispose();p.graph.geometry.setFromPoints(points);}
+      }else if(experimentId==='ssc-hm-log'){
+        const xVal=Number(document.querySelector('#x')?.value||100),base=Number(document.querySelector('#b')?.value||2),points=[];
+        for(let i=0;i<=80;i++){const x=.05+i*.045;points.push(new THREE.Vector3(x-1,Math.log(x)/Math.log(base)*.12,.1));}
+        if(p.curve){p.curve.geometry.dispose();p.curve.geometry.setFromPoints(points);p.curve.material.color.setHex(xVal>1000?0xd9b66e:0x75e6c8);}
+      }else if(experimentId==='ssc-hm-trig'){
+        const angle=Number(document.querySelector('#angle')?.value||30),amplitude=.35+.45*Math.sin(angle*Math.PI/180);
+        (p.waves||[]).forEach((wave,index)=>{const points=[];for(let i=0;i<=100;i++){const x=-2+i*.04;points.push(new THREE.Vector3(x,Math.sin(x*2+(index?Math.PI/2:0))*amplitude*(index?.72:1),.1));}wave.geometry.dispose();wave.geometry.setFromPoints(points);});
+      }else if(experimentId==='ssc-hm-prob'){
+        const success=Number(document.querySelector('#success')?.value||6),total=Number(document.querySelector('#total')?.value||10),prob=THREE.MathUtils.clamp(success/Math.max(1,total),0,1);
+        const choose=(n,k)=>{let v=1;for(let i=1;i<=k;i++)v=v*(n-i+1)/i;return v;};
+        const weights=Array.from({length:9},(_,i)=>choose(8,i)*Math.pow(prob,i)*Math.pow(1-prob,8-i)),max=Math.max(...weights,.001);
+        (p.bars||[]).forEach((bar,i)=>{const h=.12+weights[i]/max*.95;bar.scale.y=h/Math.max(.01,bar.geometry.parameters.height);bar.position.y=-.8+h/2;bar.material.color.setHex(i===Math.round(prob*8)?0xd9b66e:0x548edb);});
       }else if(experimentId.startsWith('ssc-a-')||experimentId.startsWith('ssc-home-')){
         // Agricultural and home-science models remain stable for inspection and direct manipulation.
       }
