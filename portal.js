@@ -65,7 +65,7 @@ function setupPractical(configs){
   fields.innerHTML=cfg.controls.map(a=>'<div class="control"><label for="'+a[0]+'">'+tr(a[1],a[2])+' <output id="'+a[0]+'-out">'+a[6]+' '+a[7]+'</output></label><input id="'+a[0]+'" type="range" min="'+a[3]+'" max="'+a[4]+'" step="'+a[5]+'" value="'+a[6]+'"></div>').join("");
   function update(){
    const v={};
-   cfg.controls.forEach(a=>{v[a[0]]=+$("#"+a[0]).value;let shown=v[a[0]];if(a[0]==="cell")shown=shown===0?tr("উদ্ভিদকোষ","Plant cell"):tr("প্রাণীকোষ","Animal cell");if(a[0]==="compound")shown=shown===0?tr("সমযোজী","Covalent"):tr("আয়নিক","Ionic");$("#"+a[0]+"-out").textContent=shown+" "+a[7];});
+   cfg.controls.forEach(a=>{v[a[0]]=+$("#"+a[0]).value;let shown=v[a[0]];if(a[0]==="cell")shown=shown===0?tr("উদ্ভিদকোষ","Plant cell"):tr("প্রাণীকোষ","Animal cell");if(a[0]==="compound")shown=shown===0?tr("আয়নিক","Ionic"):tr("সমযোজী","Covalent");$("#"+a[0]+"-out").textContent=shown+" "+a[7];});
    const r=cfg.calc(v);
    $("#result").textContent=typeof r.result==="number"?r.result.toLocaleString(undefined,{maximumFractionDigits:3}):r.result;
    $("#unit").textContent=r.unit;$("#formula").textContent=r.formula;$("#explanation").textContent=tr(r.bn,r.en);
