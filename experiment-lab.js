@@ -237,9 +237,9 @@ export function mountExperimentLab(item) {
       }
       // Secondary controls modulate the movement so changing values also changes
       // the visible model, not only the number in the result panel.
-      if(controlInputs.length>1&&experimentId!=='hsc-p-pendulum'&&experimentId!=='ssc-p-speed'){
-        const pulse=1+Math.min(.035,Math.abs(secondary)/(Math.abs(secondary)+100)*.035);
-        if(experimentId.includes('photo')||experimentId.includes('cell')||experimentId.includes('crystal'))model.scale.x=pulse*(model.scale.x||1);
+      if(controlInputs.length>1){
+        const secondaryDrive=Math.min(.025,Math.abs(secondary)/(Math.abs(secondary)+100)*.025);
+        model.rotation.y+=Math.sin(phase*.7)*secondaryDrive;
       }
     }
     if(tracking&&tracker&&video.readyState>=2&&video.currentTime!==lastVideo){
