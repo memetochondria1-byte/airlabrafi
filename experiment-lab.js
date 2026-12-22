@@ -52,11 +52,12 @@ function buildApparatus(item, group) {
     else if(id.includes('young')){stand(-1.6);stand(1.6);box(g,0,.48,0,2.9,.08,.18,steel);for(let i=0;i<2;i++)target=cyl(g,-.25+i*.5,-.15,0,.07,.07,1.05,copper);addLabel('YOUNG MODULUS · WIRE',0,1.15,0);}
     else{box(g,0,-.65,0,4,.12,.55,steel).rotation.z=-.12;const cart=box(g,-1,.0,0,.72,.35,.5,blue);for(let i=0;i<4;i++)cyl(g,-1.25+(i%2)*.5,-.22,((i>>1)-.5)*.42,.13,.13,.08,dark).rotation.x=Math.PI/2;target=cart;addLabel('INCLINED TRACK · MOTION',0,1.15,0);}
   }else if(id.startsWith('hsc-p-ohm')||id.startsWith('hsc-p-meterbridge')||id.startsWith('hsc-p-pot')||id.startsWith('hsc-p-diode')||id.startsWith('hsc-p-logic')){
-    kind='electrical-circuit';const g=new THREE.Group();group.add(g);target=g;
-    box(g,0,-.78,0,4.5,.13,1.25,dark);
-    const pts=[[-1.7,-.1,.05],[-1.7,.4,.05],[1.7,.4,.05],[1.7,-.1,.05],[-1.7,-.1,.05]];line(g,pts,0xd8a45f);
-    for(let i=0;i<3;i++){cyl(g,-1+i,.05,.05,.16,.16,.3,i===1?red:steel);ring(g,-1+i,.22,.05,.13,.025,copper);}
-    target=box(g,0,.52,0,.62,.32,.45,blue);addLabel(id.includes('ohm')?'OHM’S LAW':id.includes('meterbridge')?'METER BRIDGE':id.includes('pot')?'POTENTIOMETER':id.includes('diode')?'DIODE CHARACTERISTICS':'LOGIC GATES',0,1.15,0);
+    const g=new THREE.Group();group.add(g);target=g;box(g,0,-.78,0,4.5,.13,1.25,dark);
+    if(id.startsWith('hsc-p-ohm')){kind='ohms-law-circuit';line(g,[[-1.7,-.1,.05],[-1.7,.45,.05],[1.7,.45,.05],[1.7,-.1,.05],[-1.7,-.1,.05]],0xd8a45f);for(let i=0;i<3;i++){cyl(g,-1+i,.05,.05,.14,.14,.28,i===1?red:steel);ring(g,-1+i,.22,.05,.13,.025,copper);}target=box(g,0,.55,0,.7,.34,.45,blue);addLabel('OHM’S LAW · RESISTOR & METERS',0,1.2,0);}
+    else if(id.startsWith('hsc-p-meterbridge')){kind='meter-bridge';box(g,0,-.15,0,3.8,.12,.4,copper);for(let i=0;i<=20;i++)box(g,-1.8+i*.18,-.04,.22,.018,i%5===0?.2:.1,.025,white);rod(g,[-1.7,.05,0],[-1.7,.7,0],.04,steel);rod(g,[1.7,.05,0],[1.7,.7,0],.04,steel);target=ball(g,0,.45,0,.1,gold);addLabel('METER BRIDGE · BALANCE POINT',0,1.2,0);}
+    else if(id.startsWith('hsc-p-pot')){kind='potentiometer';box(g,0,-.2,0,3.6,.18,.65,steel);rod(g,[-1.5,.05,0],[1.5,.05,0],.035,copper);for(let i=0;i<9;i++)box(g,-1.4+i*.35,.16,0,.018,.18,.05,white);rod(g,[0,.18,0],[.25,.75,0],.04,gold);target=ball(g,.25,.75,0,.12,blue);addLabel('POTENTIOMETER · POTENTIAL GRADIENT',0,1.2,0);}
+    else if(id.startsWith('hsc-p-diode')){kind='diode-characteristics';line(g,[[-1.6,0,.1],[1.6,0,.1]],0xd8a45f);box(g,-.25,0,.1,.55,.55,.16,blue);line(g,[[-.5,-.32,.1],[.5,.32,.1]],0xe88778);for(let i=0;i<4;i++)ball(g,-1.2+i*.8,-.45,.12,.07,gold);target=box(g,.95,.45,.1,.38,.3,.2,red);addLabel('DIODE · BIAS MODEL',0,1.2,0);}
+    else{kind='logic-gates';for(let i=0;i<3;i++){const x=-1.2+i*1.2;box(g,x,0,.1,.7,.62,.18,blue);addLabel(['AND','OR','NOT'][i],x,-.08,.22);}line(g,[[-1.8,.55,.1],[-.9,.55,.1]],0x75e6c8);line(g,[[.1,.55,.1],[.9,.55,.1]],0x75e6c8);target=ball(g,1.7,.55,.1,.1,gold);addLabel('LOGIC GATES · INPUT & OUTPUT',0,1.2,0);}
   }else if(id.startsWith('hsc-p-lens')){
     kind='optics';const g=new THREE.Group();group.add(g);target=g;
     box(g,0,-.95,0,4.7,.12,.5,dark);for(let i=0;i<7;i++)box(g,-2+i*.65,-.85,0,.012,.13,.025,white);
@@ -73,6 +74,18 @@ function buildApparatus(item, group) {
     kind='ion-identification';const g=new THREE.Group();group.add(g);target=g;for(let i=0;i<4;i++){const x=-1.5+i; cyl(g,x,-.1,0,.22,.22,.95,glass);cyl(g,x,-.4,0,.18,.18,.08,[blue,green,coral,gold][i]);ring(g,x,.38,0,.22,.02,steel);}addLabel(id.includes('cation')?'CATION IDENTIFICATION':'ANION IDENTIFICATION',0,1.15,0);
   }else if(id==='hsc-c-flame'){
     kind='flame-spectrum';const g=new THREE.Group();group.add(g);target=g;cyl(g,0,-.65,0,.4,.45,.3,dark);cyl(g,0,-.4,0,.15,.15,.25,steel);mesh(new THREE.ConeGeometry(.32,1.1,32),coral,g,0,.2,0);for(let i=0;i<5;i++)line(g,[[.6+i*.18,-.3,0],[.6+i*.18,.55,0]],0xd9b66e);addLabel('FLAME TEST · COLOUR MODEL',0,1.25,0);
+  }else if(id==='ssc-c-gas'){
+    kind='gas-reaction-model';const g=new THREE.Group();group.add(g);target=g;flask(g,-1,.05,0);rod(g,[-1,.43,0],[-1,.95,0],.06,glass);rod(g,[-1,.95,0],[.7,.95,0],.05,glass);beaker(g,1,-.12,0,.95,.36,blue);for(let i=0;i<10;i++)ball(g,-.6+(i%4)*.22,.4+Math.floor(i/4)*.18,.18,.05,white);addLabel('CARBONATE REACTION · GAS VOLUME MODEL',0,1.35,0);
+  }else if(id==='ssc-c-crystal'||id==='hsc-c-crystal'){
+    kind='crystal-lattice';const g=new THREE.Group();group.add(g);target=g;for(let x=0;x<4;x++)for(let y=0;y<3;y++)ball(g,-1.05+x*.7,-.35+y*.45,0,.15,(x+y)%2?blue:mint);target=mesh(new THREE.OctahedronGeometry(.55),gold,g,0,.55,.12);beaker(g,1.25,-.25,.15,.95,.34,blue);addLabel('CRYSTAL LATTICE · SOLUBILITY MODEL',0,1.35,0);
+  }else if(id==='ssc-c-conduct'){
+    kind='conductivity-test';const g=new THREE.Group();group.add(g);target=g;for(let i=0;i<2;i++){const x=i?1:-1;beaker(g,x,-.12,0,1.05,.4,i?green:blue);rod(g,[x-.13,.2,0],[x-.13,.85,0],.035,copper);rod(g,[x+.13,.2,0],[x+.13,.85,0],.035,copper);for(let j=0;j<6;j++)ball(g,x-.18+(j%3)*.18,-.2+Math.floor(j/3)*.25,.2,.045,j%2?gold:white);}line(g,[[-1,1,0],[0,1.35,0],[1,1,0]],0xd9b66e);addLabel('IONIC CONDUCTIVITY · ELECTRODES',0,1.6,0);
+  }else if(id==='ssc-c-hydrate'){
+    kind='hydrate-crystal-model';const g=new THREE.Group();group.add(g);target=g;cyl(g,-.85,-.55,0,.52,.52,.28,steel);mesh(new THREE.OctahedronGeometry(.48),blue,g,-.85,-.05,0);box(g,.8,-.72,0,1.35,.12,.8,dark);cyl(g,.8,-.42,0,.34,.34,.35,glass);ring(g,.8,-.22,0,.34,.02,gold);for(let i=0;i<5;i++)ball(g,.45+i*.17,.05+(i%2)*.12,0,.055,white);addLabel('WATER OF CRYSTALLIZATION MODEL',0,1.15,0);
+  }else if(id==='hsc-c-calorimetry'){
+    kind='calorimeter';const g=new THREE.Group();group.add(g);target=g;cyl(g,0,-.2,0,.62,.62,1.05,steel);cyl(g,0,-.03,0,.48,.48,.72,glass);cyl(g,0,-.22,0,.43,.43,.035,red);rod(g,[.35,.05,0],[.35,1,0],.025,steel);ball(g,.35,1,0,.09,gold);addLabel('CALORIMETRY · INSULATED CUP',0,1.35,0);
+  }else if(id==='hsc-c-functional'){
+    kind='organic-functional-groups';const g=new THREE.Group();group.add(g);target=g;line(g,[[-1,0,0],[-.35,.45,0],[.35,0,0],[1,.45,0]],0xd9b66e);for(const [x,y,col] of [[-1,0,coral],[-.35,.45,blue],[.35,0,green],[1,.45,gold]])ball(g,x,y,0,.24,col);for(let i=0;i<3;i++)rod(g,[.35+i*.08,0,.05],[.35+i*.08,-.55,.05],.025,white);addLabel('ORGANIC MOLECULE · FUNCTIONAL GROUPS',0,1.25,0);
   }else if(id.startsWith('ssc-c-')||id.startsWith('hsc-c-')){
     kind='chemistry-glassware';const g=new THREE.Group();group.add(g);target=g;
     if(id.includes('crystal')){for(let i=0;i<3;i++){const crystal=mesh(new THREE.OctahedronGeometry(.38+i*.06),i===1?blue:mint,g,-1.2+i*1.2,-.2,0);if(i===1)target=crystal;crystal.rotation.set(.3*i,.4*i,.2);}beaker(g,0,-.1,.1,1.05,.42,blue);addLabel('CRYSTAL STRUCTURE & GROWTH',0,1.25,0);}
@@ -90,12 +103,34 @@ function buildApparatus(item, group) {
     kind='insect-mouthparts';const g=new THREE.Group();group.add(g);target=g;ball(g,0,.2,0,.55,gold);for(let i=0;i<3;i++)rod(g,[-.2+i*.2,-.1,.3],[-.65+i*.65,-.8,.4],.07,steel);addLabel('INSECT MOUTHPARTS',0,1.2,0);
   }else if(id==='hsc-b-specimens'){
     kind='specimen-tray';const g=new THREE.Group();group.add(g);target=g;box(g,0,-.65,0,4.2,.15,1.5,dark);for(let i=0;i<4;i++){box(g,-1.5+i,-.52,0,.78,.05,1.1,steel);const s=ball(g,-1.5+i,-.1,0,.27,[mint,coral,gold,blue][i]);s.scale.set(1.1,.7,.8);}addLabel('BIOLOGICAL SPECIMEN TRAY',0,1.1,0);
+  }else if(id==='ssc-b-cell'){
+    kind='plant-animal-cell';const g=new THREE.Group();group.add(g);target=g;const cell=ball(g,-.85,0,0,.78,green);cell.scale.set(1.35,.78,.58);ring(g,-.85,0,0,.83,.035,mint);ball(g,-.85,.02,.18,.24,blue);box(g,.65,0,0,1.35,1.2,.08,dark);for(let i=0;i<3;i++)ball(g,.25+i*.38,.1,.12,.12,[gold,coral,mint][i]);addLabel('PLANT CELL VS ANIMAL CELL',0,1.25,0);
+  }else if(id==='ssc-b-photo'||id==='hsc-b-photo'){
+    kind='photosynthesis-leaf';const g=new THREE.Group();group.add(g);target=g;const leaf=ball(g,0,0,0,.78,green);leaf.scale.set(1.8,.52,.35);rod(g,[-1.3,0,.12],[1.3,0,.12],.025,white);for(let i=0;i<5;i++){const x=-1+i*.5;ball(g,x,.7,.18,.09,blue);line(g,[[x,.58,.18],[x*.75,.25,.18]],0xd9b66e);}for(let i=0;i<4;i++)ball(g,-.9+i*.6,-.55,.18,.075,coral);addLabel('PHOTOSYNTHESIS · LIGHT, CO₂ & O₂',0,1.35,0);
+  }else if(id==='ssc-b-resp'){
+    kind='respiration-energy';const g=new THREE.Group();group.add(g);target=g;const mito=mesh(new THREE.SphereGeometry(.55,40,28),coral,g,0,.05,0);mito.scale.set(1.55,.7,.6);ring(g,0,.05,.08,.62,.04,gold);for(let i=0;i<5;i++)ball(g,-1.2+i*.6,.8,.15,.09,blue);for(let i=0;i<4;i++)ball(g,-.9+i*.6,-.65,.12,.11,gold);addLabel('CELLULAR RESPIRATION · ATP ENERGY',0,1.35,0);
+  }else if(id==='ssc-b-flower'||id==='hsc-b-flower'){
+    kind='flower-anatomy';const g=new THREE.Group();group.add(g);target=g;rod(g,[0,-1,0],[0,.45,0],.06,green);for(let i=0;i<6;i++){const a=i*Math.PI/3;const p=ball(g,Math.cos(a)*.48,.58+Math.sin(a)*.48,0,.27,coral);p.scale.set(.75,1.35,.55);}cyl(g,0,.68,0,.09,.09,.62,gold);for(let i=0;i<6;i++){const a=i*Math.PI/3;rod(g,[Math.cos(a)*.2,.55+Math.sin(a)*.2,0],[Math.cos(a)*.35,.95+Math.sin(a)*.2,0],.025,steel);}addLabel('FLOWER · REPRODUCTIVE PARTS',0,1.45,0);
+  }else if(id==='hsc-b-mitosis'){
+    kind='mitosis-stages';const g=new THREE.Group();group.add(g);target=g;for(let i=0;i<4;i++){const x=-1.35+i*.9;const cell=ball(g,x,0,0,.36,glass);cell.scale.set(1.15,1,.65);ring(g,x,0,0,.37,.025,mint);for(let j=0;j<4;j++)rod(g,[x-.13+j*.08,-.16,.18],[x+.13-j*.08,.16,.18],.035,i%2?coral:gold);addLabel(['PROPHASE','METAPHASE','ANAPHASE','TELOPHASE'][i],x,-.62,.25);}addLabel('MITOSIS · FOUR STAGES',0,1.2,0);
+  }else if(id==='hsc-b-animal'){
+    kind='animal-phyla';const g=new THREE.Group();group.add(g);target=g;for(let i=0;i<4;i++){const x=-1.35+i*.9;const body=ball(g,x,-.05,0,.32,[blue,coral,gold,mint][i]);body.scale.set(.72,1.2,.55);for(let j=0;j<4;j++)rod(g,[x-.2,-.15+j*.12,0],[x-.48,-.38+j*.2,.08],.025,steel);}addLabel('ANIMAL PHYLA · BODY PLAN',0,1.0,0);
   }else if(id.startsWith('ssc-b-')||id.startsWith('hsc-b-')){
     kind='biology-specimen';const g=new THREE.Group();group.add(g);target=g;
     if(id.includes('cell')||id.includes('mitosis')||id.includes('histology')||id.includes('tissue')){const cell=ball(g,0,.05,0,1,glass);target=cell;cell.scale.set(1.35,.82,.7);ball(g,.05,.08,.12,.34,blue);for(let i=0;i<10;i++){const a=i*Math.PI/5;ball(g,Math.cos(a)*.85,Math.sin(a)*.52,.15,.095,i%2?coral:green);}for(let i=0;i<3;i++)ring(g,0,.05,0,1.12+i*.08,.018,green).rotation.x=i*.8;addLabel(id.includes('mitosis')?'CELL DIVISION · STAGES':'CELL STRUCTURE · ORGANELLES',0,1.35,0);}
     else if(id.includes('flower')){target=cyl(g,0,-.35,0,.055,.08,1.5,green);for(let i=0;i<6;i++){const a=i*Math.PI/3;const petal=ball(g,Math.cos(a)*.38,.65+Math.sin(a)*.38,0,.28,red);petal.scale.set(.7,1.35,.55);}ball(g,0,.65,.12,.18,gold);for(let i=0;i<4;i++){const leaf=ball(g,(i%2?1:-1)*.35,-.1-i*.16,0,.32,green);leaf.scale.set(1.6,.38,.55);}addLabel('FLOWER · REPRODUCTIVE PARTS',0,1.35,0);}
     else if(id.includes('photo')||id.includes('resp')){const leaf=ball(g,0,.1,0,.72,green);target=leaf;leaf.scale.set(1.7,.48,.35);rod(g,[-1,.1,.1],[1,.1,.1],.018,white);for(let i=0;i<5;i++){ball(g,-1+i*.5,.55,.2,.09,blue);line(g,[[-1+i*.5,.8,.2],[-.6+i*.5,.35,.2]],0xd9b66e);}addLabel(id.includes('photo')?'PHOTOSYNTHESIS · GAS EXCHANGE':'RESPIRATION · ENERGY FLOW',0,1.35,0);}
     else{const body=ball(g,0,.0,0,.55,white);target=body;body.scale.set(.75,1.25,.45);for(let i=0;i<6;i++){rod(g,[0,.45-i*.17,0],[Math.cos(i)*.85,.55-i*.17,.05],.035,steel);ball(g,Math.cos(i)*.85,.55-i*.17,.05,.08,coral);}addLabel(id.includes('mouth')?'INSECT MOUTHPARTS':id.includes('skeleton')?'SKELETAL STRUCTURE':id.includes('animal')?'ANIMAL FORM':'BIOLOGY SPECIMEN VIEW',0,1.35,0);}
+  }else if(id==='ssc-hm-triangle'){
+    kind='triangle-geometry';const g=new THREE.Group();group.add(g);target=g;line(g,[[-1.3,-.75,0],[1.25,-.75,0],[.1,1,0],[-1.3,-.75,0]],0x75e6c8);line(g,[[.1,1,0],[.1,-.75,0]],0xd9b66e);addLabel('TRIANGLE · AREA & HERON FORMULA',0,1.3,0);
+  }else if(id==='ssc-hm-function'){
+    kind='linear-function';board('y = mx + c');const g=new THREE.Group();group.add(g);target=g;line(g,[[-1.8,-.9,.1],[1.8,.9,.1]],0x75e6c8);line(g,[[-1.8,.9,.1],[1.8,-.9,.1]],0xe88778);addLabel('SLOPE · INTERCEPT · FUNCTION',0,1.45,.15);
+  }else if(id==='ssc-hm-log'){
+    kind='logarithm-curve';board('LOGARITHM & ANTILOG');const g=new THREE.Group();group.add(g);target=g;const pts=[];for(let i=0;i<=80;i++){const x=.05+i*.045;pts.push(new THREE.Vector3(x-1,Math.log(x)*.32,.1));}line(g,pts,0x75e6c8);addLabel('LOGARITHMIC CURVE',0,1.45,.15);
+  }else if(id==='ssc-hm-trig'){
+    kind='trigonometry-wave';board('TRIGONOMETRIC RATIOS');const g=new THREE.Group();group.add(g);target=g;for(const [factor,color] of [[.72,0x75e6c8],[.5,0xe88778]]){const pts=[];for(let i=0;i<=100;i++){const x=-2+i*.04;pts.push(new THREE.Vector3(x,Math.sin(x*2+(color===0xe88778?Math.PI/2:0))*factor,.1));}line(g,pts,color);}addLabel('SINE & COSINE WAVES',0,1.45,.15);
+  }else if(id==='ssc-hm-prob'){
+    kind='probability-distribution';const g=new THREE.Group();group.add(g);target=g;for(let i=0;i<9;i++){const h=[.15,.28,.45,.7,.9,.7,.45,.28,.15][i];box(g,-1.6+i*.4,-.8+h/2,.1,.22,h,.08,i===4?gold:blue);}addLabel('PROBABILITY DISTRIBUTION',0,1.25,0);
   }else if(id.startsWith('ssc-hm-')){
     kind='mathematics-graph';board('MATHEMATICAL MODEL');const g=new THREE.Group();group.add(g);target=g;
     const pts=[];for(let i=0;i<=100;i++){const x=-2+i*.04;let y=id.includes('triangle')?Math.abs(x)*.65:id.includes('log')?Math.log(Math.max(.08,x+2.1))*.5:id.includes('trig')?Math.sin(x*2)*.7:id.includes('prob')?Math.exp(-x*x*.7)*.8:x*x*.18-.35;pts.push(new THREE.Vector3(x,y,.1));}target=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x75e6c8}));g.add(target);for(let i=0;i<5;i++)ball(g,-1.5+i*.75,.15,.15,.075,red);addLabel('DRAG TO EXPLORE THE GRAPH',0,1.45,.15);
@@ -117,16 +152,15 @@ function buildApparatus(item, group) {
     kind='home-science-model';const g=new THREE.Group();group.add(g);target=g;
     if(id==='ssc-home-food'){cyl(g,0,-.3,0,1.1,1.1,.12,white,64);for(let i=0;i<4;i++){const s=mesh(new THREE.CylinderGeometry(.5,.5,.07,24,1,false,i*Math.PI/2,Math.PI/2),[green,gold,coral,blue][i],g,0,-.2,.02);s.rotation.y=i*Math.PI/2;}addLabel('FOOD GROUPS · NUTRITION PLATE',0,1,0);}
     else{box(g,0,-.6,0,3.8,.12,1.5,dark);box(g,0,-.48,.05,2.8,.06,1,coral);for(let i=0;i<=20;i++)box(g,-1.3+i*.13,-.4,.58,.018,i%5===0?.2:.1,.025,gold);addLabel('FABRIC MEASUREMENT',0,1,0);}
+  }else if(id==='ssc-a-soil'){
+    kind='soil-profile';const g=new THREE.Group();group.add(g);target=g;box(g,0,-.55,0,3.8,.28,1.2,M(0x79583d,.05,.95));box(g,0,-.22,0,3.8,.24,1.2,M(0x9b744d,.05,.95));box(g,0,.08,0,3.8,.3,1.2,M(0x5e4938,.05,.95));for(let i=0;i<7;i++){ball(g,-1.5+i*.5,-.25,.2,.07,white);ball(g,-1.5+i*.5,.05,.2,.055,gold);}addLabel('SOIL PROFILE · SAND, SILT & CLAY',0,1.35,0);
   }else if(id.startsWith('ssc-a-')||id.startsWith('ssc-home-')){
     kind='agriculture-model';const g=new THREE.Group();group.add(g);target=g;
     box(g,0,-.75,0,4.8,.42,1.8,M(0x79583d,.05,.95));
     for(let i=0;i<7;i++){const x=(i-3)*.58;const stem=rod(g,[x,-.52,0],[x,.42,0],.045,green);if(i===3)target=stem;for(let j=0;j<3;j++){const leaf=ball(g,x+(j-1)*.18,.18+j*.12,0,.19,green);leaf.scale.set(1.7,.35,.55);leaf.rotation.z=(j-1)*.45;}ball(g,x,.55,0,.14,gold);}
     if(id.includes('pond')){const water=box(g,0,-.42,.55,3.5,.06,.5,blue);for(let i=0;i<8;i++)ball(g,-1.5+i*.42,-.25,.55,.07,green);}
     addLabel(id.includes('soil')?'SOIL PROFILE & LAYERS':id.includes('seed')?'SEED GERMINATION':id.includes('pond')?'AQUACULTURE POND':id.includes('feed')?'ANIMAL FEED MODEL':id.includes('food')?'FOOD & NUTRITION':'CROP GROWTH MODEL',0,1.35,0);
-  }else{
-    kind='interactive-model';const g=new THREE.Group();group.add(g);target=g;board(item.nameEn||'INTERACTIVE MODEL');
-    for(let i=0;i<5;i++){const b=box(g,-1.5+i*.75,-.3,0,.42,.6,.32,i%2?blue:green);b.rotation.z=i*.12;}
-  }
+  }else{throw new Error('No dedicated 3D apparatus is registered for experiment: '+id);}
   active={kind,object:target||group};
   return active;
 }
@@ -171,6 +205,9 @@ export function mountExperimentLab(item) {
     if(apparatus?.kind==='biology-specimen'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.00045)*.055;
     if(apparatus?.kind==='mathematics-graph'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.0003)*.025;
     if(apparatus?.kind==='agriculture-model'&&!tracking)apparatus.object.rotation.z=Math.sin(t*.00065)*.018;
+    if(['crystal-lattice','flower-anatomy','mitosis-stages','plant-animal-cell','photosynthesis-leaf','respiration-energy','animal-phyla','organic-functional-groups'].includes(apparatus?.kind)&&!tracking)apparatus.object.rotation.y=Math.sin(t*.00042)*.045;
+    if(['gas-reaction-model','conductivity-test','calorimeter','redox-cell','fermentation-vessel'].includes(apparatus?.kind)&&!tracking)apparatus.object.rotation.y=Math.sin(t*.00032)*.025;
+    if(['triangle-geometry','linear-function','logarithm-curve','trigonometry-wave','probability-distribution','soil-profile'].includes(apparatus?.kind)&&!tracking)apparatus.object.rotation.y=Math.sin(t*.00028)*.02;
     if(tracking&&tracker&&video.readyState>=2&&video.currentTime!==lastVideo){
       lastVideo=video.currentTime;
       const result=tracker.detectForVideo(video,performance.now()),hands=result.landmarks||[];
@@ -220,10 +257,10 @@ export function mountExperimentLab(item) {
   }
   cameraButton?.addEventListener('click',()=>tracking?stopCamera():startCamera());
   $('#lab3d-reset')?.addEventListener('click',()=>{group.rotation.set(0,0,0);group.position.set(0,0,0);group.scale.setScalar(1);if(apparatus?.object)apparatus.object.position.set(0,0,0);});
-  let cleaned=false;
-  const cleanup=()=>{if(cleaned)return;cleaned=true;disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();renderer.domElement.remove();video.remove();if(host.dataset)delete host.dataset.mounted;};
+  let cleaned=false,pageObserver=null;
+  const cleanup=()=>{if(cleaned)return;cleaned=true;disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();renderer.domElement.remove();video.remove();if(pageObserver)pageObserver.disconnect();if(host.dataset)delete host.dataset.mounted;};
   activeCleanup=cleanup;
-  const pageObserver=new MutationObserver(()=>{if(!host.isConnected){cleanup();pageObserver.disconnect();if(activeCleanup===cleanup)activeCleanup=null;}});
+  pageObserver=new MutationObserver(()=>{if(!host.isConnected){cleanup();if(activeCleanup===cleanup)activeCleanup=null;}});
   pageObserver.observe(document.body,{childList:true,subtree:true});
   window.addEventListener('beforeunload',()=>{cleanup();pageObserver.disconnect();},{once:true});
 }
