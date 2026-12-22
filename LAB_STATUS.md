@@ -6,15 +6,15 @@ Audit branch: `audit/remove-generic-chapter-fallback`
 
 ## Status definitions
 - **MISSING** — no dedicated chapter-to-lab mapping or chapter-specific lab.
-- **MAPPED (catalogue prototype)** — chapter opens an existing catalogue entry, but this does not yet meet the hand-performed experiment completion criteria.
-- **CATALOGUE ONLY** — listed experiment currently uses the catalogue runner; not a verified step-by-step hand-operated lab.
-- **LEGACY SLIDER** — old `ProtivaPracticals` entry; not accepted as a completed lab.
+- **MAPPED (catalogue prototype)** — chapter opens an existing catalogue entry, but does not yet meet the hand-performed lab criteria.
+- **CATALOGUE ONLY** — catalogue entry has no verified step-checked, hand-operated workflow.
+- **LEGACY SLIDER** — old subject/chapter slider model; not a completed lab.
 
 ## Chapter-by-chapter audit
 
 ### SSC
 
-#### পদার্থবিজ্ঞান (physics)
+#### পদার্থবিজ্ঞান (`physics`)
 - 01. ভৌত রাশি এবং তাদের পরিমাপ — **MISSING:** dedicated lab not built
 - 02. গতি — **MISSING:** dedicated lab not built
 - 03. বল — **MISSING:** dedicated lab not built
@@ -29,9 +29,366 @@ Audit branch: `audit/remove-generic-chapter-fallback`
 - 12. বিদ্যুতের চৌম্বক ক্রিয়া — **MISSING:** dedicated lab not built
 - 13. তেজস্ক্রিয়তা ও ইলেকট্রনিক্স — **MISSING:** dedicated lab not built
 
+#### রসায়ন (`chemistry`)
+- 01. রসায়নের ধারণা — **MISSING:** dedicated lab not built
+- 02. পদার্থের অবস্থা — **MISSING:** dedicated lab not built
+- 03. পদার্থের গঠন — **MISSING:** dedicated lab not built
+- 04. পর্যায় সারণি — **MISSING:** dedicated lab not built
+- 05. রাসায়নিক বন্ধন — **MISSING:** dedicated lab not built
+- 06. মোলের ধারণা ও রাসায়নিক গণনা — **MISSING:** dedicated lab not built
+- 07. রাসায়নিক বিক্রিয়া — **MISSING:** dedicated lab not built
+- 08. রসায়ন ও শক্তি — **MISSING:** dedicated lab not built
+- 09. এসিড-ক্ষারক সমতা — **MISSING:** dedicated lab not built
+- 10. খনিজ সম্পদ: ধাতু-অধাতু — **MISSING:** dedicated lab not built
+- 11. খনিজ সম্পদ: জীবাশ্ম — **MISSING:** dedicated lab not built
+- 12. আমাদের জীবনে রসায়ন — **MISSING:** dedicated lab not built
+
+#### জীববিজ্ঞান (`biology`)
+- 01. জীবন পাঠ — **MISSING:** dedicated lab not built
+- 02. জীবকোষ ও টিস্যু — **MISSING:** dedicated lab not built
+- 03. কোষ বিভাজন — **MISSING:** dedicated lab not built
+- 04. জীবনীশক্তি — **MISSING:** dedicated lab not built
+- 05. খাদ্য, পুষ্টি এবং পরিপাক — **MISSING:** dedicated lab not built
+- 06. জীবে পরিবহণ — **MISSING:** dedicated lab not built
+- 07. গ্যাসীয় বিনিময় — **MISSING:** dedicated lab not built
+- 08. রেচন প্রক্রিয়া — **MISSING:** dedicated lab not built
+- 09. দৃঢ়তা প্রদান ও চলন — **MISSING:** dedicated lab not built
+- 10. সমন্বয় — **MISSING:** dedicated lab not built
+- 11. জীবের প্রজনন — **MISSING:** dedicated lab not built
+- 12. জীবের বংশগতি ও জৈব অভিব্যক্তি — **MISSING:** dedicated lab not built
+- 13. জীবের পরিবেশ — **MISSING:** dedicated lab not built
+- 14. জীবপ্রযুক্তি — **MISSING:** dedicated lab not built
+
+#### উচ্চতর গণিত (`highermath`)
+- 01. সেট ও ফাংশন — **MISSING:** dedicated lab not built
+- 02. বীজগাণিতিক রাশি — **MISSING:** dedicated lab not built
+- 03. জ্যামিতি — **MISSING:** dedicated lab not built
+- 04. জ্যামিতিক অঙ্কন — **MISSING:** dedicated lab not built
+- 05. সমীকরণ — **MISSING:** dedicated lab not built
+- 06. অসমতা — **MISSING:** dedicated lab not built
+- 07. অসীম ধারা — **MISSING:** dedicated lab not built
+- 08. ত্রিকোণমিতি — **MISSING:** dedicated lab not built
+- 09. সূচকীয় ও লগারিদমীয় ফাংশন — **MISSING:** dedicated lab not built
+- 10. দ্বিপদী বিস্তৃতি — **MISSING:** dedicated lab not built
+- 11. স্থানাঙ্ক জ্যামিতি — **MISSING:** dedicated lab not built
+- 12. সমতলীয় ভেক্টর — **MISSING:** dedicated lab not built
+- 13. ঘন জ্যামিতি — **MISSING:** dedicated lab not built
+- 14. সম্ভাবনা — **MISSING:** dedicated lab not built
+
+#### সাধারণ গণিত (`math`)
+- 01. বাস্তব সংখ্যা — **MISSING:** dedicated lab not built
+- 02. সেট ও ফাংশন — **MISSING:** dedicated lab not built
+- 03. বীজগাণিতিক রাশি — **MISSING:** dedicated lab not built
+- 04. সূচক ও লগারিদম — **MISSING:** dedicated lab not built
+- 05. এক চলকবিশিষ্ট সমীকরণ — **MISSING:** dedicated lab not built
+- 06. রেখা, কোণ ও ত্রিভুজ — **MISSING:** dedicated lab not built
+- 07. ব্যবহারিক জ্যামিতি — **MISSING:** dedicated lab not built
+- 08. বৃত্ত — **MISSING:** dedicated lab not built
+- 09. ত্রিকোণমিতিক অনুপাত — **MISSING:** dedicated lab not built
+- 10. দূরত্ব ও উচ্চতা — **MISSING:** dedicated lab not built
+- 11. বীজগাণিতিক অনুপাত ও সমানুপাত — **MISSING:** dedicated lab not built
+- 12. দুই চলকবিশিষ্ট সরল সহসমীকরণ — **MISSING:** dedicated lab not built
+- 13. সসীম ধারা — **MISSING:** dedicated lab not built
+- 14. অনুপাত, সদৃশতা ও প্রতিসাম্য — **MISSING:** dedicated lab not built
+- 15. ক্ষেত্রফল সম্পর্কিত উপপাদ্য ও অঙ্কন — **MISSING:** dedicated lab not built
+- 16. পরিমিতি — **MISSING:** dedicated lab not built
+- 17. পরিসংখ্যান — **MISSING:** dedicated lab not built
+
+#### তথ্য ও যোগাযোগ প্রযুক্তি (`ict`)
+- 01. ict — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. ⌘ — **MISSING:** dedicated lab not built
+- 04. তথ্য ও যোগাযোগ প্রযুক্তি — **MISSING:** dedicated lab not built
+- 05. ICT — **MISSING:** dedicated lab not built
+- 06. ডিজিটাল ডিভাইস, সংখ্যা পদ্ধতি, লজিক, নেটওয়ার্ক, ওয়েব ও প্রোগ্রামিং — **MISSING:** dedicated lab not built
+- 07. তথ্য ও যোগাযোগ প্রযুক্তি — **MISSING:** dedicated lab not built
+- 08. কম্পিউটার ও নিরাপত্তা — **MISSING:** dedicated lab not built
+- 09. ইন্টারনেট — **MISSING:** dedicated lab not built
+- 10. লেখালেখি ও হিসাব — **MISSING:** dedicated lab not built
+- 11. মাল্টিমিডিয়া — **MISSING:** dedicated lab not built
+- 12. প্রোগ্রামিং — **MISSING:** dedicated lab not built
+- 13. নেটওয়ার্কিং — **MISSING:** dedicated lab not built
+- 14. সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস — **MISSING:** dedicated lab not built
+- 15. HTML ও ওয়েব ডিজাইন — **MISSING:** dedicated lab not built
+- 16. ডেটাবেজ — **MISSING:** dedicated lab not built
+
+#### কৃষিশিক্ষা (`agri`)
+- 01. agri — **MISSING:** dedicated lab not built
+- 02. Science — **MISSING:** dedicated lab not built
+- 03. 🌱 — **MISSING:** dedicated lab not built
+- 04. কৃষিশিক্ষা — **MISSING:** dedicated lab not built
+- 05. Agriculture Studies — **MISSING:** dedicated lab not built
+- 06. মাটি, বীজ, ফসল, সেচ, সার, মৎস্য ও প্রাণিসম্পদ — **MISSING:** dedicated lab not built
+- 07. কৃষি প্রযুক্তি — **MISSING:** dedicated lab not built
+- 08. কৃষি উপকরণ — **MISSING:** dedicated lab not built
+- 09. কৃষি ও জলবায়ু — **MISSING:** dedicated lab not built
+- 10. ফসল উৎপাদন — **MISSING:** dedicated lab not built
+- 11. বনায়ন — **MISSING:** dedicated lab not built
+- 12. মৎস্য সম্পদ — **MISSING:** dedicated lab not built
+- 13. পশুসম্পদ — **MISSING:** dedicated lab not built
+- 14. মৃত্তিকা বিজ্ঞান — **MISSING:** dedicated lab not built
+- 15. সেচ ও পানি ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 16. কৃষি অর্থনীতি — **MISSING:** dedicated lab not built
+
+#### ভূগোল ও পরিবেশ (`geo`)
+- 01. geo — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. 🌍 — **MISSING:** dedicated lab not built
+- 04. ভূগোল ও পরিবেশ — **MISSING:** dedicated lab not built
+- 05. Geography & Environment — **MISSING:** dedicated lab not built
+- 06. মানচিত্র, ভূ-প্রকৃতি, আবহাওয়া, জলবায়ু, জনসংখ্যা ও সম্পদ — **MISSING:** dedicated lab not built
+- 07. মহাবিশ্ব ও পৃথিবী — **MISSING:** dedicated lab not built
+- 08. মানচিত্র পঠন — **MISSING:** dedicated lab not built
+- 09. পৃথিবীর গঠন — **MISSING:** dedicated lab not built
+- 10. বায়ুমণ্ডল — **MISSING:** dedicated lab not built
+- 11. বারিমণ্ডল — **MISSING:** dedicated lab not built
+- 12. জনসংখ্যা — **MISSING:** dedicated lab not built
+- 13. সম্পদ ও অর্থনীতি — **MISSING:** dedicated lab not built
+- 14. বাংলাদেশের ভূগোল — **MISSING:** dedicated lab not built
+- 15. প্রাকৃতিক ভূগোল — **MISSING:** dedicated lab not built
+- 16. জলবায়ু ও পরিবেশ — **MISSING:** dedicated lab not built
+- 17. দুর্যোগ ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+
+#### অর্থনীতি (`economics`)
+- 01. economics — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. 📈 — **MISSING:** dedicated lab not built
+- 04. অর্থনীতি — **MISSING:** dedicated lab not built
+- 05. Economics — **MISSING:** dedicated lab not built
+- 06. চাহিদা, যোগান, বাজার, উৎপাদন, জাতীয় আয়, মুদ্রা ও অর্থনীতি — **MISSING:** dedicated lab not built
+- 07. অর্থনীতির পরিচয় — **MISSING:** dedicated lab not built
+- 08. মৌলিক ধারণা — **MISSING:** dedicated lab not built
+- 09. উপযোগ, চাহিদা ও যোগান — **MISSING:** dedicated lab not built
+- 10. উৎপাদন ও ব্যয় — **MISSING:** dedicated lab not built
+- 11. বাজার — **MISSING:** dedicated lab not built
+- 12. জাতীয় আয় — **MISSING:** dedicated lab not built
+- 13. মুদ্রা ও ব্যাংক — **MISSING:** dedicated lab not built
+- 14. বেকারত্ব ও মুদ্রাস্ফীতি — **MISSING:** dedicated lab not built
+- 15. বাংলাদেশের অর্থনীতি — **MISSING:** dedicated lab not built
+- 16. আন্তর্জাতিক বাণিজ্য — **MISSING:** dedicated lab not built
+
+#### পৌরনীতি ও সুশাসন (`civics`)
+- 01. civics — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ⚖ — **MISSING:** dedicated lab not built
+- 04. পৌরনীতি ও সুশাসন — **MISSING:** dedicated lab not built
+- 05. Civics & Good Governance — **MISSING:** dedicated lab not built
+- 06. রাষ্ট্র, নাগরিকত্ব, সংবিধান, সরকার, গণতন্ত্র ও সুশাসন — **MISSING:** dedicated lab not built
+- 07. রাষ্ট্র ও নাগরিকতা — **MISSING:** dedicated lab not built
+- 08. আইন, স্বাধীনতা ও সাম্য — **MISSING:** dedicated lab not built
+- 09. সরকারব্যবস্থা — **MISSING:** dedicated lab not built
+- 10. সংবিধান — **MISSING:** dedicated lab not built
+- 11. গণতন্ত্র ও নির্বাচন — **MISSING:** dedicated lab not built
+- 12. সুশাসন — **MISSING:** dedicated lab not built
+- 13. ই-গভর্ন্যান্স — **MISSING:** dedicated lab not built
+- 14. নাগরিক অধিকার — **MISSING:** dedicated lab not built
+- 15. রাজনৈতিক দল ও নেতৃত্ব — **MISSING:** dedicated lab not built
+
+#### ইতিহাস (`history`)
+- 01. history — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. 🏛 — **MISSING:** dedicated lab not built
+- 04. ইতিহাস — **MISSING:** dedicated lab not built
+- 05. History — **MISSING:** dedicated lab not built
+- 06. ঐতিহাসিক কালপঞ্জি, সভ্যতা, মানচিত্র ও সামাজিক পরিবর্তন — **MISSING:** dedicated lab not built
+- 07. ইতিহাস পরিচিতি — **MISSING:** dedicated lab not built
+- 08. প্রাচীন সভ্যতা — **MISSING:** dedicated lab not built
+- 09. প্রাচীন বাংলার ইতিহাস — **MISSING:** dedicated lab not built
+- 10. মধ্যযুগের বাংলা — **MISSING:** dedicated lab not built
+- 11. ইউরোপীয়দের আগমন — **MISSING:** dedicated lab not built
+- 12. ব্রিটিশ শাসন — **MISSING:** dedicated lab not built
+- 13. ভাষা আন্দোলন — **MISSING:** dedicated lab not built
+- 14. স্বাধীনতা আন্দোলন — **MISSING:** dedicated lab not built
+- 15. মুক্তিযুদ্ধ — **MISSING:** dedicated lab not built
+- 16. আধুনিক বিশ্ব — **MISSING:** dedicated lab not built
+
+#### হিসাববিজ্ঞান (`accounting`)
+- 01. accounting — **MISSING:** dedicated lab not built
+- 02. Business — **MISSING:** dedicated lab not built
+- 03. ▤ — **MISSING:** dedicated lab not built
+- 04. হিসাববিজ্ঞান — **MISSING:** dedicated lab not built
+- 05. Accounting — **MISSING:** dedicated lab not built
+- 06. লেনদেন, জাবেদা, খতিয়ান, রেওয়ামিল ও আর্থিক বিবরণী — **MISSING:** dedicated lab not built
+- 07. হিসাববিজ্ঞানের পরিচিতি — **MISSING:** dedicated lab not built
+- 08. লেনদেন — **MISSING:** dedicated lab not built
+- 09. হিসাব সমীকরণ — **MISSING:** dedicated lab not built
+- 10. জাবেদা — **MISSING:** dedicated lab not built
+- 11. খতিয়ান — **MISSING:** dedicated lab not built
+- 12. রেওয়ামিল — **MISSING:** dedicated lab not built
+- 13. আর্থিক বিবরণী — **MISSING:** dedicated lab not built
+- 14. ব্যাংক সমন্বয় — **MISSING:** dedicated lab not built
+- 15. অংশীদারি হিসাব — **MISSING:** dedicated lab not built
+- 16. কোম্পানি হিসাব — **MISSING:** dedicated lab not built
+
+#### ফিন্যান্স, ব্যাংকিং ও বিমা (`finance`)
+- 01. finance — **MISSING:** dedicated lab not built
+- 02. Business — **MISSING:** dedicated lab not built
+- 03. ৳ — **MISSING:** dedicated lab not built
+- 04. ফিন্যান্স, ব্যাংকিং ও বিমা — **MISSING:** dedicated lab not built
+- 05. Finance, Banking & Insurance — **MISSING:** dedicated lab not built
+- 06. অর্থের সময়মূল্য, সুদ, ব্যাংকিং, বিনিয়োগ ধারণা ও ঝুঁকি — **MISSING:** dedicated lab not built
+- 07. অর্থায়নের ধারণা — **MISSING:** dedicated lab not built
+- 08. অর্থের সময়মূল্য — **MISSING:** dedicated lab not built
+- 09. ঝুঁকি ও মুনাফা — **MISSING:** dedicated lab not built
+- 10. মূলধন ব্যয় — **MISSING:** dedicated lab not built
+- 11. দীর্ঘমেয়াদি অর্থায়ন — **MISSING:** dedicated lab not built
+- 12. মূলধন বাজেটিং — **MISSING:** dedicated lab not built
+- 13. ব্যাংকিং ব্যবস্থা — **MISSING:** dedicated lab not built
+- 14. কেন্দ্রীয় ব্যাংক — **MISSING:** dedicated lab not built
+- 15. বিমা — **MISSING:** dedicated lab not built
+
+#### ব্যবসায় উদ্যোগ (`business`)
+- 01. business — **MISSING:** dedicated lab not built
+- 02. Business — **MISSING:** dedicated lab not built
+- 03. ▦ — **MISSING:** dedicated lab not built
+- 04. ব্যবসায় উদ্যোগ — **MISSING:** dedicated lab not built
+- 05. Business Entrepreneurship — **MISSING:** dedicated lab not built
+- 06. ব্যবসায় পরিকল্পনা, মালিকানা, ব্যবস্থাপনা, উৎপাদন ও বিপণন — **MISSING:** dedicated lab not built
+- 07. ব্যবসায়ের পরিচিতি — **MISSING:** dedicated lab not built
+- 08. ব্যবসায় পরিবেশ — **MISSING:** dedicated lab not built
+- 09. মালিকানার ধরন — **MISSING:** dedicated lab not built
+- 10. ব্যবসায় পরিকল্পনা — **MISSING:** dedicated lab not built
+- 11. ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 12. সংগঠন ও নেতৃত্ব — **MISSING:** dedicated lab not built
+- 13. উৎপাদন ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 14. বিপণন — **MISSING:** dedicated lab not built
+- 15. ব্যবসায় অর্থায়ন — **MISSING:** dedicated lab not built
+
+#### বাংলা (`bangla`)
+- 01. bangla — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. ক — **MISSING:** dedicated lab not built
+- 04. বাংলা — **MISSING:** dedicated lab not built
+- 05. Bangla — **MISSING:** dedicated lab not built
+- 06. সাহিত্য, ভাষা, ব্যাকরণ, রচনা ও পাঠ-বোঝার activity — **MISSING:** dedicated lab not built
+- 07. গদ্য পাঠ — **MISSING:** dedicated lab not built
+- 08. কবিতা পাঠ — **MISSING:** dedicated lab not built
+- 09. সহপাঠ — **MISSING:** dedicated lab not built
+- 10. বাংলা ব্যাকরণ — **MISSING:** dedicated lab not built
+- 11. ধ্বনি ও বর্ণ — **MISSING:** dedicated lab not built
+- 12. শব্দ ও পদ — **MISSING:** dedicated lab not built
+- 13. বাক্য ও বিরামচিহ্ন — **MISSING:** dedicated lab not built
+- 14. নির্মিতি ও লিখন — **MISSING:** dedicated lab not built
+
+#### ইংরেজি (`english`)
+- 01. english — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. A — **MISSING:** dedicated lab not built
+- 04. ইংরেজি — **MISSING:** dedicated lab not built
+- 05. English — **MISSING:** dedicated lab not built
+- 06. Reading, vocabulary, grammar, sentence structure ও writing practice — **MISSING:** dedicated lab not built
+- 07. Reading comprehension — **MISSING:** dedicated lab not built
+- 08. Vocabulary — **MISSING:** dedicated lab not built
+- 09. Grammar — **MISSING:** dedicated lab not built
+- 10. Sentence transformation — **MISSING:** dedicated lab not built
+- 11. Tense and verb forms — **MISSING:** dedicated lab not built
+- 12. Voice and narration — **MISSING:** dedicated lab not built
+- 13. Paragraph and email — **MISSING:** dedicated lab not built
+- 14. Composition — **MISSING:** dedicated lab not built
+
+#### ধর্ম ও নৈতিক শিক্ষা (`religion`)
+- 01. religion — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. ✧ — **MISSING:** dedicated lab not built
+- 04. ধর্ম ও নৈতিক শিক্ষা — **MISSING:** dedicated lab not built
+- 05. Religion & Moral Education — **MISSING:** dedicated lab not built
+- 06. নৈতিক ধারণা, মূল্যবোধ, ইতিহাস ও guided learning — **MISSING:** dedicated lab not built
+- 07. বিশ্বাস ও নৈতিকতা — **MISSING:** dedicated lab not built
+- 08. ধর্মীয় আচার — **MISSING:** dedicated lab not built
+- 09. নৈতিক গুণাবলি — **MISSING:** dedicated lab not built
+- 10. আদর্শ জীবন — **MISSING:** dedicated lab not built
+- 11. মানবিক মূল্যবোধ — **MISSING:** dedicated lab not built
+
+#### যুক্তিবিদ্যা (`logic`)
+- 01. logic — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ◇ — **MISSING:** dedicated lab not built
+- 04. যুক্তিবিদ্যা — **MISSING:** dedicated lab not built
+- 05. Logic — **MISSING:** dedicated lab not built
+- 06. যুক্তি, বচন, অনুমান, সত্যক সারণি ও বৈধতা — **MISSING:** dedicated lab not built
+- 07. যুক্তিবিদ্যার পরিচয় — **MISSING:** dedicated lab not built
+- 08. বচন ও শ্রেণিবিভাগ — **MISSING:** dedicated lab not built
+- 09. অনুমান — **MISSING:** dedicated lab not built
+- 10. অবরোহ যুক্তি — **MISSING:** dedicated lab not built
+- 11. আরোহ যুক্তি — **MISSING:** dedicated lab not built
+- 12. সত্যক সারণি — **MISSING:** dedicated lab not built
+- 13. যুক্তির বৈধতা — **MISSING:** dedicated lab not built
+
+#### পরিসংখ্যান (`statistics`)
+- 01. statistics — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ▥ — **MISSING:** dedicated lab not built
+- 04. পরিসংখ্যান — **MISSING:** dedicated lab not built
+- 05. Statistics — **MISSING:** dedicated lab not built
+- 06. তথ্য, সারণি, গ্রাফ, গড়, বিচ্যুতি, সহসম্বন্ধ ও সম্ভাবনা — **MISSING:** dedicated lab not built
+- 07. তথ্য ও উপাত্ত — **MISSING:** dedicated lab not built
+- 08. গড়, মধ্যক ও প্রচুরক — **MISSING:** dedicated lab not built
+- 09. সারণি ও লেখচিত্র — **MISSING:** dedicated lab not built
+- 10. বিচ্যুতি — **MISSING:** dedicated lab not built
+- 11. সহসম্বন্ধ ও রিগ্রেশন — **MISSING:** dedicated lab not built
+- 12. সম্ভাবনা — **MISSING:** dedicated lab not built
+- 13. সূচক সংখ্যা — **MISSING:** dedicated lab not built
+
+#### মনোবিজ্ঞান (`psychology`)
+- 01. psychology — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ◉ — **MISSING:** dedicated lab not built
+- 04. মনোবিজ্ঞান — **MISSING:** dedicated lab not built
+- 05. Psychology — **MISSING:** dedicated lab not built
+- 06. অনুভূতি, মনোযোগ, স্মৃতি, শেখা, চিন্তা ও আচরণ — **MISSING:** dedicated lab not built
+- 07. মনোবিজ্ঞানের পরিচয় — **MISSING:** dedicated lab not built
+- 08. অনুভূতি ও প্রত্যক্ষণ — **MISSING:** dedicated lab not built
+- 09. মনোযোগ — **MISSING:** dedicated lab not built
+- 10. শিখন — **MISSING:** dedicated lab not built
+- 11. স্মৃতি — **MISSING:** dedicated lab not built
+- 12. চিন্তা ও বুদ্ধি — **MISSING:** dedicated lab not built
+- 13. প্রেষণা ও আবেগ — **MISSING:** dedicated lab not built
+
+#### সমাজকর্ম (`socialwork`)
+- 01. socialwork — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ♧ — **MISSING:** dedicated lab not built
+- 04. সমাজকর্ম — **MISSING:** dedicated lab not built
+- 05. Social Work — **MISSING:** dedicated lab not built
+- 06. সমাজ, সামাজিক সমস্যা, কল্যাণ, কেস স্টাডি ও কমিউনিটি উন্নয়ন — **MISSING:** dedicated lab not built
+- 07. সমাজকর্মের ধারণা — **MISSING:** dedicated lab not built
+- 08. সমাজ ও ব্যক্তি — **MISSING:** dedicated lab not built
+- 09. সামাজিক সমস্যা — **MISSING:** dedicated lab not built
+- 10. সমাজকল্যাণ — **MISSING:** dedicated lab not built
+- 11. কমিউনিটি উন্নয়ন — **MISSING:** dedicated lab not built
+
+#### ইসলামের ইতিহাস ও সংস্কৃতি (`islamichistory`)
+- 01. islamichistory — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ☼ — **MISSING:** dedicated lab not built
+- 04. ইসলামের ইতিহাস ও সংস্কৃতি — **MISSING:** dedicated lab not built
+- 05. Islamic History & Culture — **MISSING:** dedicated lab not built
+- 06. সভ্যতা, ঐতিহাসিক মানচিত্র, শাসনব্যবস্থা ও সাংস্কৃতিক বিকাশ — **MISSING:** dedicated lab not built
+- 07. ইসলামপূর্ব আরব — **MISSING:** dedicated lab not built
+- 08. ইসলামের আবির্ভাব — **MISSING:** dedicated lab not built
+- 09. খুলাফায়ে রাশেদিন — **MISSING:** dedicated lab not built
+- 10. উমাইয়া ও আব্বাসীয় — **MISSING:** dedicated lab not built
+- 11. স্পেনের মুসলিম সভ্যতা — **MISSING:** dedicated lab not built
+- 12. উপমহাদেশে মুসলিম শাসন — **MISSING:** dedicated lab not built
+- 13. বাংলার মুসলিম শাসন — **MISSING:** dedicated lab not built
+
+#### গার্হস্থ্য বিজ্ঞান (`home`)
+- 01. home — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. ⌂ — **MISSING:** dedicated lab not built
+- 04. গার্হস্থ্য বিজ্ঞান — **MISSING:** dedicated lab not built
+- 05. Home Science — **MISSING:** dedicated lab not built
+- 06. পুষ্টি, খাদ্যগোষ্ঠী, বাজেট, বস্ত্র ও গৃহ ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 07. খাদ্য ও পুষ্টি — **MISSING:** dedicated lab not built
+- 08. স্বাস্থ্য ও পরিচ্ছন্নতা — **MISSING:** dedicated lab not built
+- 09. বস্ত্র ও পোশাক — **MISSING:** dedicated lab not built
+- 10. শিশু বিকাশ — **MISSING:** dedicated lab not built
+- 11. পরিবার সম্পদ ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 12. গৃহ ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+
 ### HSC
 
-#### পদার্থবিজ্ঞান (physics)
+#### পদার্থবিজ্ঞান (`physics`)
 - 01. ১ম পত্র · ভৌত জগৎ ও পরিমাপ — **MISSING:** dedicated lab not built
 - 02. ১ম পত্র · ভেক্টর — **MISSING:** dedicated lab not built
 - 03. ১ম পত্র · গতিবিদ্যা — **MISSING:** dedicated lab not built
@@ -54,9 +411,375 @@ Audit branch: `audit/remove-generic-chapter-fallback`
 - 20. ২য় পত্র · সেমিকন্ডাক্টর ও ইলেকট্রনিক্স — **MISSING:** dedicated lab not built
 - 21. ২য় পত্র · জ্যোতির্বিজ্ঞান — **MISSING:** dedicated lab not built
 
+#### রসায়ন (`chemistry`)
+- 01. ১ম পত্র · পরীক্ষাগারে নিরাপদ ব্যবহার — **MISSING:** dedicated lab not built
+- 02. ১ম পত্র · গুণগত রসায়ন — **MISSING:** dedicated lab not built
+- 03. ১ম পত্র · পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন — **MISSING:** dedicated lab not built
+- 04. ১ম পত্র · রাসায়নিক পরিবর্তন — **MISSING:** dedicated lab not built
+- 05. ১ম পত্র · কর্মমুখী রসায়ন — **MISSING:** dedicated lab not built
+- 06. ২য় পত্র · পরিবেশ রসায়ন — **MISSING:** dedicated lab not built
+- 07. ২য় পত্র · জৈব রসায়ন — **MISSING:** dedicated lab not built
+- 08. ২য় পত্র · পরিমাণগত রসায়ন — **MAPPED (catalogue prototype):** `hsc-c-acid`
+- 09. ২য় পত্র · তড়িৎ রসায়ন — **MISSING:** dedicated lab not built
+- 10. ২য় পত্র · অর্থনৈতিক রসায়ন — **MISSING:** dedicated lab not built
+
+#### জীববিজ্ঞান (`biology`)
+- 01. ১ম পত্র · কোষ ও কোষ বিভাজন — **MISSING:** dedicated lab not built
+- 02. ১ম পত্র · অণুজীব — **MISSING:** dedicated lab not built
+- 03. ১ম পত্র · শৈবাল ও ছত্রাক — **MISSING:** dedicated lab not built
+- 04. ১ম পত্র · উদ্ভিদ বৈচিত্র্য — **MISSING:** dedicated lab not built
+- 05. ১ম পত্র · উদ্ভিদ টিস্যু — **MISSING:** dedicated lab not built
+- 06. ১ম পত্র · উদ্ভিদ শারীরতত্ত্ব — **MISSING:** dedicated lab not built
+- 07. ১ম পত্র · উদ্ভিদের প্রজনন — **MISSING:** dedicated lab not built
+- 08. ১ম পত্র · জীবপ্রযুক্তি ও বাস্তুতন্ত্র — **MISSING:** dedicated lab not built
+- 09. ২য় পত্র · প্রাণীর বৈচিত্র্য ও শ্রেণিবিন্যাস — **MISSING:** dedicated lab not built
+- 10. ২য় পত্র · হাইড্রা, ঘাসফড়িং ও রুই মাছ — **MISSING:** dedicated lab not built
+- 11. ২য় পত্র · পরিপাক ও পুষ্টি — **MISSING:** dedicated lab not built
+- 12. ২য় পত্র · রক্ত ও সংবহন — **MISSING:** dedicated lab not built
+- 13. ২য় পত্র · শ্বসন ও রেচন — **MISSING:** dedicated lab not built
+- 14. ২য় পত্র · চলন ও সমন্বয় — **MISSING:** dedicated lab not built
+- 15. ২য় পত্র · প্রজনন ও রোগপ্রতিরোধ — **MISSING:** dedicated lab not built
+- 16. ২য় পত্র · জিনতত্ত্ব, বিবর্তন ও প্রাণীর আচরণ — **MISSING:** dedicated lab not built
+
+#### উচ্চতর গণিত (`highermath`)
+- 01. ১ম পত্র · ম্যাট্রিক্স ও নির্ণায়ক — **MISSING:** dedicated lab not built
+- 02. ১ম পত্র · ভেক্টর — **MISSING:** dedicated lab not built
+- 03. ১ম পত্র · সরলরেখা — **MISSING:** dedicated lab not built
+- 04. ১ম পত্র · বৃত্ত — **MISSING:** dedicated lab not built
+- 05. ১ম পত্র · বিন্যাস ও সমাবেশ — **MISSING:** dedicated lab not built
+- 06. ১ম পত্র · ত্রিকোণমিতিক অনুপাত — **MISSING:** dedicated lab not built
+- 07. ১ম পত্র · ফাংশন ও লেখচিত্র — **MISSING:** dedicated lab not built
+- 08. ১ম পত্র · অন্তরীকরণ — **MISSING:** dedicated lab not built
+- 09. ১ম পত্র · যোগজীকরণ — **MISSING:** dedicated lab not built
+- 10. ২য় পত্র · বাস্তব সংখ্যা ও অসমতা — **MISSING:** dedicated lab not built
+- 11. ২য় পত্র · রৈখিক প্রোগ্রামিং — **MISSING:** dedicated lab not built
+- 12. ২য় পত্র · জটিল সংখ্যা — **MISSING:** dedicated lab not built
+- 13. ২য় পত্র · বহুপদী — **MISSING:** dedicated lab not built
+- 14. ২য় পত্র · দ্বিপদী বিস্তৃতি — **MISSING:** dedicated lab not built
+- 15. ২য় পত্র · কণিক — **MISSING:** dedicated lab not built
+- 16. ২য় পত্র · বিপরীত ত্রিকোণমিতিক ফাংশন — **MISSING:** dedicated lab not built
+- 17. ২য় পত্র · স্থিতিবিদ্যা — **MISSING:** dedicated lab not built
+- 18. ২য় পত্র · কণার গতি — **MISSING:** dedicated lab not built
+- 19. ২য় পত্র · বিস্তার ও সম্ভাবনা — **MISSING:** dedicated lab not built
+
+#### সাধারণ গণিত (`math`)
+- 01. math — **MISSING:** dedicated lab not built
+- 02. Science — **MISSING:** dedicated lab not built
+- 03. 📐 — **MISSING:** dedicated lab not built
+- 04. সাধারণ গণিত — **MISSING:** dedicated lab not built
+- 05. General Mathematics — **MISSING:** dedicated lab not built
+- 06. সংখ্যা, বীজগণিত, জ্যামিতি, পরিমিতি, ত্রিকোণমিতি ও পরিসংখ্যান — **MISSING:** dedicated lab not built
+- 07. বাস্তব সংখ্যা — **MISSING:** dedicated lab not built
+- 08. সেট ও ফাংশন — **MISSING:** dedicated lab not built
+- 09. বীজগাণিতিক রাশি — **MISSING:** dedicated lab not built
+- 10. সূচক ও লগারিদম — **MISSING:** dedicated lab not built
+- 11. সমীকরণ — **MISSING:** dedicated lab not built
+- 12. রেখা, কোণ ও ত্রিভুজ — **MISSING:** dedicated lab not built
+- 13. ব্যবহারিক জ্যামিতি — **MISSING:** dedicated lab not built
+- 14. বৃত্ত — **MISSING:** dedicated lab not built
+- 15. ত্রিকোণমিতি — **MISSING:** dedicated lab not built
+- 16. দূরত্ব ও উচ্চতা — **MISSING:** dedicated lab not built
+- 17. সসীম ধারা — **MISSING:** dedicated lab not built
+- 18. সদৃশতা ও প্রতিসাম্য — **MISSING:** dedicated lab not built
+- 19. ক্ষেত্রফল — **MISSING:** dedicated lab not built
+- 20. পরিমিতি — **MISSING:** dedicated lab not built
+- 21. পরিসংখ্যান — **MISSING:** dedicated lab not built
+
+#### তথ্য ও যোগাযোগ প্রযুক্তি (`ict`)
+- 01. ict — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. ⌘ — **MISSING:** dedicated lab not built
+- 04. তথ্য ও যোগাযোগ প্রযুক্তি — **MISSING:** dedicated lab not built
+- 05. ICT — **MISSING:** dedicated lab not built
+- 06. ডিজিটাল ডিভাইস, সংখ্যা পদ্ধতি, লজিক, নেটওয়ার্ক, ওয়েব ও প্রোগ্রামিং — **MISSING:** dedicated lab not built
+- 07. তথ্য ও যোগাযোগ প্রযুক্তি — **MISSING:** dedicated lab not built
+- 08. কম্পিউটার ও নিরাপত্তা — **MISSING:** dedicated lab not built
+- 09. ইন্টারনেট — **MISSING:** dedicated lab not built
+- 10. লেখালেখি ও হিসাব — **MISSING:** dedicated lab not built
+- 11. মাল্টিমিডিয়া — **MISSING:** dedicated lab not built
+- 12. প্রোগ্রামিং — **MISSING:** dedicated lab not built
+- 13. নেটওয়ার্কিং — **MISSING:** dedicated lab not built
+- 14. সংখ্যা পদ্ধতি ও ডিজিটাল ডিভাইস — **MISSING:** dedicated lab not built
+- 15. HTML ও ওয়েব ডিজাইন — **MISSING:** dedicated lab not built
+- 16. ডেটাবেজ — **MISSING:** dedicated lab not built
+
+#### কৃষিশিক্ষা (`agri`)
+- 01. agri — **MISSING:** dedicated lab not built
+- 02. Science — **MISSING:** dedicated lab not built
+- 03. 🌱 — **MISSING:** dedicated lab not built
+- 04. কৃষিশিক্ষা — **MISSING:** dedicated lab not built
+- 05. Agriculture Studies — **MISSING:** dedicated lab not built
+- 06. মাটি, বীজ, ফসল, সেচ, সার, মৎস্য ও প্রাণিসম্পদ — **MISSING:** dedicated lab not built
+- 07. কৃষি প্রযুক্তি — **MISSING:** dedicated lab not built
+- 08. কৃষি উপকরণ — **MISSING:** dedicated lab not built
+- 09. কৃষি ও জলবায়ু — **MISSING:** dedicated lab not built
+- 10. ফসল উৎপাদন — **MISSING:** dedicated lab not built
+- 11. বনায়ন — **MISSING:** dedicated lab not built
+- 12. মৎস্য সম্পদ — **MISSING:** dedicated lab not built
+- 13. পশুসম্পদ — **MISSING:** dedicated lab not built
+- 14. মৃত্তিকা বিজ্ঞান — **MISSING:** dedicated lab not built
+- 15. সেচ ও পানি ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 16. কৃষি অর্থনীতি — **MISSING:** dedicated lab not built
+
+#### ভূগোল ও পরিবেশ (`geo`)
+- 01. geo — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. 🌍 — **MISSING:** dedicated lab not built
+- 04. ভূগোল ও পরিবেশ — **MISSING:** dedicated lab not built
+- 05. Geography & Environment — **MISSING:** dedicated lab not built
+- 06. মানচিত্র, ভূ-প্রকৃতি, আবহাওয়া, জলবায়ু, জনসংখ্যা ও সম্পদ — **MISSING:** dedicated lab not built
+- 07. মহাবিশ্ব ও পৃথিবী — **MISSING:** dedicated lab not built
+- 08. মানচিত্র পঠন — **MISSING:** dedicated lab not built
+- 09. পৃথিবীর গঠন — **MISSING:** dedicated lab not built
+- 10. বায়ুমণ্ডল — **MISSING:** dedicated lab not built
+- 11. বারিমণ্ডল — **MISSING:** dedicated lab not built
+- 12. জনসংখ্যা — **MISSING:** dedicated lab not built
+- 13. সম্পদ ও অর্থনীতি — **MISSING:** dedicated lab not built
+- 14. বাংলাদেশের ভূগোল — **MISSING:** dedicated lab not built
+- 15. প্রাকৃতিক ভূগোল — **MISSING:** dedicated lab not built
+- 16. জলবায়ু ও পরিবেশ — **MISSING:** dedicated lab not built
+- 17. দুর্যোগ ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+
+#### অর্থনীতি (`economics`)
+- 01. economics — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. 📈 — **MISSING:** dedicated lab not built
+- 04. অর্থনীতি — **MISSING:** dedicated lab not built
+- 05. Economics — **MISSING:** dedicated lab not built
+- 06. চাহিদা, যোগান, বাজার, উৎপাদন, জাতীয় আয়, মুদ্রা ও অর্থনীতি — **MISSING:** dedicated lab not built
+- 07. অর্থনীতির পরিচয় — **MISSING:** dedicated lab not built
+- 08. মৌলিক ধারণা — **MISSING:** dedicated lab not built
+- 09. উপযোগ, চাহিদা ও যোগান — **MISSING:** dedicated lab not built
+- 10. উৎপাদন ও ব্যয় — **MISSING:** dedicated lab not built
+- 11. বাজার — **MISSING:** dedicated lab not built
+- 12. জাতীয় আয় — **MISSING:** dedicated lab not built
+- 13. মুদ্রা ও ব্যাংক — **MISSING:** dedicated lab not built
+- 14. বেকারত্ব ও মুদ্রাস্ফীতি — **MISSING:** dedicated lab not built
+- 15. বাংলাদেশের অর্থনীতি — **MISSING:** dedicated lab not built
+- 16. আন্তর্জাতিক বাণিজ্য — **MISSING:** dedicated lab not built
+
+#### পৌরনীতি ও সুশাসন (`civics`)
+- 01. civics — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ⚖ — **MISSING:** dedicated lab not built
+- 04. পৌরনীতি ও সুশাসন — **MISSING:** dedicated lab not built
+- 05. Civics & Good Governance — **MISSING:** dedicated lab not built
+- 06. রাষ্ট্র, নাগরিকত্ব, সংবিধান, সরকার, গণতন্ত্র ও সুশাসন — **MISSING:** dedicated lab not built
+- 07. রাষ্ট্র ও নাগরিকতা — **MISSING:** dedicated lab not built
+- 08. আইন, স্বাধীনতা ও সাম্য — **MISSING:** dedicated lab not built
+- 09. সরকারব্যবস্থা — **MISSING:** dedicated lab not built
+- 10. সংবিধান — **MISSING:** dedicated lab not built
+- 11. গণতন্ত্র ও নির্বাচন — **MISSING:** dedicated lab not built
+- 12. সুশাসন — **MISSING:** dedicated lab not built
+- 13. ই-গভর্ন্যান্স — **MISSING:** dedicated lab not built
+- 14. নাগরিক অধিকার — **MISSING:** dedicated lab not built
+- 15. রাজনৈতিক দল ও নেতৃত্ব — **MISSING:** dedicated lab not built
+
+#### ইতিহাস (`history`)
+- 01. history — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. 🏛 — **MISSING:** dedicated lab not built
+- 04. ইতিহাস — **MISSING:** dedicated lab not built
+- 05. History — **MISSING:** dedicated lab not built
+- 06. ঐতিহাসিক কালপঞ্জি, সভ্যতা, মানচিত্র ও সামাজিক পরিবর্তন — **MISSING:** dedicated lab not built
+- 07. ইতিহাস পরিচিতি — **MISSING:** dedicated lab not built
+- 08. প্রাচীন সভ্যতা — **MISSING:** dedicated lab not built
+- 09. প্রাচীন বাংলার ইতিহাস — **MISSING:** dedicated lab not built
+- 10. মধ্যযুগের বাংলা — **MISSING:** dedicated lab not built
+- 11. ইউরোপীয়দের আগমন — **MISSING:** dedicated lab not built
+- 12. ব্রিটিশ শাসন — **MISSING:** dedicated lab not built
+- 13. ভাষা আন্দোলন — **MISSING:** dedicated lab not built
+- 14. স্বাধীনতা আন্দোলন — **MISSING:** dedicated lab not built
+- 15. মুক্তিযুদ্ধ — **MISSING:** dedicated lab not built
+- 16. আধুনিক বিশ্ব — **MISSING:** dedicated lab not built
+
+#### হিসাববিজ্ঞান (`accounting`)
+- 01. accounting — **MISSING:** dedicated lab not built
+- 02. Business — **MISSING:** dedicated lab not built
+- 03. ▤ — **MISSING:** dedicated lab not built
+- 04. হিসাববিজ্ঞান — **MISSING:** dedicated lab not built
+- 05. Accounting — **MISSING:** dedicated lab not built
+- 06. লেনদেন, জাবেদা, খতিয়ান, রেওয়ামিল ও আর্থিক বিবরণী — **MISSING:** dedicated lab not built
+- 07. হিসাববিজ্ঞানের পরিচিতি — **MISSING:** dedicated lab not built
+- 08. লেনদেন — **MISSING:** dedicated lab not built
+- 09. হিসাব সমীকরণ — **MISSING:** dedicated lab not built
+- 10. জাবেদা — **MISSING:** dedicated lab not built
+- 11. খতিয়ান — **MISSING:** dedicated lab not built
+- 12. রেওয়ামিল — **MISSING:** dedicated lab not built
+- 13. আর্থিক বিবরণী — **MISSING:** dedicated lab not built
+- 14. ব্যাংক সমন্বয় — **MISSING:** dedicated lab not built
+- 15. অংশীদারি হিসাব — **MISSING:** dedicated lab not built
+- 16. কোম্পানি হিসাব — **MISSING:** dedicated lab not built
+
+#### ফিন্যান্স, ব্যাংকিং ও বিমা (`finance`)
+- 01. finance — **MISSING:** dedicated lab not built
+- 02. Business — **MISSING:** dedicated lab not built
+- 03. ৳ — **MISSING:** dedicated lab not built
+- 04. ফিন্যান্স, ব্যাংকিং ও বিমা — **MISSING:** dedicated lab not built
+- 05. Finance, Banking & Insurance — **MISSING:** dedicated lab not built
+- 06. অর্থের সময়মূল্য, সুদ, ব্যাংকিং, বিনিয়োগ ধারণা ও ঝুঁকি — **MISSING:** dedicated lab not built
+- 07. অর্থায়নের ধারণা — **MISSING:** dedicated lab not built
+- 08. অর্থের সময়মূল্য — **MISSING:** dedicated lab not built
+- 09. ঝুঁকি ও মুনাফা — **MISSING:** dedicated lab not built
+- 10. মূলধন ব্যয় — **MISSING:** dedicated lab not built
+- 11. দীর্ঘমেয়াদি অর্থায়ন — **MISSING:** dedicated lab not built
+- 12. মূলধন বাজেটিং — **MISSING:** dedicated lab not built
+- 13. ব্যাংকিং ব্যবস্থা — **MISSING:** dedicated lab not built
+- 14. কেন্দ্রীয় ব্যাংক — **MISSING:** dedicated lab not built
+- 15. বিমা — **MISSING:** dedicated lab not built
+
+#### ব্যবসায় উদ্যোগ (`business`)
+- 01. business — **MISSING:** dedicated lab not built
+- 02. Business — **MISSING:** dedicated lab not built
+- 03. ▦ — **MISSING:** dedicated lab not built
+- 04. ব্যবসায় উদ্যোগ — **MISSING:** dedicated lab not built
+- 05. Business Entrepreneurship — **MISSING:** dedicated lab not built
+- 06. ব্যবসায় পরিকল্পনা, মালিকানা, ব্যবস্থাপনা, উৎপাদন ও বিপণন — **MISSING:** dedicated lab not built
+- 07. ব্যবসায়ের পরিচিতি — **MISSING:** dedicated lab not built
+- 08. ব্যবসায় পরিবেশ — **MISSING:** dedicated lab not built
+- 09. মালিকানার ধরন — **MISSING:** dedicated lab not built
+- 10. ব্যবসায় পরিকল্পনা — **MISSING:** dedicated lab not built
+- 11. ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 12. সংগঠন ও নেতৃত্ব — **MISSING:** dedicated lab not built
+- 13. উৎপাদন ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 14. বিপণন — **MISSING:** dedicated lab not built
+- 15. ব্যবসায় অর্থায়ন — **MISSING:** dedicated lab not built
+
+#### বাংলা (`bangla`)
+- 01. bangla — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. ক — **MISSING:** dedicated lab not built
+- 04. বাংলা — **MISSING:** dedicated lab not built
+- 05. Bangla — **MISSING:** dedicated lab not built
+- 06. সাহিত্য, ভাষা, ব্যাকরণ, রচনা ও পাঠ-বোঝার activity — **MISSING:** dedicated lab not built
+- 07. গদ্য পাঠ — **MISSING:** dedicated lab not built
+- 08. কবিতা পাঠ — **MISSING:** dedicated lab not built
+- 09. সহপাঠ — **MISSING:** dedicated lab not built
+- 10. বাংলা ব্যাকরণ — **MISSING:** dedicated lab not built
+- 11. ধ্বনি ও বর্ণ — **MISSING:** dedicated lab not built
+- 12. শব্দ ও পদ — **MISSING:** dedicated lab not built
+- 13. বাক্য ও বিরামচিহ্ন — **MISSING:** dedicated lab not built
+- 14. নির্মিতি ও লিখন — **MISSING:** dedicated lab not built
+
+#### ইংরেজি (`english`)
+- 01. english — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. A — **MISSING:** dedicated lab not built
+- 04. ইংরেজি — **MISSING:** dedicated lab not built
+- 05. English — **MISSING:** dedicated lab not built
+- 06. Reading, vocabulary, grammar, sentence structure ও writing practice — **MISSING:** dedicated lab not built
+- 07. Reading comprehension — **MISSING:** dedicated lab not built
+- 08. Vocabulary — **MISSING:** dedicated lab not built
+- 09. Grammar — **MISSING:** dedicated lab not built
+- 10. Sentence transformation — **MISSING:** dedicated lab not built
+- 11. Tense and verb forms — **MISSING:** dedicated lab not built
+- 12. Voice and narration — **MISSING:** dedicated lab not built
+- 13. Paragraph and email — **MISSING:** dedicated lab not built
+- 14. Composition — **MISSING:** dedicated lab not built
+
+#### ধর্ম ও নৈতিক শিক্ষা (`religion`)
+- 01. religion — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. ✧ — **MISSING:** dedicated lab not built
+- 04. ধর্ম ও নৈতিক শিক্ষা — **MISSING:** dedicated lab not built
+- 05. Religion & Moral Education — **MISSING:** dedicated lab not built
+- 06. নৈতিক ধারণা, মূল্যবোধ, ইতিহাস ও guided learning — **MISSING:** dedicated lab not built
+- 07. বিশ্বাস ও নৈতিকতা — **MISSING:** dedicated lab not built
+- 08. ধর্মীয় আচার — **MISSING:** dedicated lab not built
+- 09. নৈতিক গুণাবলি — **MISSING:** dedicated lab not built
+- 10. আদর্শ জীবন — **MISSING:** dedicated lab not built
+- 11. মানবিক মূল্যবোধ — **MISSING:** dedicated lab not built
+
+#### যুক্তিবিদ্যা (`logic`)
+- 01. logic — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ◇ — **MISSING:** dedicated lab not built
+- 04. যুক্তিবিদ্যা — **MISSING:** dedicated lab not built
+- 05. Logic — **MISSING:** dedicated lab not built
+- 06. যুক্তি, বচন, অনুমান, সত্যক সারণি ও বৈধতা — **MISSING:** dedicated lab not built
+- 07. যুক্তিবিদ্যার পরিচয় — **MISSING:** dedicated lab not built
+- 08. বচন ও শ্রেণিবিভাগ — **MISSING:** dedicated lab not built
+- 09. অনুমান — **MISSING:** dedicated lab not built
+- 10. অবরোহ যুক্তি — **MISSING:** dedicated lab not built
+- 11. আরোহ যুক্তি — **MISSING:** dedicated lab not built
+- 12. সত্যক সারণি — **MISSING:** dedicated lab not built
+- 13. যুক্তির বৈধতা — **MISSING:** dedicated lab not built
+
+#### পরিসংখ্যান (`statistics`)
+- 01. statistics — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ▥ — **MISSING:** dedicated lab not built
+- 04. পরিসংখ্যান — **MISSING:** dedicated lab not built
+- 05. Statistics — **MISSING:** dedicated lab not built
+- 06. তথ্য, সারণি, গ্রাফ, গড়, বিচ্যুতি, সহসম্বন্ধ ও সম্ভাবনা — **MISSING:** dedicated lab not built
+- 07. তথ্য ও উপাত্ত — **MISSING:** dedicated lab not built
+- 08. গড়, মধ্যক ও প্রচুরক — **MISSING:** dedicated lab not built
+- 09. সারণি ও লেখচিত্র — **MISSING:** dedicated lab not built
+- 10. বিচ্যুতি — **MISSING:** dedicated lab not built
+- 11. সহসম্বন্ধ ও রিগ্রেশন — **MISSING:** dedicated lab not built
+- 12. সম্ভাবনা — **MISSING:** dedicated lab not built
+- 13. সূচক সংখ্যা — **MISSING:** dedicated lab not built
+
+#### মনোবিজ্ঞান (`psychology`)
+- 01. psychology — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ◉ — **MISSING:** dedicated lab not built
+- 04. মনোবিজ্ঞান — **MISSING:** dedicated lab not built
+- 05. Psychology — **MISSING:** dedicated lab not built
+- 06. অনুভূতি, মনোযোগ, স্মৃতি, শেখা, চিন্তা ও আচরণ — **MISSING:** dedicated lab not built
+- 07. মনোবিজ্ঞানের পরিচয় — **MISSING:** dedicated lab not built
+- 08. অনুভূতি ও প্রত্যক্ষণ — **MISSING:** dedicated lab not built
+- 09. মনোযোগ — **MISSING:** dedicated lab not built
+- 10. শিখন — **MISSING:** dedicated lab not built
+- 11. স্মৃতি — **MISSING:** dedicated lab not built
+- 12. চিন্তা ও বুদ্ধি — **MISSING:** dedicated lab not built
+- 13. প্রেষণা ও আবেগ — **MISSING:** dedicated lab not built
+
+#### সমাজকর্ম (`socialwork`)
+- 01. socialwork — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ♧ — **MISSING:** dedicated lab not built
+- 04. সমাজকর্ম — **MISSING:** dedicated lab not built
+- 05. Social Work — **MISSING:** dedicated lab not built
+- 06. সমাজ, সামাজিক সমস্যা, কল্যাণ, কেস স্টাডি ও কমিউনিটি উন্নয়ন — **MISSING:** dedicated lab not built
+- 07. সমাজকর্মের ধারণা — **MISSING:** dedicated lab not built
+- 08. সমাজ ও ব্যক্তি — **MISSING:** dedicated lab not built
+- 09. সামাজিক সমস্যা — **MISSING:** dedicated lab not built
+- 10. সমাজকল্যাণ — **MISSING:** dedicated lab not built
+- 11. কমিউনিটি উন্নয়ন — **MISSING:** dedicated lab not built
+
+#### ইসলামের ইতিহাস ও সংস্কৃতি (`islamichistory`)
+- 01. islamichistory — **MISSING:** dedicated lab not built
+- 02. Humanities — **MISSING:** dedicated lab not built
+- 03. ☼ — **MISSING:** dedicated lab not built
+- 04. ইসলামের ইতিহাস ও সংস্কৃতি — **MISSING:** dedicated lab not built
+- 05. Islamic History & Culture — **MISSING:** dedicated lab not built
+- 06. সভ্যতা, ঐতিহাসিক মানচিত্র, শাসনব্যবস্থা ও সাংস্কৃতিক বিকাশ — **MISSING:** dedicated lab not built
+- 07. ইসলামপূর্ব আরব — **MISSING:** dedicated lab not built
+- 08. ইসলামের আবির্ভাব — **MISSING:** dedicated lab not built
+- 09. খুলাফায়ে রাশেদিন — **MISSING:** dedicated lab not built
+- 10. উমাইয়া ও আব্বাসীয় — **MISSING:** dedicated lab not built
+- 11. স্পেনের মুসলিম সভ্যতা — **MISSING:** dedicated lab not built
+- 12. উপমহাদেশে মুসলিম শাসন — **MISSING:** dedicated lab not built
+- 13. বাংলার মুসলিম শাসন — **MISSING:** dedicated lab not built
+
+#### গার্হস্থ্য বিজ্ঞান (`home`)
+- 01. home — **MISSING:** dedicated lab not built
+- 02. Common — **MISSING:** dedicated lab not built
+- 03. ⌂ — **MISSING:** dedicated lab not built
+- 04. গার্হস্থ্য বিজ্ঞান — **MISSING:** dedicated lab not built
+- 05. Home Science — **MISSING:** dedicated lab not built
+- 06. পুষ্টি, খাদ্যগোষ্ঠী, বাজেট, বস্ত্র ও গৃহ ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 07. খাদ্য ও পুষ্টি — **MISSING:** dedicated lab not built
+- 08. স্বাস্থ্য ও পরিচ্ছন্নতা — **MISSING:** dedicated lab not built
+- 09. বস্ত্র ও পোশাক — **MISSING:** dedicated lab not built
+- 10. শিশু বিকাশ — **MISSING:** dedicated lab not built
+- 11. পরিবার সম্পদ ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+- 12. গৃহ ব্যবস্থাপনা — **MISSING:** dedicated lab not built
+
 ## Catalogue inventory
 
-Detected 61 catalogue entries in `experiments.js`. All are **CATALOGUE ONLY** at this audit stage: the current 3D runner provides apparatus previews and parameter controls, but the source does not establish a complete step-checked, hand-performed lab with action-derived readings.
+Detected 61 entries in `experiments.js`. Every entry below is **CATALOGUE ONLY** pending a dedicated apparatus interaction/state model, step checks, observation table and verified result.
 
 - `ssc-p-measure` — স্লাইড ক্যালিপার্সে মাত্রা ও আয়তন (SSC practical activity) — **CATALOGUE ONLY**
 - `ssc-p-speed` — ঢালু তলে গড় দ্রুতি (SSC practical activity) — **CATALOGUE ONLY**
@@ -122,21 +845,20 @@ Detected 61 catalogue entries in `experiments.js`. All are **CATALOGUE ONLY** at
 
 ## Legacy chapter practicals
 
-`practicals.js` contains SSC Physics, Chemistry, Biology and Higher Mathematics slider/calculator activities keyed by subject and chapter index. These are **LEGACY SLIDER**, not camera-operated labs. They are no longer used as a fallback by chapter selection.
+`practicals.js` contains SSC Physics, Chemistry, Biology and Higher Mathematics slider/calculator activities keyed by subject and chapter index. They are **LEGACY SLIDER**, not camera-operated labs, and are no longer used as a chapter fallback.
 
-## Verified code findings
+## Code audit findings
 
-- `portal.js` previously called `setup(k)` for chapters without a `ProtivaPracticals` entry, producing subject-generic SVG graphs (including a chemistry concentration × volume calculation for unrelated chemistry topics).
-- The generic `setup(k)` and `setupPractical()` chapter renderer have been removed from the chapter path; the generic fallback function itself has been deleted.
-- Unmapped chapters now show **“এই অধ্যায়ের ল্যাব এখনো তৈরি হয়নি”** and, where available, links to related catalogue labs.
-- One explicit mapping is currently present: HSC Chemistry topic index 7 (২য় পত্র · পরিমাণগত রসায়ন) → `hsc-c-acid`. This is a catalogue prototype, not yet an approved pilot lab.
-- `experiment-lab.js` already has a titration-apparatus visual branch for `hsc-c-acid`, but source inspection shows the shared hand tracker currently manipulates the model; it does not yet implement the required titration action/state workflow.
+- `portal.js` previously called `setup(k)` for chapters without a `ProtivaPracticals` entry, causing unrelated subject-generic SVG graphs (including a chemistry concentration × volume calculation).
+- The `setup(k)` and `setupPractical()` chapter renderers have been deleted.
+- Unmapped chapters now show **“এই অধ্যায়ের ল্যাব এখনো তৈরি হয়নি”** and related catalogue links where available.
+- One explicit mapping is currently present: HSC Chemistry topic index 7 (২য় পত্র · পরিমাণগত রসায়ন) → `hsc-c-acid`.
+- `experiment-lab.js` has a titration-apparatus visual branch for `hsc-c-acid`, but its current hand tracker manipulates the model; it does not yet implement titration action/state logic or readings derived from student actions.
 - No browser, camera, mobile-device or end-to-end interaction test was run in this audit pass.
 
 ## Audit totals
 
-- Subjects discovered in portal index: 1
-- Chapter/topic rows audited: 34
+- Subjects in portal index: 23
+- Chapter/topic rows audited: 669
 - Catalogue entries detected: 61
 - Completed hand-operated labs: **0 verified**
-
