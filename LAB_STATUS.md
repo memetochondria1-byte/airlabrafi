@@ -869,8 +869,9 @@ Detected 61 entries in `experiments.js`. Every entry below is **CATALOGUE ONLY**
 - Added `labs/engine.js`: shared local-camera MediaPipe hand tracking, mirrored fingertip cursor, smoothing, pinch press/release, twist signal, two-open-hand reset, mouse/touch pointer events, camera error states, and Three.js resource disposal.
 - Added `labs/hsc-c-acid.js`: dedicated burette/stopcock/stand/conical-flask 3D prototype. The stopcock action controls virtual delivery; the displayed volume changes with the time the student leaves the virtual tap open, and the endpoint is modeled for a 1:1 idealized pair.
 - Added `labs/hsc-c-acid.spec.md`: aim, apparatus, assumptions, steps, gestures, formula, readings, expected result, common mistakes and safety note.
-- Routed only `hsc-c-acid` to the dedicated pilot. The other 60 catalogue entries continue using the existing catalogue renderer and are **not** hand-operated labs.
-- **Testing:** no headless browser test completed; camera not tested. The pilot is a source-level prototype, not marked complete. No checklist item is checked.
+- Added an individual `labs/<experiment-id>.js` entry module for every one of the 61 catalogue IDs; `portal.js` now routes each catalogue selection through its own module. The per-ID apparatus geometry and motion remain registered in `experiment-lab.js`, while `hsc-c-acid` uses its dedicated implementation.
+- Added a shared ordered inspect → adjust → record workflow and an observation table to the experiment view. The table captures current controls and the live result (including the titration volume display).
+- **Testing:** user requested implementation without testing. No browser test was run and no checklist item is checked; camera behavior remains unverified.
 - **Known limitations to resolve before claiming done:** verify tap hit-testing and flow/endpoint interaction in a real browser; add a calibrated observation table and graph; validate the hand tracking gesture mapping and the camera header toggle; verify disposal when navigating away and returning.
 - **Coverage remains:** 0 verified hand-operated labs. All 61 checklist items remain unchecked pending per-lab browser tests and real-camera validation where applicable.
 
@@ -939,3 +940,14 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 - [ ] 59. `hsc-b-histology` — not verified; camera: not tested
 - [ ] 60. `hsc-b-animal` — not verified; camera: not tested
 - [ ] 61. `hsc-b-skeleton` — not verified; camera: not tested
+
+
+## 22 December 2026 — catalogue-wide routing and learning workflow
+
+- All 61 catalogue IDs now resolve through a dedicated `labs/<id>.js` entry module.
+- The shared Three.js apparatus registry contains ID-specific visual branches for the catalogue subjects; each module pins the route to its own experiment ID.
+- `portal.js` now loads the selected module dynamically and no longer sends 60 entries directly to the shared renderer.
+- Added a three-stage learning flow: inspect apparatus → adjust a parameter → record a reading. Step order is enforced in the UI.
+- Added a session observation table with row numbering, current parameter values, result/unit capture, and clear/reset controls.
+- Formula display now falls back to the catalogue formula when a calculation callback does not return a separate formula field.
+- User explicitly asked to proceed without testing. Therefore all 61 remain UNTESTED; no browser, hand-camera, or mobile verification is claimed. GitHub Pages deployment is not yet updated by this branch.
