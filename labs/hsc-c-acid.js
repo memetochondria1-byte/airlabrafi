@@ -64,6 +64,9 @@ export function mount(item){
     }
   }
   const engine=createLabEngine({host,scene,camera,renderer,onGesture:act,onReset:reset});
+  const cameraControl=document.querySelector('#lab3d-camera'),resetControl=document.querySelector('#lab3d-reset');
+  cameraControl?.addEventListener('click',()=>engine.startCamera());
+  resetControl?.addEventListener('click',reset);
   let previous=performance.now(),raf=0;
   function frame(now){if(engine){const dt=Math.min(.05,(now-previous)/1000);previous=now;
     if(state.open){state.volume=Math.min(20,state.volume+dt*.85);drop.visible=true;drop.position.y=-1.5+Math.sin(now*.014)*.07;
@@ -78,5 +81,5 @@ export function mount(item){
   const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();renderer.setSize(w,h);};const ro=new ResizeObserver(resize);ro.observe(host);
   frame(previous);
   const originalDispose=engine.dispose;
-  return{dispose(){cancelAnimationFrame(raf);ro.disconnect();panel.remove();originalDispose();},reset};
+  return{dispose(){cancelAnimationFrame(raf);ro.disconnect();panel.remove();cameraControl?.removeEventListener('click',engine.startCamera);resetControl?.removeEventListener('click',reset);originalDispose();},reset};
 }
