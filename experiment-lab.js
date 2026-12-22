@@ -81,7 +81,7 @@ function buildApparatus(item, group) {
       for(let i=0;i<6;i++){const bone=mesh(new THREE.CylinderGeometry(.07,.07,1.1,12),metal,group,Math.cos(i)*.72,.1,0);bone.rotation.z=(i-2.5)*.22;}
       active={kind:'anatomy',object:body};
     }
-  } else if (/math/.test(item.paper.toLowerCase()) || id.includes('math')) {
+  } else if (/math/.test(item.paper.toLowerCase()) || id.includes('math') || id.includes('-hm-')) {
     const axes=material(0x8fa9a6,.2,.6);
     mesh(new THREE.BoxGeometry(4.7,.025,.025),axes,group,0,-.2,0);
     mesh(new THREE.BoxGeometry(.025,2.7,.025),axes,group,0,.6,0);
@@ -89,7 +89,7 @@ function buildApparatus(item, group) {
     group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x69e3c4})));
     for(let i=0;i<7;i++){const s=mesh(new THREE.SphereGeometry(.07,16,12),coral,group,-1.8+i*.6,.35+Math.sin((-1.8+i*.6)*1.7)*.62,0);}
     active={kind:'graph'};
-  } else if (/agri|agriculture/.test(item.paper.toLowerCase()) || id.includes('agri')) {
+  } else if (/agri|agriculture/.test(item.paper.toLowerCase()) || id.includes('-a-')) {
     for(let i=0;i<7;i++){const x=(i-3)*.52;mesh(new THREE.CylinderGeometry(.045,.07,1.05,12),material(0x4c9b65),group,x,-.15,0);for(let j=0;j<2;j++){const leaf=mesh(new THREE.SphereGeometry(.28,18,14),material(0x68c77c),group,x+(j?-.22:.22),.12+j*.24,0);leaf.scale.set(1.4,.32,.6);leaf.rotation.z=j?-.45:.45;}}
     mesh(new THREE.BoxGeometry(5.3,.45,1.6),material(0x79583d),group,0,-.95,0);
     active={kind:'crop'};
@@ -118,7 +118,7 @@ export function mountExperimentLab(item) {
   const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);
   const state=$('#lab3d-status');const gesture=$('#lab3d-gesture');
   function resize(){if(disposed)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h);}
-  const ro=new ResizeObserver(resize);ro.observe(host);
+  const ro=new ResizeObserver(resize);ro.observe(host);\n  let dragging=false,lastX=0,lastY=0;\n  renderer.domElement.style.cursor='grab';\n  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor='grabbing';});\n  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;group.rotation.y+=(e.clientX-lastX)*.006;group.rotation.x+=(e.clientY-lastY)*.004;lastX=e.clientX;lastY=e.clientY;});\n  renderer.domElement.addEventListener('pointerup',()=>{dragging=false;renderer.domElement.style.cursor='grab';});\n  renderer.domElement.addEventListener('pointercancel',()=>{dragging=false;renderer.domElement.style.cursor='grab';});
   function animate(t){
     if(disposed)return;raf=requestAnimationFrame(animate);
     const values=[...document.querySelectorAll('#controls input[type=range]')].map(x=>Number(x.value));
