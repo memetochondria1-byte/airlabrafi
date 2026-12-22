@@ -29,7 +29,7 @@ function buildApparatus(item, group) {
   const rod=(p,a,b,r=.035,mat=steel)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const o=cyl(p,...A.clone().add(B).multiplyScalar(.5).toArray(),r,r,d.length(),mat,16);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o;};
   const line=(p,points,color=0x7ce6d0)=>{const g=new THREE.BufferGeometry().setFromPoints(points.map(v=>new THREE.Vector3(...v)));const o=new THREE.Line(g,new THREE.LineBasicMaterial({color}));p.add(o);return o;};
   const addLabel=(txt,x,y,z,color='#c9f8eb')=>{const s=label(txt,color);s.position.set(x,y,z);s.scale.set(1.45,.38,1);group.add(s);return s;};
-  const bench=box(group,0,-1.32,0,5.8,.16,3.25,dark);bench.castShadow=true;
+  // No universal bench: each experiment is framed as its own apparatus, as in a real virtual lab.
   const stand=(x=-1.9)=>{box(group,x,-.42,0,.12,1.65,.12,steel);box(group,x,-1.22,0,.72,.12,.55,dark);box(group,x,.42,0,.72,.09,.55,steel);};
   const beaker=(p,x,y,z,h=.9,r=.28,liquid=blue)=>{const g=new THREE.Group();p.add(g);cyl(g,x,y,z,r*.9,r,h,glass,48);cyl(g,x,y-h*.34,z,r*.86,r*.86,.025,liquid,40);ring(g,x,y+h*.5,z,r,.025,steel);return g;};
   const flask=(p,x,y,z,mat=glass)=>{const g=new THREE.Group();p.add(g);cyl(g,x,y-.22,z,.33,.43,.52,mat,48);cyl(g,x,y+.2,z,.12,.12,.4,mat,32);ring(g,x,y+.41,z,.12,.018,steel);return g;};
@@ -233,14 +233,19 @@ export function mountExperimentLab(item) {
   const host=$('#lab3d'); if(!host)return;
   host.dataset.mounted='yes';
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x071719);scene.fog=new THREE.Fog(0x071719,8,18);
-  const camera=new THREE.PerspectiveCamera(38,host.clientWidth/Math.max(host.clientHeight,1),.1,100);camera.position.set(0,1.1,9.3);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;host.appendChild(renderer.domElement);
+  const camera=new THREE.PerspectiveCamera(34,host.clientWidth/Math.max(host.clientHeight,1),.1,100);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xc9fff0,0x102426,2.0));
-  const key=new THREE.DirectionalLight(0xc8ffed,2.4);key.position.set(-4,6,7);scene.add(key);
-  const rim=new THREE.PointLight(0x35d5b4,18,12);rim.position.set(3,2,3);scene.add(rim);
-  const floor=mesh(new THREE.CircleGeometry(9,80),material(0x10282b,.25,.7),scene,0,-1.48,-.2);floor.rotation.x=-Math.PI/2;
+  const key=new THREE.DirectionalLight(0xe4fff7,3.1);key.position.set(-3.5,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.5;key.shadow.camera.far=18;scene.add(key);
+  const fill=new THREE.DirectionalLight(0x8bbdff,1.25);fill.position.set(4,2,-4);scene.add(fill);
+  const rim=new THREE.PointLight(0x35d5b4,24,13);rim.position.set(3,2.8,2.5);scene.add(rim);
+  const floor=mesh(new THREE.CircleGeometry(12,96),material(0x10282b,.32,.58),scene,0,-1.58,-.2);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
   const group=new THREE.Group();scene.add(group);const apparatus=buildApparatus(item,group);
-  const grid=new THREE.GridHelper(12,24,0x24564e,0x173c39);grid.position.y=-1.37;scene.add(grid);
+  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  const bounds=new THREE.Box3().setFromObject(group),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
+  const maxDim=Math.max(size.x,size.y,size.z,2.8),distance=(maxDim*.5)/Math.tan(THREE.MathUtils.degToRad(camera.fov*.5))*1.48;
+  camera.position.set(center.x+distance*.10,center.y+distance*.17,center.z+distance);camera.lookAt(center);
+  const grid=new THREE.GridHelper(12,24,0x24564e,0x173c39);grid.position.y=-1.55;scene.add(grid);
   let raf=0,disposed=false,lastVideo=-1,tracker=null,stream=null,tracking=false;
   const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);
   const state=$('#lab3d-status');const gesture=$('#lab3d-gesture');
@@ -251,12 +256,13 @@ export function mountExperimentLab(item) {
   if(gesture)gesture.textContent=(apparatus.kind||'EXPERIMENT').toUpperCase()+' · DRAG TO ROTATE · PINCH TO MOVE';
   function resize(){if(disposed)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h);}
   const ro=new ResizeObserver(resize);ro.observe(host);
-  let dragging=false,lastX=0,lastY=0;
-  renderer.domElement.style.cursor='grab';
+  let dragging=false,lastX=0,lastY=0,zoom=1;
+  renderer.domElement.style.cursor='grab';renderer.domElement.style.touchAction='none';
   renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor='grabbing';});
-  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;group.rotation.y+=(e.clientX-lastX)*.006;group.rotation.x+=(e.clientY-lastY)*.004;lastX=e.clientX;lastY=e.clientY;});
-  renderer.domElement.addEventListener('pointerup',()=>{dragging=false;renderer.domElement.style.cursor='grab';});
-  renderer.domElement.addEventListener('pointercancel',()=>{dragging=false;renderer.domElement.style.cursor='grab';});
+  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;group.rotation.y+=(e.clientX-lastX)*.006;group.rotation.x=THREE.MathUtils.clamp(group.rotation.x+(e.clientY-lastY)*.004,-1.05,1.05);lastX=e.clientX;lastY=e.clientY;});
+  const release=()=>{dragging=false;renderer.domElement.style.cursor='grab';};
+  renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointercancel',release);renderer.domElement.addEventListener('lostpointercapture',release);
+  renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom+Math.sign(e.deltaY)*.08,.72,1.65);camera.position.copy(center).add(new THREE.Vector3(.1,.17,1).normalize().multiplyScalar(distance/zoom));camera.lookAt(center);},{passive:false});
   function animate(t){
     if(disposed)return;raf=requestAnimationFrame(animate);
     const primary=readControl(0),secondary=readControl(1);
