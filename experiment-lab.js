@@ -129,22 +129,36 @@ export function mountExperimentLab(item) {
     if(disposed)return;raf=requestAnimationFrame(animate);
     const values=[...document.querySelectorAll('#controls input[type=range]')].map(x=>Number(x.value));
     const intensity=values.length?Math.min(1,Math.max(...values.map(v=>Math.abs(v)))/(Math.max(...values.map(v=>Math.abs(v)))+10)):0.5;
-    group.rotation.y=Math.sin(t*.00018)*.12;
-    if(apparatus?.kind==='magnet'){apparatus.object.position.x=Math.sin(t*.0007)*.82;apparatus.coil.rotation.x=Math.sin(t*.0004)*.035;}
-    if(apparatus?.kind==='pendulum')apparatus.object.rotation.z=Math.sin(t*.001)*.32;
-    if(apparatus?.kind==='cell')apparatus.object.scale.setScalar(1+Math.sin(t*.0015)*.025);
-    if(apparatus?.kind==='molecule')apparatus.object.rotation.y=t*.0006;
-    if(apparatus?.kind==='plant')apparatus.object.rotation.y=Math.sin(t*.0005)*.16;
+    if(!tracking)group.rotation.y=Math.sin(t*.00018)*.12;
+    if(apparatus?.kind==='magnet'&&!tracking){apparatus.object.position.x=Math.sin(t*.0007)*.82;apparatus.coil.rotation.x=Math.sin(t*.0004)*.035;}
+    if(apparatus?.kind==='pendulum'&&!tracking)apparatus.object.rotation.z=Math.sin(t*.001)*.32;
+    if(apparatus?.kind==='cell'&&!tracking)apparatus.object.scale.setScalar(1+Math.sin(t*.0015)*.025);
+    if(apparatus?.kind==='molecule'&&!tracking)apparatus.object.rotation.y=t*.0006;
+    if(apparatus?.kind==='plant'&&!tracking)apparatus.object.rotation.y=Math.sin(t*.0005)*.16;
     if(tracking&&tracker&&video.readyState>=2&&video.currentTime!==lastVideo){
       lastVideo=video.currentTime;
-      const result=tracker.detectForVideo(video,performance.now()),hand=result.landmarks?.[0];
-      if(hand){
-        const thumb=hand[4],index=hand[8],pinch=Math.hypot(thumb.x-index.x,thumb.y-index.y)<.075;
-        const x=(index.x-.5)*-5.2,y=(.5-index.y)*2.8;
-        if(apparatus?.object&&pinch){apparatus.object.position.x=THREE.MathUtils.clamp(x,-2.2,2.2);apparatus.object.position.y=THREE.MathUtils.clamp(y,-.7,1.6);}
-        if(gesture)gesture.textContent=pinch?'PINCH · OBJECT CONTROL':'HAND TRACKED · PINCH TO MOVE';
-        if(state)state.textContent='CAMERA LIVE · ON-DEVICE TRACKING';
-      } else if(gesture)gesture.textContent='SHOW YOUR HAND TO THE CAMERA';
+      const result=tracker.detectForVideo(video,performance.now()),hands=result.landmarks||[];
+      if(hands.length){
+        const hand=hands[0],thumb=hand[4],index=hand[8],palm=hand[9];
+        const pinch=Math.hypot(thumb.x-index.x,thumb.y-index.y)<.075;
+        const spread=Math.hypot(hand[8].x-hand[5].x,hand[8].y-hand[5].y)>.12;
+        const x=(palm.x-.5)*-5.2,y=(.5-palm.y)*2.8;
+        if(hands.length>=2){
+          const p1=hands[0][9],p2=hands[1][9],span=Math.hypot(p1.x-p2.x,p1.y-p2.y);
+          group.scale.setScalar(THREE.MathUtils.clamp(.8+span*1.35,.85,1.65));
+          if(gesture)gesture.textContent='TWO HANDS · MOVE APART TO ZOOM';
+        }else if(pinch){
+          const target=apparatus?.object||group;
+          target.position.x=THREE.MathUtils.lerp(target.position.x,THREE.MathUtils.clamp(x,-2.2,2.2),.32);
+          target.position.y=THREE.MathUtils.lerp(target.position.y,THREE.MathUtils.clamp(y,-.7,1.6),.32);
+          if(gesture)gesture.textContent='PINCH & MOVE · GRAB THE LAB OBJECT';
+        }else if(spread){
+          group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,(palm.x-.5)*2.8,.22);
+          group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,(.5-palm.y)*1.4,.22);
+          if(gesture)gesture.textContent='OPEN HAND · ROTATE 3D EXPERIMENT';
+        }else if(gesture)gesture.textContent='HAND TRACKED · PINCH, OPEN PALM OR USE TWO HANDS';
+        if(state)state.textContent='CAMERA LIVE · HANDS '+hands.length+' · ON-DEVICE TRACKING';
+      }else if(gesture)gesture.textContent='SHOW YOUR HAND TO THE CAMERA';
     }
     renderer.render(scene,camera);
   }
@@ -162,13 +176,13 @@ export function mountExperimentLab(item) {
       let vision;try{vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');}catch(e){vision=await import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/+esm');}
       let files;try{files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');}catch(e){files=await vision.FilesetResolver.forVisionTasks('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/wasm');}
       const model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-      try{tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:1});}
-      catch(e){tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:1});}
+      try{tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2});}
+      catch(e){tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2});}
       tracking=true;if(state)state.textContent='CAMERA LIVE · ON-DEVICE TRACKING';cameraButton.textContent='◉ Stop camera';
     }catch(e){console.error(e);if(state)state.textContent=e.message||'CAMERA ERROR';await stopCamera();}
     finally{cameraButton.disabled=false;}
   }
   cameraButton?.addEventListener('click',()=>tracking?stopCamera():startCamera());
-  $('#lab3d-reset')?.addEventListener('click',()=>{group.rotation.set(0,0,0);if(apparatus?.object)apparatus.object.position.set(0,0,0);});
+  $('#lab3d-reset')?.addEventListener('click',()=>{group.rotation.set(0,0,0);group.position.set(0,0,0);group.scale.setScalar(1);if(apparatus?.object)apparatus.object.position.set(0,0,0);});
   window.addEventListener('beforeunload',()=>{disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();},{once:true});
 }
