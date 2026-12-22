@@ -1,15 +1,21 @@
-# Faraday Induction Lab
+# Protiva LABS — NCTB Interactive Learning Portal
 
-Interactive educational simulation of Faraday's law.
+A Bangla-first, responsive static learning portal for Bangladesh NCTB SSC and HSC learners across Science, Humanities, Business Studies and common subjects.
 
-- Three.js 3D magnet and copper coil
-- Galvanometer-style current indicator
-- Adjustable coil turns and magnet movement
-- Optional webcam hand tracking using MediaPipe Tasks Vision
-- Manual controls if camera access is unavailable
+## Live site
+https://memetochondria1-byte.github.io/airlabrafi/
+
+## What's included
+- Subject discovery for SSC and HSC with group filters and search.
+- Subject cards and chapter/topic navigation across Science, Humanities, Business and common learning areas.
+- Interactive learning models with adjustable inputs, live calculations and SVG graphs for physics, chemistry, biology, mathematics, business and humanities concepts.
+- Bangla-first interface with English toggle.
+- Responsive dark science-lab visual design and reduced-motion support.
+- Existing Faraday's Law 3D lab preserved at [faraday.html](./faraday.html), including its optional local webcam hand tracking and mouse fallback.
+- GitHub Pages deployment via GitHub Actions; no build step.
 
 ## Run locally
-Camera access requires HTTPS or localhost. Run:
+Camera access for the Faraday experiment requires HTTPS or localhost. For local preview:
 
 ```bash
 python -m http.server 8000
@@ -17,18 +23,14 @@ python -m http.server 8000
 
 Open http://localhost:8000.
 
-## Deploy to GitHub Pages
+## Deploy
+The GitHub Actions workflow publishes the repository root to GitHub Pages on pushes to main. In repository Settings → Pages, choose **GitHub Actions** as the source if it is not already selected. Check the Actions tab for the deployment result.
 
-This repository publishes the static site using GitHub Actions (no build step is required).
+## Curriculum accuracy note
+This release provides a broad subject/topic index and interactive concept models. It is **not yet a verified, exhaustive transcription of every current NCTB textbook chapter, practical instruction or optional-subject syllabus**. Chapter titles and sequencing can differ by class, paper, group, edition and examination year. Do not treat a topic card as proof that a practical has been implemented or that the model is an experimentally calibrated instrument. A complete syllabus audit requires checking the official textbook PDFs and practical sections for each cohort.
 
-1. Open **Settings → Pages** in the repository.
-2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. Save the setting if GitHub prompts you to.
-4. Open the **Actions** tab and select **Deploy Faraday Lab to GitHub Pages**.
-5. If no run starts automatically, open the workflow and click **Run workflow** on the `main` branch.
-6. Wait for the workflow to finish successfully. The published site URL will appear in the deployment job and under **Settings → Pages**.
+## Safety and learning note
+Chemistry and biology activities are conceptual browser simulations. They do not instruct learners to perform hazardous procedures. Virtual results are illustrative and must not be presented as measurements from a physical laboratory. The platform is a learning aid, not a replacement for a supervised school laboratory.
 
-The workflow runs on every push to `main` and can also be started manually from the Actions tab.
-
-## Privacy and limitations
-Webcam frames are processed locally in the browser and are not uploaded or recorded. This is a simplified learning model; displayed current values are illustrative, not calibrated measurements for real equipment.
+## Privacy
+The preserved Faraday lab processes webcam frames locally in the browser. It does not upload or record the camera feed.
