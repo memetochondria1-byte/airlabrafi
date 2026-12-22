@@ -323,7 +323,11 @@ export function mountExperimentLab(item) {
         const height=Number(document.querySelector('#h')?.value||1.5),time=Number(document.querySelector('#t')?.value||5);
         model.position.y=-.82+(.5+.5*Math.sin(phase*Math.PI*2/Math.max(1,time)))*Math.min(.8,height*.42);
       }else if(experimentId==='hsc-p-young'){
-        model.scale.y=1+Math.sin(phase*.8)*(.015+drive*.05);
+        const force=Number(document.querySelector('#f')?.value||10),length=Number(document.querySelector('#L')?.value||100),radius=Number(document.querySelector('#r')?.value||.5),extension=Number(document.querySelector('#x')?.value||1);
+        const strain=THREE.MathUtils.clamp(extension/Math.max(1,length*10),0,.16);
+        if(p.wire){p.wire.scale.y=1+strain;p.wire.material.emissive?.setHex(force>20?0x4b2914:0x000000);}
+        if(p.load)p.load.position.y=-.86-strain*1.7;
+        if(p.pointer)p.pointer.rotation.z=THREE.MathUtils.clamp(force/(Math.max(.1,radius*radius)*150),0,.35);
       }else if(experimentId==='hsc-p-ohm'){
         const voltage=Number(document.querySelector('#v')?.value||3),current=Number(document.querySelector('#i')?.value||.3);
         if(p.meter){p.meter.scale.set(.7+voltage/20,.7+current/3,.7);p.meter.material.emissive?.setHex(0x164f48);}
@@ -356,6 +360,13 @@ export function mountExperimentLab(item) {
         const amount=Number(document.querySelector('#n')?.value||document.querySelector('#glucose')?.value||20),acid=Number(document.querySelector('#a')?.value||25);
         const rate=.12+Math.min(1,Math.min(amount,acid)/60)*.65;
         particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.visible=i<Math.max(2,Math.round(Math.min(amount,acid)/6));});
+      }else if(experimentId==='ssc-b-cell'){
+        const selected=Number(document.querySelector('#cell')?.value||0);
+        if(p.cell){p.cell.material.color.setHex(selected===0?0x55b77c:0x548edb);p.cell.scale.set(1.35,selected===0?.78:.65,.58);}
+        if(p.membrane)p.membrane.visible=selected===0;
+        if(p.nucleus)p.nucleus.material.emissive?.setHex(selected===0?0x1b4c79:0x000000);
+        if(p.animalCell)p.animalCell.material.emissive?.setHex(selected===1?0x1b4c79:0x000000);
+        (p.organelles||[]).forEach((o,i)=>{o.visible=selected===1||i!==1;o.material.emissive?.setHex(selected===0?0x000000:0x173d4d);});
       }else if(experimentId.includes('photo')){
         const particles=p.oxygen||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.13)found.push(o);});return found;})();
         const light=Number(document.querySelector('#light')?.value||70),chlorophyll=Number(document.querySelector('#chlorophyll')?.value||document.querySelector('#co2')?.value||80);
