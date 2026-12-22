@@ -67,10 +67,51 @@ function openExperimentCatalog(){
 }
 function openExperiment(index){
  const item=experimentEntries()[index];if(!item)return;
-  $("#activity-view").innerHTML=`<button class="experiment-back" id="back-experiment-catalog">← ${tr("সব পরীক্ষণ","All experiments")}</button><div class="activity-title"><div><span class="eyebrow">${level} · ${selected[4]} · ${item.paper}</span><h3 data-bn="${item.nameBn}" data-en="${item.nameEn}">${tr(item.nameBn,item.nameEn)}</h3><p>${tr(item.bn,item.en)}</p></div><span class="tag">INTERACTIVE 3D LAB</span></div><div class="immersive-lab"><div id="lab3d"><div class="lab3d-topline"><span class="lab3d-pill">PROTIVA · 3D LAB</span><span class="lab3d-pill" id="lab3d-status">CAMERA OFF · INTERACTIVE MODEL</span></div><div class="lab3d-caption" id="lab3d-gesture">DRAG WITH MOUSE · ENABLE CAMERA FOR HAND CONTROL</div><div class="lab3d-actions"><button id="lab3d-reset" type="button">${tr("রিসেট","Reset")} ↺</button><button id="lab3d-camera" type="button">◎ ${tr("ক্যামেরা চালু","Enable camera")}</button></div></div></div><div class="sim-layout"><div class="sim-stage" style="display:none"><svg id="sim-svg" viewBox="0 0 620 310"><defs><linearGradient id="g1"><stop stop-color="#65dfbd"/><stop offset="1" stop-color="#6daeff"/></linearGradient></defs><path d="M35 260H585 M50 35V260" stroke="#315d56"/><path id="curve" d="" fill="none" stroke="url(#g1)" stroke-width="4"/><circle id="dot" cx="310" cy="150" r="7" fill="#d4fff0"/></svg></div><aside class="sim-controls"><h4>${tr("পরামিতি পরিবর্তন করুন","Adjust parameters")}</h4><div id="controls"></div><div class="result-box"><small>LIVE RESULT</small><strong id="result">0.00</strong><small id="unit"></small></div></aside></div><div class="explain"><div class="formula-line" id="formula">${item.formula}</div><span id="explanation"></span></div><div class="sim-footer"><span>3D virtual model · camera hand tracking is processed on this device only; not a physical measurement.</span><button id="reset-sim">${tr("Reset","Reset")} ↺</button></div>`;
+  $("#activity-view").innerHTML=`<div class="faraday-experiment-shell">
+    <header class="faraday-experiment-topbar">
+      <button class="experiment-back" id="back-experiment-catalog">← ${tr("সব পরীক্ষণ","All experiments")}</button>
+      <div class="faraday-brand"><span class="faraday-brand-mark">P<span>·</span></span><span><b>PROTIVA LABS</b><small>INTERACTIVE SCIENCE EXPERIMENT</small></span></div>
+      <div class="faraday-experiment-name"><span class="faraday-live-dot"></span><span>${level} · ${selected[4]} · ${item.paper}</span></div>
+      <div class="faraday-top-actions"><span class="faraday-camera-state" id="lab3d-status">CAMERA OFF</span><button id="lab3d-reset" type="button">↺ ${tr("রিসেট","Reset")}</button><button id="lab3d-camera" type="button">◎ ${tr("ক্যামেরা চালু","Enable camera")}</button></div>
+    </header>
+    <section class="faraday-experiment-stage">
+      <div id="lab3d" aria-label="Interactive 3D experiment apparatus">
+        <div class="lab3d-caption" id="lab3d-gesture">DRAG TO ROTATE · ENABLE CAMERA FOR HAND TRACKING</div>
+      </div>
+      <aside class="faraday-experiment-info">
+        <div class="faraday-info-eyebrow">${level} · ${selected[4]} · VIRTUAL LAB</div>
+        <h2>${tr(item.nameBn,item.nameEn)}</h2>
+        <p class="faraday-info-subtitle">${tr(item.bn,item.en)}</p>
+        <div class="faraday-panel-rule"></div>
+        <div class="faraday-result-label">LIVE CALCULATION</div>
+        <div class="faraday-result-value"><strong id="result">0.00</strong><small id="unit"></small></div>
+        <div class="faraday-formula-card"><span>SCIENTIFIC RELATION</span><strong id="formula">${item.formula}</strong><p id="explanation"></p></div>
+      </aside>
+      <aside class="faraday-experiment-controls">
+        <div class="faraday-control-heading"><span>EXPERIMENT CONTROLS</span><span class="faraday-live-chip">LIVE</span></div>
+        <p>${tr("পরামিতি বদলালে যন্ত্রের মডেল ও ফলাফল পরিবর্তিত হবে।","Change parameters to update the apparatus model and calculated result.")}</p>
+        <div id="controls"></div>
+        <button id="reset-sim" class="faraday-reset-control" type="button">${tr("সব মান রিসেট","Reset all values")} ↺</button>
+      </aside>
+      <div class="faraday-tutorial-strip"><span class="faraday-tutorial-index" id="tutorial-index">01 / 04</span><span id="tutorial-text">${tr("যন্ত্রের অংশগুলো পর্যবেক্ষণ করুন।","Inspect the apparatus and identify its main parts.")}</span><button id="tutorial-next" type="button">${tr("পরের ধাপ","Next step")} →</button></div>
+    </section>
+    <svg aria-hidden="true" style="display:none"><path id="curve"></path><circle id="dot"></circle></svg>
+  </div>`;
  $("#back-experiment-catalog").onclick=openExperimentCatalog;
  setupPractical(item);
-  import("./experiment-lab.js?v=20261222-10").then(m=>m.mountExperimentLab(item)).catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
+ const firstControl=item.controls?.[0];
+ const secondControl=item.controls?.[1];
+ const tutorialSteps=[
+  tr("যন্ত্রের অংশগুলো পর্যবেক্ষণ করুন এবং কোন অংশ কী কাজ করে তা শনাক্ত করুন।","Inspect the apparatus and identify the purpose of its main parts."),
+  firstControl?tr(firstControl[1]+" পরিবর্তন করে মডেলের পরিবর্তন লক্ষ্য করুন।","Adjust "+firstControl[2]+" and observe how the apparatus responds."):tr("মডেলের বিভিন্ন অংশ ঘুরিয়ে ভালোভাবে দেখুন।","Rotate the model to inspect it from different angles."),
+  secondControl?tr(secondControl[1]+" পরিবর্তন করে দ্বিতীয় পরামিতির প্রভাব তুলনা করুন।","Change "+secondControl[2]+" and compare the effect of a second parameter."):tr("ক্যামেরা চালু করে Pinch gesture দিয়ে মডেলটি ধরুন।","Enable the camera and use a pinch gesture to grab the model."),
+  tr("লাইভ ফলাফল ও সূত্র মিলিয়ে পর্যবেক্ষণটি ব্যাখ্যা করুন।","Compare the live result with the formula and explain the observation.")
+ ];
+ let tutorialIndex=0;
+ const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
+ $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
+ updateTutorial();
+  import("./experiment-lab.js?v=20261222-11").then(m=>m.mountExperimentLab(item)).catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
 function openChapter(i){
  const c=chapters(selected)[i],k=kind(selected);
