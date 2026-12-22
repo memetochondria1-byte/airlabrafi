@@ -54,6 +54,9 @@ window.ProtivaPracticals = {
     8: {nameBn:"সূচকীয় ও লগারিদমীয় লেখচিত্র",nameEn:"Exponential and logarithmic graphs",controls:[
       ["base","ভিত্তি b","Base b",1.1,5,0.1,2,""],["power","সূচক x","Exponent x",-3,3,0.1,2,""]
     ],calc:v=>({result:Math.pow(v.base,v.power),unit:"bˣ",formula:"y = bˣ; logᵦ(y) = x",bn:"ভিত্তি ও সূচক পরিবর্তন করে সূচকীয় ফাংশনের বৃদ্ধি দেখুন।",en:"Change the base and exponent to explore exponential growth."})},
+    "8.1": {nameBn:"লগ ও প্রতিলগ ক্যালকুলেটর",nameEn:"Logarithm and antilogarithm calculator",controls:[
+      ["number","লগের সংখ্যা x","Number x",1,10000,1,100,""],["base","ভিত্তি b","Base b",2,10,1,2,""],["logValue","লগ মান y","Log value y",-3,3,0.1,3,""]
+    ],calc:v=>({result:"log_"+v.base+"("+v.number+") = "+(Math.log(v.number)/Math.log(v.base)).toFixed(3)+" · antilog = "+Math.pow(v.base,v.logValue).toFixed(3),unit:"calculated values",formula:"logᵦ(x) = ln(x)/ln(b); antilogᵦ(y) = bʸ",bn:"ভিত্তি, সংখ্যা ও লগ মান পরিবর্তন করে লগারিদম এবং প্রতিলগের সম্পর্ক দেখুন।",en:"Change the base, number and logarithm value to explore logarithms and antilogarithms."})},
     7: {nameBn:"কোণের ত্রিকোণমিতিক অনুপাত",nameEn:"Trigonometric ratios of an angle",controls:[
       ["angle","কোণ","Angle",0,89,1,30,"°"]
     ],calc:v=>({result:Math.sin(v.angle*Math.PI/180),unit:"sin θ",formula:"sin θ = opposite ÷ hypotenuse",bn:"কোণ পরিবর্তনের সঙ্গে sine, cosine ও tangent অনুপাত কীভাবে বদলায় তা দেখুন।",en:"Explore how sine, cosine and tangent ratios change with the angle."})}
