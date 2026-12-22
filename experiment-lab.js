@@ -257,11 +257,14 @@ export function mountExperimentLab(item) {
   if(gesture)gesture.textContent=(apparatus.kind||'EXPERIMENT').toUpperCase()+' · DRAG TO ROTATE · PINCH TO MOVE';
   function resize(){if(disposed)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h);}
   const ro=new ResizeObserver(resize);ro.observe(host);
-  let dragging=false,lastX=0,lastY=0,zoom=1;
+  let dragging=false,lastX=0,lastY=0,zoom=1,pointerMoved=false,selectedPart=null;
+  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+  const clearSelection=()=>{if(!selectedPart)return;for(const entry of selectedPart.userData.__savedEmissive||[]){entry.material.emissive?.setHex(entry.value);}selectedPart=null;};
+  const selectPart=(e)=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(group.children,true).filter(hit=>hit.object.isMesh&&hit.object.visible);if(!hits.length){clearSelection();return;}const chosen=hits[0].object;if(selectedPart===chosen){clearSelection();if(gesture)gesture.textContent='PART DESELECTED · DRAG TO ROTATE';return;}clearSelection();chosen.userData.__savedEmissive=[];const mats=Array.isArray(chosen.material)?chosen.material:[chosen.material];for(const mat of mats){if(mat?.emissive){chosen.userData.__savedEmissive.push({material:mat,value:mat.emissive.getHex()});mat.emissive.setHex(0x176b55);}}selectedPart=chosen;if(gesture)gesture.textContent='PART SELECTED · '+(chosen.name||'APPARATUS COMPONENT').toUpperCase()+' · CLICK AGAIN TO CLEAR';};
   renderer.domElement.style.cursor='grab';renderer.domElement.style.touchAction='none';
-  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor='grabbing';});
-  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;group.rotation.y+=(e.clientX-lastX)*.006;group.rotation.x=THREE.MathUtils.clamp(group.rotation.x+(e.clientY-lastY)*.004,-1.05,1.05);lastX=e.clientX;lastY=e.clientY;});
-  const release=()=>{dragging=false;renderer.domElement.style.cursor='grab';};
+  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;pointerMoved=false;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor='grabbing';});
+  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-(lastX||e.clientX))>4||Math.abs(e.clientY-(lastY||e.clientY))>4)pointerMoved=true;group.rotation.y+=dx*.006;group.rotation.x=THREE.MathUtils.clamp(group.rotation.x+dy*.004,-1.05,1.05);lastX=e.clientX;lastY=e.clientY;});
+  const release=e=>{if(dragging&&!pointerMoved&&e?.type==='pointerup')selectPart(e);dragging=false;renderer.domElement.style.cursor='grab';};
   renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointercancel',release);renderer.domElement.addEventListener('lostpointercapture',release);
   renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom+Math.sign(e.deltaY)*.08,.72,1.65);camera.position.copy(center).add(new THREE.Vector3(.1,.17,1).normalize().multiplyScalar(distance/zoom));camera.lookAt(center);},{passive:false});
   function animate(t){
