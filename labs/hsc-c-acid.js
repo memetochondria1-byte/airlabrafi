@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createLabEngine} from './engine.js';
+import {createLabEngine} from './engine.js?v=20261222-12';
 
 const material=(color,metalness=.3,roughness=.34,transparent=false,opacity=1)=>new THREE.MeshStandardMaterial({color,metalness,roughness,transparent,opacity});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
