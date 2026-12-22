@@ -26,7 +26,7 @@ window.ProtivaPracticals = {
     6: {nameBn:"কার্বন ডাই-অক্সাইড উৎপাদনের স্টইকিওমেট্রি",nameEn:"Carbon dioxide reaction stoichiometry",controls:[
       ["carbonate","কার্বনেটের পরিমাণ","Carbonate amount",1,50,1,20,"mmol"],["acid","অম্লের সমতুল্য পরিমাণ","Acid equivalent",1,60,1,25,"mmol"]
     ],calc:v=>{const n=Math.min(v.carbonate,v.acid);return {result:n*22.4,unit:"mL CO₂ at STP (theoretical)",formula:"n(CO₂) = limiting reagent; V = n × 22.4 L/mol",bn:"সাম্যকৃত বিক্রিয়ার মোল অনুপাত থেকে সীমাবদ্ধ বিকারক ও তাত্ত্বিক গ্যাসের আয়তন দেখানো হয়। কোনো বাস্তব রাসায়নিক ব্যবহারের নির্দেশনা নয়।",en:"Uses stoichiometric mole ratios to estimate the limiting reagent and theoretical gas volume. This is not a procedure for handling chemicals."};}},
-    8: {nameBn:"কপার সালফেট স্ফটিকে স্ফটিকজলের শতকরা হার",nameEn:"Water of crystallization in copper sulfate",controls:[
+    2: {nameBn:"কপার সালফেট স্ফটিকে স্ফটিকজলের শতকরা হার",nameEn:"Water of crystallization in copper sulfate",controls:[
       ["hydrate","হাইড্রেটের ভর","Hydrate mass",1,50,1,10,"g"]
     ],calc:v=>({result:v.hydrate*(5*18.015/(159.61+5*18.015)),unit:"g H₂O (theoretical)",formula:"%H₂O = 5M(H₂O) ÷ M(CuSO₄·5H₂O) × 100",bn:"CuSO₄·5H₂O-এর সংকেত থেকে স্ফটিকজলের তাত্ত্বিক ভর গণনা করা হয়।",en:"Calculates the theoretical water mass from the formula CuSO₄·5H₂O."})}
   },
