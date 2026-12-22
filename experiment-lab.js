@@ -273,7 +273,7 @@ export function mountExperimentLab(item) {
     const drive=.06+.18*(Math.abs(primary)/(Math.abs(primary)+20));
     const phase=t*.001;
     const model=apparatus?.object;
-    if(!tracking&&!dragging&&model){
+    if(model){
       // Each practical now animates its own apparatus instead of relying on stale,
       // generic scene-kind names that did not match the current catalogue.
       const p=apparatus.parts||{};
