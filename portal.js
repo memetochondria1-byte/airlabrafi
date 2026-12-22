@@ -98,7 +98,7 @@ function openExperiment(index){
     <svg aria-hidden="true" style="display:none"><path id="curve"></path><circle id="dot"></circle></svg>
   </div>`;
  $("#back-experiment-catalog").onclick=openExperimentCatalog;
- setupPractical(item);
+ if(item.id!=="hsc-c-acid")setupPractical(item);else $("#controls").innerHTML="<p class=\"experiment-safety\">শুধু ভার্চুয়াল যন্ত্রে হাত/মাউসের action দিয়ে পাঠ নেওয়া হবে।</p>";
  const firstControl=item.controls?.[0];
  const secondControl=item.controls?.[1];
  const tutorialSteps=[
@@ -111,7 +111,10 @@ function openExperiment(index){
  const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
  $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
  updateTutorial();
-  import("./experiment-lab.js?v=20261222-11").then(m=>m.mountExperimentLab(item)).catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
+  const labLoad=item.id==="hsc-c-acid"
+    ? import("./labs/hsc-c-acid.js").then(m=>m.mount(item))
+    : import("./experiment-lab.js?v=20261222-11").then(m=>m.mountExperimentLab(item));
+  labLoad.catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
 function setupPractical(configs){
  const host=$("#controls");
