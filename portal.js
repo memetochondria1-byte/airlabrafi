@@ -66,7 +66,7 @@ function openExperimentCatalog(){
  document.querySelectorAll(".experiment-card").forEach(b=>b.onclick=()=>openExperiment(+b.dataset.exp));
 }
 function openExperiment(index){
- const item=experimentEntries()[index];if(!item)return;
+ const entries=experimentEntries();const item=typeof index==="string"?entries.find(x=>x.id===index):entries[index];if(!item)return;
   $("#activity-view").innerHTML=`<div class="faraday-experiment-shell">
     <header class="faraday-experiment-topbar">
       <button class="experiment-back" id="back-experiment-catalog">← ${tr("সব পরীক্ষণ","All experiments")}</button>
@@ -113,64 +113,25 @@ function openExperiment(index){
  updateTutorial();
   import("./experiment-lab.js?v=20261222-11").then(m=>m.mountExperimentLab(item)).catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
-function openChapter(i){
- const c=chapters(selected)[i],k=kind(selected);
- document.querySelectorAll(".chapter-item").forEach((b,n)=>b.classList.toggle("active",n===i));
- $("#activity-empty").classList.add("hidden");$("#activity-view").classList.remove("hidden");
- const practicalMap=window.ProtivaPracticals?.[selected[0]]||{};
- const practical=[practicalMap[i],practicalMap[String(i)+".1"]].filter(Boolean);
- const label=practical.length?"NCTB practical · virtual model":({physics:"Physics model",chemistry:"Chemistry explorer",biology:"Biology explorer",highermath:"Higher Math studio",math:"Math studio",business:"Business simulator",humanities:"Map & timeline explorer",general:"Guided learning activity"}[k]);
- $("#activity-view").innerHTML='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[1].toUpperCase()+' · CHAPTER '+(i+1)+'</span><h3>'+c+'</h3><p>'+(practical.length?tr(practical.map(x=>x.nameBn).join(" · "),practical.map(x=>x.nameEn).join(" · ")):tr("এই অধ্যায়ের ধারণা interactive model দিয়ে অনুসন্ধান করুন।","Explore this chapter with an interactive model."))+'</p></div><span class="tag">'+label+'</span></div><div class="sim-layout"><div class="sim-stage"><svg id="sim-svg" viewBox="0 0 620 310"><defs><linearGradient id="g1"><stop stop-color="#65dfbd"/><stop offset="1" stop-color="#6daeff"/></linearGradient></defs><path d="M35 260H585 M50 35V260" stroke="#315d56"/><path id="curve" d="" fill="none" stroke="url(#g1)" stroke-width="4"/><circle id="dot" cx="310" cy="150" r="7" fill="#d4fff0"/><text x="48" y="25" fill="#9bbdb1" font-size="10">LIVE MODEL</text></svg></div><aside class="sim-controls"><h4>'+tr("পরামিতি পরিবর্তন করুন","Adjust parameters")+'</h4><div id="controls"></div><div class="result-box"><small>LIVE RESULT</small><strong id="result">0.00</strong><small id="unit"></small></div></aside></div><div class="explain"><div class="formula-line" id="formula">y = f(x)</div><span id="explanation"></span></div><div class="sim-footer"><span>'+tr("শিক্ষামূলক simulation · বাস্তব পরীক্ষার বিকল্প নয়","Educational simulation · not a substitute for a physical experiment")+'</span><button id="reset-sim">'+tr("Reset","Reset")+' ↺</button></div>';
- if(practical.length)setupPractical(practical.length===1?practical[0]:practical);else setup(k);
-}
-function setupPractical(configs){
- const host=$("#controls");
- const list=Array.isArray(configs)?configs:[configs];
- host.innerHTML=(list.length>1?'<div class="control"><label for="practical-choice">'+tr("পরীক্ষণ নির্বাচন","Choose practical")+'</label><select id="practical-choice">'+list.map((x,i)=>'<option value="'+i+'">'+tr(x.nameBn,x.nameEn)+'</option>').join("")+'</select></div><div id="practical-fields"></div>':'<div id="practical-fields"></div>');
- const fields=$("#practical-fields");
- function renderConfig(cfg){
-  fields.innerHTML=cfg.controls.map(a=>'<div class="control"><label for="'+a[0]+'">'+tr(a[1],a[2])+' <output id="'+a[0]+'-out">'+a[6]+' '+a[7]+'</output></label><input id="'+a[0]+'" type="range" min="'+a[3]+'" max="'+a[4]+'" step="'+a[5]+'" value="'+a[6]+'"></div>').join("");
-  function update(){
-   const v={};
-   cfg.controls.forEach(a=>{v[a[0]]=+$("#"+a[0]).value;let shown=v[a[0]];if(a[0]==="cell")shown=shown===0?tr("উদ্ভিদকোষ","Plant cell"):tr("প্রাণীকোষ","Animal cell");if(a[0]==="compound")shown=shown===0?tr("আয়নিক","Ionic"):tr("সমযোজী","Covalent");$("#"+a[0]+"-out").textContent=shown+" "+a[7];});
-   const r=cfg.calc(v);
-   $("#result").textContent=typeof r.result==="number"?r.result.toLocaleString(undefined,{maximumFractionDigits:3}):r.result;
-   $("#unit").textContent=r.unit;$("#formula").textContent=r.formula;$("#explanation").textContent=tr(r.bn,r.en);
-   const numeric=typeof r.result==="number"&&Number.isFinite(r.result)?Math.abs(r.result):0;
-   const ratio=Math.min(1,numeric/(numeric+10));
-   const pts=[];for(let j=0;j<=100;j++){const x=j/100,y=.08+.84*x*(.25+.75*ratio);pts.push([50+x*520,260-y*215]);}
-   $("#curve").setAttribute("d",pts.map((q,j)=>(j?"L":"M")+q[0]+" "+q[1]).join(" "));
-   $("#dot").setAttribute("cx",pts[50][0]);$("#dot").setAttribute("cy",pts[50][1]);
+// Explicit chapter-to-catalogue mapping. Unmapped chapters never receive a subject-generic simulation.
+const chapterExperimentMap = {
+  HSC: {
+    chemistry: {
+      7: "hsc-c-acid" // ২য় পত্র · পরিমাণগত রসায়ন → acid-base titration model
+    }
   }
-  cfg.controls.forEach(a=>$("#"+a[0]).oninput=update);
-  update();
- }
- function draw(){const index=list.length>1?+$("#practical-choice").value:0;renderConfig(list[index]);}
- if(list.length>1)$("#practical-choice").onchange=draw;
- draw();$("#reset-sim").onclick=draw;
-}
-function setup(k){
- let p=k==="physics"?[["mass",tr("ভর","Mass"),1,1000,100,"kg"],["acc",tr("ত্বরণ","Acceleration"),0,20,2,"m/s²"]]:k==="chemistry"?[["conc",tr("ঘনমাত্রা","Concentration"),.1,5,1,"mol/L"],["vol",tr("আয়তন","Volume"),10,500,100,"mL"]]:k==="biology"?[["light",tr("আলোর তীব্রতা","Light intensity"),0,100,60,"%"],["co2","CO₂",0,100,50,"%"]]:k==="highermath"||k==="math"?[["x","x",-10,10,2,""],["a",tr("সহগ a","Coefficient a"),-5,5,1,""]]:k==="business"?[["price",tr("একক মূল্য","Unit price"),1,1000,100,"৳"],["qty",tr("পরিমাণ","Quantity"),1,500,40,"unit"]]:k==="humanities"?[["year",tr("সময়কাল","Time period"),1900,2026,1971,""],["scale",tr("দূরত্বের স্কেল","Distance scale"),1,100,25,"km"]]:[["value",tr("মান পরিবর্তন","Change value"),0,100,50,""]];
- const host=$("#controls");
- function draw(){
- host.innerHTML=p.map(a=>'<div class="control"><label for="'+a[0]+'">'+a[1]+' <output id="'+a[0]+'-out">'+a[4]+' '+a[5]+'</output></label><input id="'+a[0]+'" type="range" min="'+a[2]+'" max="'+a[3]+'" value="'+a[4]+'" step="'+(a[0]==="conc"||a[0]==="acc"||a[0]==="x"||a[0]==="a"?.1:1)+'"></div>').join("");
- p.forEach(a=>$("#"+a[0]).oninput=update);update();
- }
- function update(){
- const v={};p.forEach(a=>{v[a[0]]=+$("#"+a[0]).value;$("#"+a[0]+"-out").textContent=v[a[0]]+" "+a[5]});
- let r=0,f="",d="",u="";
- if(k==="physics"){r=v.mass*v.acc;f="F = m × a";u="N";d=tr("নিউটনের দ্বিতীয় সূত্র: বল = ভর × ত্বরণ।","Newton's second law: force equals mass times acceleration.");}
- else if(k==="chemistry"){r=v.conc*v.vol/1000;f="n = C × V";u="mol";d=tr("দ্রবণের মোল সংখ্যা = ঘনমাত্রা × আয়তন (লিটারে)।","Amount of substance = concentration × volume in litres.");}
- else if(k==="biology"){r=(v.light*v.co2)/(v.light+v.co2+1)*2;f="Conceptual photosynthesis model";u="relative rate";d=tr("আলো ও CO₂-এর প্রাপ্যতা সালোকসংশ্লেষের হারকে প্রভাবিত করে। এটি ধারণাগত মডেল, বাস্তব পরিমাপ নয়।","Light and CO₂ availability affect photosynthesis. This is a conceptual model, not a real measurement.");}
- else if(k==="math"||k==="highermath"){r=v.a*v.x*v.x;f="y = a x²";u="y";d=tr("সহগ ও x পরিবর্তন করে quadratic function-এর গ্রাফ দেখুন।","Change the coefficient and x to explore a quadratic graph.");}
- else if(k==="business"){r=v.price*v.qty;f="Revenue = Price × Quantity";u="৳";d=tr("একক মূল্য ও বিক্রিত পরিমাণ থেকে মোট বিক্রয় আয়।","Total sales revenue from unit price and quantity.");}
- else if(k==="humanities"){r=v.year;f="Timeline / map scale";u="year · "+v.scale+" km";d=tr("সময়কাল ও স্কেল পরিবর্তন করে কালপঞ্জি বা মানচিত্রের ধারণা অনুসন্ধান করুন।","Adjust the period and scale to explore a timeline or map.");}
- else{r=v.value;f="Input → concept";u="units";d=tr("নির্দেশিত শেখার activity। নির্দিষ্ট অধ্যায়ের পাঠ্যবইয়ের সঙ্গে মিলিয়ে দেখুন।","Guided activity. Compare with the relevant textbook chapter.");}
- $("#result").textContent=Number(r).toLocaleString(undefined,{maximumFractionDigits:2});$("#unit").textContent=u;$("#formula").textContent=f;$("#explanation").textContent=d;
- const pts=[];for(let i=0;i<=100;i++){let x=i/100,y=x;if(k==="math"||k==="highermath")y=Math.min(1,Math.abs(v.a*(x*10-5)**2)/100);if(k==="physics")y=x*Math.min(1,v.mass*v.acc/20000);if(k==="chemistry")y=x*v.conc/5;if(k==="biology")y=x*v.light*v.co2/10000;if(k==="business")y=x*v.price*v.qty/500000;pts.push([50+x*520,260-Math.min(1,y)*215]);}
- $("#curve").setAttribute("d",pts.map((q,i)=>(i?"L":"M")+q[0]+" "+q[1]).join(" "));$("#dot").setAttribute("cx",pts[50][0]);$("#dot").setAttribute("cy",pts[50][1]);
- }
- draw();$("#reset-sim").onclick=draw;
+};
+function openChapter(i){
+ const c=chapters(selected)[i];
+ document.querySelectorAll(".chapter-item").forEach((b,n)=>b.classList.toggle("active",n===i));
+ const experimentId=chapterExperimentMap[level]?.[selected?.[0]]?.[i];
+ const entries=experimentEntries();
+ const match=experimentId?entries.findIndex(x=>x.id===experimentId):-1;
+ if(match>=0){openExperiment(match);return;}
+ const related=entries.slice(0,4);
+ $("#activity-empty").classList.add("hidden");$("#activity-view").classList.remove("hidden");
+ $("#activity-view").innerHTML='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[1].toUpperCase()+' · CHAPTER '+(i+1)+'</span><h3>'+c+'</h3><p>'+tr("এই অধ্যায়ের ল্যাব এখনো তৈরি হয়নি","The lab for this chapter has not been built yet.")+'</p></div><span class="tag">'+tr("ল্যাব অনুপস্থিত","LAB NOT BUILT")+'</span></div><div class="experiment-safety">'+tr("এই অধ্যায়ের জন্য নির্দিষ্ট apparatus, ধাপ ও যাচাইকৃত ফলাফল তৈরি না হওয়া পর্যন্ত কোনো সম্পর্কহীন simulation দেখানো হবে না।","No unrelated simulation is shown until this chapter has its own apparatus, steps and verified results.")+'</div>'+(related.length?'<h4>'+tr("সম্পর্কিত বিদ্যমান ল্যাব","Related available labs")+'</h4><div class="experiment-grid">'+related.map(x=>'<button class="experiment-card" data-related-id="'+x.id+'"><span class="experiment-meta">'+x.paper+'</span><h4>'+tr(x.nameBn,x.nameEn)+'</h4><span class="experiment-open">'+tr("ল্যাব খুলুন","Open lab")+' ↗</span></button>').join("")+'</div>':'<p>'+tr("এই বিষয়ের কোনো ল্যাব ক্যাটালগে নেই।","There are no labs in this subject catalogue yet.")+'</p>');
+ $("#activity-view").querySelectorAll("[data-related-id]").forEach(b=>b.onclick=()=>{const n=experimentEntries().findIndex(x=>x.id===b.dataset.relatedId);if(n>=0)openExperiment(n);});
 }
 $("#language").onclick=()=>{lang=lang==="bn"?"en":"bn";document.documentElement.lang=lang;$("#language").textContent=lang==="bn"?"EN":"বাংলা";document.querySelectorAll("[data-bn][data-en]").forEach(e=>e.innerHTML=e.dataset[lang]);render();if(selected)openSubject(selected[0]);};
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));render();if(selected)openSubject(selected[0]);});
