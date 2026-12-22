@@ -873,3 +873,69 @@ Detected 61 entries in `experiments.js`. Every entry below is **CATALOGUE ONLY**
 - **Testing:** no headless browser test completed; camera not tested. The pilot is a source-level prototype, not marked complete. No checklist item is checked.
 - **Known limitations to resolve before claiming done:** verify tap hit-testing and flow/endpoint interaction in a real browser; add a calibrated observation table and graph; validate the hand tracking gesture mapping and the camera header toggle; verify disposal when navigating away and returning.
 - **Coverage remains:** 0 verified hand-operated labs. All 61 checklist items remain unchecked pending per-lab browser tests and real-camera validation where applicable.
+
+## 61-lab implementation checklist
+
+All items remain unchecked until their dedicated module passes browser mouse/touch tests and the camera is separately tested by a person. The titration entry is a prototype only.
+
+- [ ] 01. `ssc-p-measure` — not verified; camera: not tested
+- [ ] 02. `ssc-p-speed` — not verified; camera: not tested
+- [ ] 03. `ssc-p-power` — not verified; camera: not tested
+- [ ] 04. `ssc-c-gas` — not verified; camera: not tested
+- [ ] 05. `ssc-c-crystal` — not verified; camera: not tested
+- [ ] 06. `ssc-c-conduct` — not verified; camera: not tested
+- [ ] 07. `ssc-c-molar` — not verified; camera: not tested
+- [ ] 08. `ssc-c-hydrate` — not verified; camera: not tested
+- [ ] 09. `ssc-b-cell` — not verified; camera: not tested
+- [ ] 10. `ssc-b-photo` — not verified; camera: not tested
+- [ ] 11. `ssc-b-resp` — not verified; camera: not tested
+- [ ] 12. `ssc-b-flower` — not verified; camera: not tested
+- [ ] 13. `ssc-hm-triangle` — not verified; camera: not tested
+- [ ] 14. `ssc-hm-function` — not verified; camera: not tested
+- [ ] 15. `ssc-hm-log` — not verified; camera: not tested
+- [ ] 16. `ssc-hm-trig` — not verified; camera: not tested
+- [ ] 17. `ssc-hm-prob` — not verified; camera: not tested
+- [ ] 18. `ssc-a-soil` — not verified; camera: not tested
+- [ ] 19. `ssc-a-storage` — not verified; camera: not tested
+- [ ] 20. `ssc-a-feed` — not verified; camera: not tested
+- [ ] 21. `ssc-a-seed` — not verified; camera: not tested
+- [ ] 22. `ssc-a-pond` — not verified; camera: not tested
+- [ ] 23. `ssc-a-silage` — not verified; camera: not tested
+- [ ] 24. `ssc-a-medicinal` — not verified; camera: not tested
+- [ ] 25. `ssc-a-timber` — not verified; camera: not tested
+- [ ] 26. `ssc-a-broiler` — not verified; camera: not tested
+- [ ] 27. `ssc-a-lime` — not verified; camera: not tested
+- [ ] 28. `ssc-home-food` — not verified; camera: not tested
+- [ ] 29. `ssc-home-measure` — not verified; camera: not tested
+- [ ] 30. `hsc-p-vernier` — not verified; camera: not tested
+- [ ] 31. `hsc-p-screw` — not verified; camera: not tested
+- [ ] 32. `hsc-p-spherometer` — not verified; camera: not tested
+- [ ] 33. `hsc-p-pendulum` — not verified; camera: not tested
+- [ ] 34. `hsc-p-young` — not verified; camera: not tested
+- [ ] 35. `hsc-p-spring` — not verified; camera: not tested
+- [ ] 36. `hsc-p-ohm` — not verified; camera: not tested
+- [ ] 37. `hsc-p-meterbridge` — not verified; camera: not tested
+- [ ] 38. `hsc-p-pot` — not verified; camera: not tested
+- [ ] 39. `hsc-p-lens` — not verified; camera: not tested
+- [ ] 40. `hsc-p-diode` — not verified; camera: not tested
+- [ ] 41. `hsc-p-logic` — not verified; camera: not tested
+- [ ] 42. `hsc-c-cation` — not verified; camera: not tested
+- [ ] 43. `hsc-c-anion` — not verified; camera: not tested
+- [ ] 44. `hsc-c-flame` — not verified; camera: not tested
+- [ ] 45. `hsc-c-crystal` — not verified; camera: not tested
+- [ ] 46. `hsc-c-calorimetry` — not verified; camera: not tested
+- [ ] 47. `hsc-c-standard` — not verified; camera: not tested
+- [ ] 48. `hsc-c-acid` — not verified; camera: not tested
+- [ ] 49. `hsc-c-redox` — not verified; camera: not tested
+- [ ] 50. `hsc-c-oxalic` — not verified; camera: not tested
+- [ ] 51. `hsc-c-functional` — not verified; camera: not tested
+- [ ] 52. `hsc-b-mitosis` — not verified; camera: not tested
+- [ ] 53. `hsc-b-ts` — not verified; camera: not tested
+- [ ] 54. `hsc-b-flower` — not verified; camera: not tested
+- [ ] 55. `hsc-b-anaerobic` — not verified; camera: not tested
+- [ ] 56. `hsc-b-photo` — not verified; camera: not tested
+- [ ] 57. `hsc-b-specimens` — not verified; camera: not tested
+- [ ] 58. `hsc-b-mouthparts` — not verified; camera: not tested
+- [ ] 59. `hsc-b-histology` — not verified; camera: not tested
+- [ ] 60. `hsc-b-animal` — not verified; camera: not tested
+- [ ] 61. `hsc-b-skeleton` — not verified; camera: not tested
