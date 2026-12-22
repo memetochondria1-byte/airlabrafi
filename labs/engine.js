@@ -4,7 +4,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
    Camera frames stay local. The host module owns experiment-specific physics. */
 export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onReset=()=>{}}){
   let disposed=false,stream=null,tracker=null,raf=0,lastVideoTime=-1,tracking=false;
-  let pinch=false,lastPinch=false,lastReset=0,smoothed=null,previousAngle=null;
+  let pinch=false,lastPinch=false,lastReset=0,smoothed=null,previousAngle=null,grabAngle=null,grabTilt=null;
   const video=document.createElement('video');
   video.autoplay=true;video.playsInline=true;video.muted=true;
   Object.assign(video.style,{position:'absolute',right:'16px',top:'58px',width:'clamp(110px,18%,170px)',aspectRatio:'4/3',objectFit:'cover',transform:'scaleX(-1)',borderRadius:'12px',border:'1px solid rgba(126,231,202,.5)',opacity:'0',zIndex:'5',background:'#102629'});
@@ -40,12 +40,13 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     pinch=lastPinch?(d<.068):(d<.045);drawCursor(p,pinch);
     if(pinch&&!lastPinch)onGesture({type:'press',...p,source:'hand'});
     onGesture({type:'hover',...p,source:'hand'});if(pinch)onGesture({type:'move',...p,source:'hand'});
-    if(!pinch&&lastPinch)onGesture({type:'release',...p,source:'hand'});
+    if(!pinch&&lastPinch){onGesture({type:'release',...p,source:'hand'});grabAngle=null;grabTilt=null;previousAngle=null;}
     const angle=Math.atan2(lm[8].y-lm[0].y,lm[8].x-lm[0].x);
-    if(pinch&&previousAngle!==null){let delta=angle-previousAngle;if(Math.abs(delta)>.16)onGesture({type:'twist',delta,...p,source:'hand'});}
-    previousAngle=angle;
     const palmTilt=Math.atan2(lm[9].y-lm[0].y,lm[9].x-lm[0].x);
-    if(pinch&&Math.abs(palmTilt)>.72)onGesture({type:'tilt',angle:palmTilt,...p,source:'hand'});
+    if(pinch&&!lastPinch){grabAngle=angle;grabTilt=palmTilt;previousAngle=angle;}
+    if(pinch&&previousAngle!==null){let delta=angle-previousAngle;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;if(Math.abs(delta)>.16)onGesture({type:'twist',delta,...p,source:'hand'});}
+    previousAngle=angle;
+    if(pinch&&grabTilt!==null){let tiltDelta=palmTilt-grabTilt;while(tiltDelta>Math.PI)tiltDelta-=Math.PI*2;while(tiltDelta< -Math.PI)tiltDelta+=Math.PI*2;if(Math.abs(tiltDelta)>.28)onGesture({type:'tilt',angle:palmTilt,delta:tiltDelta,...p,source:'hand'});}
     if(hands.length>1&&openHand(hands[0])&&openHand(hands[1])&&now-lastReset>1800){lastReset=now;onReset();setStatus('TWO OPEN HANDS · RESET');}
     else setStatus(pinch?'HAND PINCH · GRABBED':'HAND TRACKED · PINCH TO INTERACT');
     lastPinch=pinch;
@@ -88,5 +89,5 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     scene.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});
     renderer.dispose();video.remove();cursor.remove();bar.remove();
   }
-  return{dispose,setStatus,stopCamera,startCamera,toggleCamera:()=>tracking?stopCamera():startCamera};
+  return{dispose,setStatus,stopCamera,startCamera,toggleCamera:()=>tracking?stopCamera():startCamera()};
 }
