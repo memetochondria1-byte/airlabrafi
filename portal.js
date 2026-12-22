@@ -26,8 +26,12 @@ const data=[
 ];
 let level="SSC",group="All",lang="bn",selected=null;
 const tr=(bn,en)=>lang==="bn"?bn:en;
-function chapterInfo(s){return window.ProtivaCurriculum?.[level]?.[s[0]]||{items:s[7],term:"TOPIC",statusBn:"বিষয়ভিত্তিক টপিক সূচি · পূর্ণ সিলেবাস অডিট বাকি",statusEn:"Topic index only · full syllabus audit pending"};}
-function chapters(s){return chapterInfo(s).items.slice();}
+function chapterInfo(s){
+ const info=window.ProtivaCurriculum?.[level]?.[s[0]];
+ if(info&&Array.isArray(info.items))return info;
+ return {items:Array.isArray(s[6])?s[6]:[],term:"TOPIC",statusBn:"বিষয়ভিত্তিক টপিক সূচি · পূর্ণ সিলেবাস অডিট বাকি",statusEn:"Topic index only · full syllabus audit pending"};
+}
+function chapters(s){const items=chapterInfo(s).items;return Array.isArray(items)?items.slice():[];}
 function chapterPlural(s){return chapterInfo(s).term==="CHAPTER"?"CHAPTERS":"TOPICS";}
 function chapterSingular(s){return chapterInfo(s).term==="CHAPTER"?"CHAPTER":"TOPIC";}
 function chapterStatus(s){return tr(chapterInfo(s).statusBn,chapterInfo(s).statusEn);}
