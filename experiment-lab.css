@@ -12,3 +12,14 @@
 .lab-camera-feed.is-live{opacity:.9}
 .lab3d-caption{position:absolute;left:18px;bottom:20px;z-index:2;color:#9bbdb1;font:10px 'DM Mono',monospace;letter-spacing:1px;pointer-events:none}
 @media(max-width:720px){.immersive-lab{min-height:340px}#lab3d{height:390px}.lab3d-topline{top:10px;left:10px;right:10px}.lab3d-actions{right:10px;bottom:10px}.lab3d-actions button{padding:9px 10px}.lab3d-caption{left:10px;bottom:62px}}
+
+/* Cinematic apparatus stage */
+#lab3d{isolation:isolate;background:radial-gradient(ellipse at 50% 42%,rgba(38,91,83,.52),transparent 54%),linear-gradient(145deg,#0b2022,#061315 72%);}
+#lab3d:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,rgba(76,203,166,.12),transparent 55%),linear-gradient(90deg,transparent 49.8%,rgba(113,210,183,.045) 50%,transparent 50.2%);}
+#lab3d canvas{position:absolute;inset:0;z-index:1;}
+.lab3d-topline,.lab3d-actions,.lab3d-caption,.lab-camera-feed{z-index:4;}
+.lab3d-pill{box-shadow:0 8px 28px rgba(0,0,0,.22);letter-spacing:1.05px;}
+.lab3d-caption{max-width:min(62%,620px);padding:10px 13px;border:1px solid rgba(124,228,199,.15);border-radius:10px;background:rgba(5,19,22,.7);backdrop-filter:blur(12px);line-height:1.55;}
+.lab-camera-feed.is-live{opacity:.96;box-shadow:0 12px 34px rgba(0,0,0,.35),0 0 0 1px rgba(124,228,199,.2);}
+.lab3d-actions button:disabled{opacity:.55;cursor:wait;}
+@media(max-width:720px){.lab3d-caption{max-width:calc(100% - 20px);font-size:9px;}}
