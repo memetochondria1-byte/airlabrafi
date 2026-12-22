@@ -95,7 +95,7 @@ A live browser session with real mouse/touch interaction, screen sizes, camera p
 - Chittagong Education Board notice referring to the revised SSC 2026 syllabus and the NCTB circular:  
   https://web.bise-ctg.gov.bd/bisectg/downloadPdf/1756285403_Syllabus_for_SSC_2026.pdf
 - SSC 2026 revised syllabus PDF containing the practical lists used in this pass:  
-  https://scbbhs-edu-bd.s3.us-east-2.amazonaws.com/2025/download/1754495078-%E0%A6%B8%E0%A6%BF%E0%A6%B2%E0%A7%87%E0%A6%AC%E0%A6%BE%E0%A6%B8-%E0%A7%A8%E0%A7%A6%E0%A%A5.pdf
+  https://scbbhs-edu-bd.s3.us-east-2.amazonaws.com/2025/download/1754495078-%E0%A6%B8%E0%A6%BF%E0%A6%B2%E0%A7%87%E0%A6%AC%E0%A6%BE%E0%A6%B8-%E0%A7%A8%E0%A7%A6%E0%A7%A2%E0%A7%AB.pdf
 - SSC textbook contents were cross-checked against available textbook contents references. These are not a substitute for archiving the exact official NCTB edition PDFs alongside the project.
 - HSC entries are broad course-topic references only. Exact board-approved subject book, edition, paper structure and chapter numbering still need documentary verification.
 
