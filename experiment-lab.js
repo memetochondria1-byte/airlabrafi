@@ -45,7 +45,7 @@ function buildApparatus(item, group) {
     for(let i=0;i<=40;i++){
       const x=-1.92+i*.096;
       box(g,x,-.31,.205,.012,i%5===0?.23:.115,.018,white);
-      if(i%2===0)addLabel(String(i/2),x,-.13,.24,'#d8e8e2');
+      if(i%5===0)addLabel(String(i/2),x,-.13,.24,'#d8e8e2');
     }
     box(g,-1.78,-.01,0,.13,.88,.36,steel);
     box(g,-1.54,.38,0,.62,.13,.36,steel);
