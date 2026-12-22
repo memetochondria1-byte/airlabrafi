@@ -26,18 +26,22 @@ const data=[
 ];
 let level="SSC",group="All",lang="bn",selected=null;
 const tr=(bn,en)=>lang==="bn"?bn:en;
-function chapters(s){return s[7].slice();}
+function chapterInfo(s){return window.ProtivaCurriculum?.[level]?.[s[0]]||{items:s[7],term:"TOPIC",statusBn:"বিষয়ভিত্তিক টপিক সূচি · পূর্ণ সিলেবাস অডিট বাকি",statusEn:"Topic index only · full syllabus audit pending"};}
+function chapters(s){return chapterInfo(s).items.slice();}
+function chapterPlural(s){return chapterInfo(s).term==="CHAPTER"?"CHAPTERS":"TOPICS";}
+function chapterSingular(s){return chapterInfo(s).term==="CHAPTER"?"CHAPTER":"TOPIC";}
+function chapterStatus(s){return tr(chapterInfo(s).statusBn,chapterInfo(s).statusEn);}
 function render(){
  const q=$("#search").value.toLowerCase().trim();
  const list=data.filter(s=>(group==="All"||s[1]===group)&&[s[3],s[4],s[5],...chapters(s)].join(" ").toLowerCase().includes(q));
- $("#subject-grid").innerHTML=list.map(s=>'<button class="subject-card" data-id="'+s[0]+'"><div class="subject-top"><span class="subject-icon">'+s[2]+'</span><span class="subject-count">'+chapters(s).length+' '+tr("অধ্যায়","CHAPTERS")+'</span></div><h3>'+tr(s[3],s[4])+'</h3><p>'+s[5]+'</p><span class="subject-arrow">↗</span></button>').join("");
+ $("#subject-grid").innerHTML=list.map(s=>'<button class="subject-card" data-id="'+s[0]+'"><div class="subject-top"><span class="subject-icon">'+s[2]+'</span><span class="subject-count">'+chapters(s).length+' '+chapterPlural(s)+'</span></div><h3>'+tr(s[3],s[4])+'</h3><p>'+s[5]+'</p><span class="subject-arrow">↗</span></button>').join("");
  $("#empty").classList.toggle("hidden",list.length>0);
  document.querySelectorAll(".subject-card").forEach(b=>b.onclick=()=>openSubject(b.dataset.id));
 }
 function openSubject(id){
  selected=data.find(s=>s[0]===id);$("#workspace").classList.remove("hidden");$("#workspace").scrollIntoView({behavior:"smooth"});
- $("#crumb").textContent=level+" · "+selected[1].toUpperCase();$("#subject-title").textContent=tr(selected[3],selected[4]);$("#subject-desc").textContent=selected[5];$("#chapter-level").textContent=level;$("#chapter-count").textContent=chapters(selected).length+" CHAPTERS";
- $("#chapter-list").innerHTML=chapters(selected).map((c,i)=>'<button class="chapter-item" data-i="'+i+'"><small>CHAPTER '+String(i+1).padStart(2,"0")+'</small>'+c+' <span style="float:right">›</span></button>').join("");
+ $("#crumb").textContent=level+" · "+selected[1].toUpperCase();$("#subject-title").textContent=tr(selected[3],selected[4]);$("#subject-desc").textContent=selected[5]+" · "+chapterStatus(selected);$("#chapter-level").textContent=level;$("#chapter-count").textContent=chapters(selected).length+" "+chapterPlural(selected);
+ $("#chapter-list").innerHTML=chapters(selected).map((c,i)=>'<button class="chapter-item" data-i="'+i+'"><small>'+chapterSingular(selected)+' '+String(i+1).padStart(2,"0")+'</small>'+c+' <span style="float:right">›</span></button>').join("");
  document.querySelectorAll(".chapter-item").forEach(b=>b.onclick=()=>openChapter(+b.dataset.i));
  $("#activity-view").classList.add("hidden");$("#activity-empty").classList.remove("hidden");
 }
