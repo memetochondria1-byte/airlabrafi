@@ -34,15 +34,65 @@ function buildApparatus(item, group) {
   const beaker=(p,x,y,z,h=.9,r=.28,liquid=blue)=>{const g=new THREE.Group();p.add(g);cyl(g,x,y,z,r*.9,r,h,glass,48);cyl(g,x,y-h*.34,z,r*.86,r*.86,.025,liquid,40);ring(g,x,y+h*.5,z,r,.025,steel);return g;};
   const flask=(p,x,y,z,mat=glass)=>{const g=new THREE.Group();p.add(g);cyl(g,x,y-.22,z,.33,.43,.52,mat,48);cyl(g,x,y+.2,z,.12,.12,.4,mat,32);ring(g,x,y+.41,z,.12,.018,steel);return g;};
   const board=(title)=>{box(group,0,.2,-.75,4.5,2.25,.12,dark);for(let i=0;i<9;i++)line(group,[[-2+i*.5,-.82,-.67],[-2+i*.5,1.2,-.67]],0x284b49);for(let i=0;i<5;i++)line(group,[[-2,-.75+i*.45,-.67],[2,-.75+i*.45,-.67]],0x284b49);addLabel(title,0,1.55,-.55);};
-  let target=null,kind='apparatus';
+  let target=null,kind='apparatus',parts={};
   // Every catalogue ID gets a subject-specific apparatus, not a shared decorative primitive.
-  if(id==='ssc-p-measure'||id==='hsc-p-vernier'||id==='hsc-p-screw'||id==='hsc-p-spherometer'){
-    kind='precision-instrument';const g=new THREE.Group();group.add(g);target=g;
-    box(g,0,-.55,0,3.9,.16,.42,steel);box(g,0,-.42,0,3.9,.045,.08,blue);
-    for(let i=0;i<=40;i++){const x=-1.85+i*.0925;box(g,x,-.34,0,.012,i%5===0?.24:.12,.025,white);}
-    box(g,-1.5,-.02,0,.12,.7,.45,steel);box(g,-1.5,.3,0,.85,.1,.45,steel);
-    target=new THREE.Group();g.add(target);box(target,.2,-.03,0,.12,.72,.45,steel);box(target,.2,.31,0,.9,.1,.45,steel);
-    box(g,-.58,-.04,.02,.58,.38,.32,gold);addLabel(id.includes('screw')?'MICROMETER':id.includes('spherometer')?'SPHEROMETER':'VERNIER CALIPERS',0,1.02,0);
+  if(id==='ssc-p-measure'||id==='hsc-p-vernier'){
+    kind='vernier-calipers';
+    const g=new THREE.Group();group.add(g);
+    // Main beam, engraved scale, fixed jaw and a genuinely sliding vernier carriage.
+    box(g,0,-.48,0,4.15,.17,.34,steel);
+    box(g,0,-.365,.19,4.05,.035,.035,blue);
+    for(let i=0;i<=40;i++){
+      const x=-1.92+i*.096;
+      box(g,x,-.31,.205,.012,i%5===0?.23:.115,.018,white);
+      if(i%2===0)addLabel(String(i/2),x,-.13,.24,'#d8e8e2');
+    }
+    box(g,-1.78,-.01,0,.13,.88,.36,steel);
+    box(g,-1.54,.38,0,.62,.13,.36,steel);
+    box(g,-1.54,-.39,0,.62,.13,.36,steel);
+    const slider=new THREE.Group();g.add(slider);
+    box(slider,0,-.01,0,.14,.88,.36,steel);
+    box(slider,-.24,.38,0,.62,.13,.36,steel);
+    box(slider,-.24,-.39,0,.62,.13,.36,steel);
+    box(slider,-.12,-.30,.205,1.02,.035,.035,gold);
+    for(let i=0;i<=10;i++)box(slider,-.59+i*.094,-.245,.23,.012,.09,.018,i%5===0?gold:white);
+    const sample=new THREE.Group();g.add(sample);
+    const sampleBody=box(sample,0,0,.35,1,.52,.55,gold);
+    box(sample,0,.27,.35,1,.025,.56,coral);
+    const edge=box(sample,0,0,.64,1,.52,.018,white);
+    const rulerGlow=box(g,-.15,-.49,.38,3.2,.012,.018,mint);
+    target=slider;
+    addLabel('SLIDE VERNIER CALIPER · 0.1 mm SCALE',0,1.12,0);
+    parts={slider,sample,sampleBody,edge,fixedJawX:-1.54,beamStart:-1.54,beamSpan:3.0,rulerGlow};
+  }else if(id==='hsc-p-screw'){
+    kind='micrometer-screw-gauge';
+    const g=new THREE.Group();group.add(g);
+    // C-frame with anvil, spindle, thimble and rotating graduated sleeve.
+    const frame=new THREE.TorusGeometry(.78,.105,24,72,Math.PI*1.72);
+    const c=mesh(frame,steel,g,-.62,.05,0);c.rotation.z=Math.PI/2;
+    box(g,-.62,-.72,0,.22,.28,.34,steel);
+    rod(g,[-.62,-.63,0],[.88,-.63,0],.065,steel);
+    const spindle=cyl(g,.38,-.63,0,.075,.075,.92,gold,40);spindle.rotation.z=Math.PI/2;
+    const sleeve=cyl(g,.02,-.63,0,.19,.19,.42,blue,48);sleeve.rotation.z=Math.PI/2;
+    const thimble=cyl(g,.82,-.63,0,.28,.28,.48,copper,48);thimble.rotation.z=Math.PI/2;
+    for(let i=0;i<30;i++){const a=i*Math.PI*2/30;const tick=box(g,.82+Math.cos(a)*.285,-.63+Math.sin(a)*.285,.02,.035,.012,.018,white);tick.rotation.z=a;}
+    const anvil=box(g,-.08,-.63,0,.12,.36,.32,steel);
+    const object=ball(g,.12,-.63,.12,.16,gold);
+    target=new THREE.Group();g.add(target);target.add(thimble.clone());target.position.set(.82,-.63,0);
+    addLabel('MICROMETER SCREW GAUGE',0,1.15,0);
+    parts={spindle,sleeve,thimble,object,anvil};
+  }else if(id==='hsc-p-spherometer'){
+    kind='spherometer';
+    const g=new THREE.Group();group.add(g);
+    const plate=cyl(g,0,-.35,0,1.05,1.05,.13,steel,64);
+    ring(g,0,-.27,0,.92,.035,copper);
+    for(let i=0;i<3;i++){const a=i*Math.PI*2/3;rod(g,[Math.cos(a)*.72,-.27,Math.sin(a)*.72],[Math.cos(a)*.72,-.78,Math.sin(a)*.72],.055,steel);ball(g,Math.cos(a)*.72,-.8,Math.sin(a)*.72,.1,gold);}
+    const screw=cyl(g,0,.18,0,.11,.11,.9,copper,40);
+    for(let i=0;i<50;i++){const a=i*Math.PI*2/50;box(g,Math.cos(a)*.22,.25,Math.sin(a)*.22,.025,.025,.025,white);}
+    const knob=ring(g,0,.58,0,.22,.055,gold);
+    const sphere=mesh(new THREE.SphereGeometry(.62,48,32),glass,g,0,-.05,0);sphere.scale.y=.72;
+    target=screw;addLabel('SPHEROMETER · SPHERICAL SURFACE',0,1.22,0);
+    parts={screw,knob,sphere,plate};
   }else if(id==='ssc-p-power'){
     kind='mechanical-power';const g=new THREE.Group();group.add(g);target=g;stand(-1.45);ring(g,-1.45,.45,0,.22,.04,gold);rod(g,[-1.45,.4,0],[.7,.4,0],.045,steel);ball(g,.7,.4,0,.13,copper);rod(g,[.7,.4,0],[.7,-.55,0],.025,steel);target=box(g,.7,-.82,0,.48,.48,.48,blue);label('WORK · FORCE · POWER',0,1.25,0);
   }else if(id==='ssc-p-speed'||id==='hsc-p-pendulum'||id==='hsc-p-spring'||id==='hsc-p-young'){
@@ -161,7 +211,7 @@ function buildApparatus(item, group) {
     if(id.includes('pond')){const water=box(g,0,-.42,.55,3.5,.06,.5,blue);for(let i=0;i<8;i++)ball(g,-1.5+i*.42,-.25,.55,.07,green);}
     addLabel(id.includes('soil')?'SOIL PROFILE & LAYERS':id.includes('seed')?'SEED GERMINATION':id.includes('pond')?'AQUACULTURE POND':id.includes('feed')?'ANIMAL FEED MODEL':id.includes('food')?'FOOD & NUTRITION':'CROP GROWTH MODEL',0,1.35,0);
   }else{throw new Error('No dedicated 3D apparatus is registered for experiment: '+id);}
-  active={kind,object:target||group,id};
+  active={kind,object:target||group,id,parts};
   return active;
 }
 export function mountExperimentLab(item) {
@@ -202,7 +252,18 @@ export function mountExperimentLab(item) {
     if(!tracking&&!dragging&&model){
       // Each practical now animates its own apparatus instead of relying on stale,
       // generic scene-kind names that did not match the current catalogue.
-      if(experimentId==='hsc-p-pendulum'){
+      if(experimentId==='ssc-p-measure'||experimentId==='hsc-p-vernier'){
+        const length=Number(document.querySelector('#l')?.value||8);
+        const width=Number(document.querySelector('#w')?.value||4);
+        const height=Number(document.querySelector('#h')?.value||3);
+        const p=apparatus.parts;
+        if(p?.slider){
+          const gap=(length/20)*p.beamSpan;
+          p.slider.position.x=p.beamStart+gap;
+          p.sample.position.x=p.beamStart+gap*.5;
+          p.sample.scale.set(Math.max(.08,gap*.82),Math.max(.25,height/3),Math.max(.25,width/4));
+        }
+      }else if(experimentId==='hsc-p-pendulum'){
         model.rotation.z=Math.sin(phase*1.05)*(.18+drive);
       }else if(experimentId==='hsc-p-spring'){
         model.position.y=-1.05+Math.sin(phase*1.3)*(.04+drive*.45);
