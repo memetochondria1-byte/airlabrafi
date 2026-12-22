@@ -13,7 +13,7 @@ export function mount(item){
   scene.add(new THREE.HemisphereLight(0xd7fff2,0x14272a,2.1));
   const key=new THREE.DirectionalLight(0xffe2bd,2.4);key.position.set(-3,5,6);scene.add(key);
   const rim=new THREE.PointLight(0x54d9b4,18,12);rim.position.set(3,2,3);scene.add(rim);
-  const steel=material(0xaebfbd,.86,.2),dark=material(0x1b292c,.55,.3),glass=new THREE.MeshPhysicalMaterial({color:0x9ce5df,metalness:.05,roughness:.08,transmission:.72,transparent:true,opacity:.28,thickness:.25}),copper=material(0xc98251,.86,.22),acid=material(0x62b6d8,.12,.22,true,.72),base=material(0x1b3434,.3,.5),indicator=material(0x6dba88,.1,.2,true,.72);
+  const steel=material(0xaebfbd,.86,.2),dark=material(0x1b292c,.55,.3),glass=new THREE.MeshPhysicalMaterial({color:0x9ce5df,metalness:.05,roughness:.08,transmission:.72,transparent:true,opacity:.28,thickness:.25}),copper=material(0xc98251,.86,.22),acid=material(0x62b6d8,.12,.22,true,.72),base=material(0x1b3434,.3,.5),indicator=material(0x6dba88,.1,.2,true,.72),endpointIndicator=material(0xf0c86a,.12,.18,true,.82),overshotIndicator=material(0xd77d91,.12,.2,true,.78);
   const add=(geo,mat,x,y,z,parent=scene)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m;};
   // Dedicated titration stand, burette, stopcock, delivery tip, conical flask and meniscus.
   add(new THREE.BoxGeometry(4.9,.16,1.25),base,0,-1.35,0);
@@ -73,7 +73,7 @@ export function mount(item){
       const endpoint=Math.abs(state.volume-10)<.32;
       liquid.material=endpoint?endpointIndicator:state.volume>10?overshotIndicator:indicator;
       liquid.scale.y=1+state.volume*.012;liquid.position.y=-.42+(state.volume*.0015);
-      if(endpoint){state.complete=true;state.step=2;}
+      state.complete=endpoint;if(endpoint)state.step=2;
       update();
     }else drop.visible=false;
     renderer.render(scene,camera);raf=requestAnimationFrame(frame);
