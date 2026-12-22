@@ -19,91 +19,77 @@ function label(text, color='#c7f5e7') {
 }
 function buildApparatus(item, group) {
   active=null;
-  const id=(item.id||'').toLowerCase(), title=(item.nameEn||'').toLowerCase(), paper=(item.paper||'').toLowerCase();
-  const metal=material(0x91a9a6,.82,.24), glass=new THREE.MeshPhysicalMaterial({color:0x79d9d0,transparent:true,opacity:.2,roughness:.12,metalness:.05,transmission:.35});
-  const mint=material(0x55dfbd,.35,.25,0x073d32), copper=material(0xc98251,.8,.24), blue=material(0x5b9bea,.45,.25), coral=material(0xe27b6e,.3,.32);
-  const base=mesh(new THREE.BoxGeometry(5.8,.18,3.3),material(0x142c30,.55,.36),group,0,-1.35,0);
-  base.castShadow=true;
-  // A unique, subject-aware apparatus family is selected for every catalogue entry.
-  if (/physics/.test(paper) || id.includes('-p-')) {
-    if (/faraday|induction|magnet|coil/.test(id+' '+title)) {
-      const coil=new THREE.Group();group.add(coil);
-      for(let i=0;i<22;i++){const ring=mesh(new THREE.TorusGeometry(.72,.035,10,64),copper,coil,(i-10.5)*.045,0,0);ring.rotation.y=Math.PI/2;}
-      const core=mesh(new THREE.CylinderGeometry(.11,.11,1.2,24),metal,coil,0,0,0);core.rotation.z=Math.PI/2;
-      const mag=new THREE.Group();group.add(mag);
-      mesh(new THREE.CylinderGeometry(.2,.2,.72,32),coral,mag,-.42,0,0).rotation.z=Math.PI/2;
-      mesh(new THREE.CylinderGeometry(.2,.2,.72,32),blue,mag,.42,0,0).rotation.z=Math.PI/2;
-      mag.position.set(0,.15,1.35);active={kind:'magnet',object:mag,coil};
-    } else if (/lens|light|refraction|reflection|optical/.test(id+' '+title)) {
-      const lens=mesh(new THREE.SphereGeometry(.68,48,32),glass,group,0,.1,0);lens.scale.set(.3,1.05,.85);
-      const rayMat=new THREE.LineBasicMaterial({color:0x6fe7d0});
-      for(let i=-2;i<=2;i++){const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.5,i*.27,.15),new THREE.Vector3(0,i*.27,.15),new THREE.Vector3(2.5,i*.18,.15)]);group.add(new THREE.Line(geo,rayMat));}
-      mesh(new THREE.BoxGeometry(.12,1.6,.5),coral,group,-2.5,.1,0);
-    } else if (/wave|sound|pendulum|motion|speed|accel|force|power|gravity/.test(id+' '+title)) {
-      const rod=mesh(new THREE.CylinderGeometry(.045,.045,2.15,18),metal,group,0,-.1,0);rod.rotation.z=.25;
-      mesh(new THREE.SphereGeometry(.32,32,24),coral,group,.27,-1.12,0);
-      for(let i=0;i<5;i++){const tor=mesh(new THREE.TorusGeometry(1.1+i*.28,.018,8,80),mint,group,0,.3,0);tor.scale.y=.35;}
-      active={kind:'pendulum',object:rod};
-    } else {
-      const track=mesh(new THREE.BoxGeometry(4,.13,.48),metal,group,0,-.15,0);track.rotation.z=-.18;
-      mesh(new THREE.CylinderGeometry(.34,.34,.42,32),coral,group,-.7,.35,0).rotation.z=Math.PI/2;
-      mesh(new THREE.CylinderGeometry(.23,.23,.36,32),blue,group,1.35,-.42,0).rotation.z=Math.PI/2;
-      for(let i=0;i<8;i++)mesh(new THREE.SphereGeometry(.045,12,10),mint,group,-1.7+i*.48,-.55,0);
-    }
-  } else if (/chemistry/.test(paper) || id.includes('-c-')) {
-    // Safe molecular and glassware visualizations: no chemical mixing or real reagent instructions.
-    for(let b=0;b<3;b++){
-      const x=(b-1)*1.55;
-      const vessel=mesh(new THREE.CylinderGeometry(.42,.34,1.35,40,1,true),glass,group,x,-.05,0);
-      vessel.position.y=-.1;
-      mesh(new THREE.CylinderGeometry(.36,.36,.42,40),material(b===0?0x5a9be8:b===1?0x6edbb5:0xe7a46c,.12,.2),group,x,-.55,0);
-      mesh(new THREE.TorusGeometry(.42,.035,10,48),metal,group,x,.64,0);
-      for(let i=0;i<6;i++)mesh(new THREE.SphereGeometry(.055,12,10),b===1?coral:mint,group,x-.22+(i%3)*.22,-.25+Math.floor(i/3)*.22,.12);
-    }
-    const atom=mesh(new THREE.SphereGeometry(.34,32,24),coral,group,0,1.12,.1);
-    for(let i=0;i<3;i++){const orbit=mesh(new THREE.TorusGeometry(.72,.018,8,64),blue,group,0,1.12,.1);orbit.rotation.set(i*.8,i*1.1,0);}
-    active={kind:'molecule',object:atom};
-  } else if (/biology/.test(paper) || id.includes('-b-')) {
-    if (/cell|mitosis|tissue|histology|blood/.test(id+' '+title)) {
-      const cell=mesh(new THREE.SphereGeometry(1.05,48,36),new THREE.MeshPhysicalMaterial({color:0x6bbfc1,transparent:true,opacity:.34,roughness:.25,transmission:.3}),group,0,.05,0);
-      mesh(new THREE.SphereGeometry(.38,32,24),material(0xa78ce7,.1,.3),group,.08,.1,.05);
-      for(let i=0;i<12;i++){const a=i*Math.PI*2/12;mesh(new THREE.SphereGeometry(.09,14,10),i%2?coral:mint,group,Math.cos(a)*.72,Math.sin(a)*.65,.1);}
-      for(let i=0;i<3;i++){const ring=mesh(new THREE.TorusGeometry(1.12+i*.08,.018,8,64),mint,group,0,.05,0);ring.rotation.x=i*.8;}
-      active={kind:'cell',object:cell};
-    } else if (/flower|plant|photo|specimen|leaf/.test(id+' '+title)) {
-      const stem=mesh(new THREE.CylinderGeometry(.055,.09,1.75,16),material(0x4b9b68),group,0,-.05,0);
-      const leaf1=mesh(new THREE.SphereGeometry(.48,24,18),material(0x4ebd79),group,-.48,.05,0);leaf1.scale.set(1,.35,.72);leaf1.rotation.z=.5;
-      const leaf2=mesh(new THREE.SphereGeometry(.48,24,18),material(0x4ebd79),group,.48,.28,0);leaf2.scale.set(1,.35,.72);leaf2.rotation.z=-.5;
-      const flower=new THREE.Group();group.add(flower);
-      for(let i=0;i<6;i++){const a=i*Math.PI/3;const petal=mesh(new THREE.SphereGeometry(.27,20,16),coral,flower,Math.cos(a)*.35,Math.sin(a)*.35,0);petal.scale.set(.8,1.45,.5);petal.rotation.z=a;}
-      mesh(new THREE.SphereGeometry(.18,20,16),material(0xe7c86e),flower,0,0,.12);flower.position.y=1.05;
-      active={kind:'plant',object:flower};
-    } else {
-      const body=mesh(new THREE.CapsuleGeometry(.35,.9,8,18),material(0xd5c9b2),group,0,.05,0);
-      for(let i=0;i<6;i++){const bone=mesh(new THREE.CylinderGeometry(.07,.07,1.1,12),metal,group,Math.cos(i)*.72,.1,0);bone.rotation.z=(i-2.5)*.22;}
-      active={kind:'anatomy',object:body};
-    }
-  } else if (/math/.test(paper) || id.includes('math') || id.includes('-hm-')) {
-    const axes=material(0x8fa9a6,.2,.6);
-    mesh(new THREE.BoxGeometry(4.7,.025,.025),axes,group,0,-.2,0);
-    mesh(new THREE.BoxGeometry(.025,2.7,.025),axes,group,0,.6,0);
-    const pts=[];for(let i=0;i<=100;i++){const x=-2.1+i*.042;pts.push(new THREE.Vector3(x,.35+Math.sin(x*1.7)*.62,0));}
-    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x69e3c4})));
-    for(let i=0;i<7;i++){const s=mesh(new THREE.SphereGeometry(.07,16,12),coral,group,-1.8+i*.6,.35+Math.sin((-1.8+i*.6)*1.7)*.62,0);}
-    active={kind:'graph'};
-  } else if (/agri|agriculture/.test(paper) || id.includes('-a-')) {
-    for(let i=0;i<7;i++){const x=(i-3)*.52;mesh(new THREE.CylinderGeometry(.045,.07,1.05,12),material(0x4c9b65),group,x,-.15,0);for(let j=0;j<2;j++){const leaf=mesh(new THREE.SphereGeometry(.28,18,14),material(0x68c77c),group,x+(j?-.22:.22),.12+j*.24,0);leaf.scale.set(1.4,.32,.6);leaf.rotation.z=j?-.45:.45;}}
-    mesh(new THREE.BoxGeometry(5.3,.45,1.6),material(0x79583d),group,0,-.95,0);
-    active={kind:'crop'};
-  } else {
-    for(let i=0;i<5;i++){const bar=mesh(new THREE.BoxGeometry(.55,.45,.55),i%2?blue:mint,group,(i-2)*.85,Math.sin(i)*.55,0);bar.rotation.y=i*.3;}
-    active={kind:'abstract'};
+  const id=(item.id||'').toLowerCase();
+  const M=(color,metalness=.35,roughness=.32,transparent=false,opacity=1)=>new THREE.MeshStandardMaterial({color,metalness,roughness,transparent,opacity});
+  const steel=M(0xaebfbd,.86,.2), dark=M(0x1b292c,.55,.3), copper=M(0xc98251,.86,.22), glass=new THREE.MeshPhysicalMaterial({color:0x9ce5df,metalness:.05,roughness:.08,transmission:.82,transparent:true,opacity:.32,thickness:.3}), blue=M(0x548edb,.5,.24), red=M(0xd96662,.5,.24), green=M(0x55b77c,.2,.3), gold=M(0xd9b66e,.65,.23), white=M(0xdce6df,.12,.45);
+  const box=(p,x,y,z,w,h,d,mat=steel)=>mesh(new THREE.BoxGeometry(w,h,d),mat,p,x,y,z);
+  const cyl=(p,x,y,z,r1,r2,h,mat=steel,seg=32)=>mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat,p,x,y,z);
+  const ball=(p,x,y,z,r,mat=green)=>mesh(new THREE.SphereGeometry(r,32,24),mat,p,x,y,z);
+  const ring=(p,x,y,z,r,t,mat=copper)=>mesh(new THREE.TorusGeometry(r,t,12,72),mat,p,x,y,z);
+  const rod=(p,a,b,r=.035,mat=steel)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const o=cyl(p,...A.clone().add(B).multiplyScalar(.5).toArray(),r,r,d.length(),mat,16);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o;};
+  const line=(p,points,color=0x7ce6d0)=>{const g=new THREE.BufferGeometry().setFromPoints(points.map(v=>new THREE.Vector3(...v)));const o=new THREE.Line(g,new THREE.LineBasicMaterial({color}));p.add(o);return o;};
+  const label=(txt,x,y,z,color='#c9f8eb')=>{const s=labelSprite(txt,color);s.position.set(x,y,z);s.scale.set(1.45,.38,1);group.add(s);return s;};
+  const bench=box(group,0,-1.32,0,5.8,.16,3.25,dark);bench.castShadow=true;
+  const stand=(x=-1.9)=>{box(group,x,-.42,0,.12,1.65,.12,steel);box(group,x,-1.22,0,.72,.12,.55,dark);box(group,x,.42,0,.72,.09,.55,steel);};
+  const beaker=(p,x,y,z,h=.9,r=.28,liquid=blue)=>{const g=new THREE.Group();p.add(g);cyl(g,x,y,z,r*.9,r,h,glass,48);cyl(g,x,y-h*.34,z,r*.86,r*.86,.025,liquid,40);ring(g,x,y+h*.5,z,r,.025,steel);return g;};
+  const flask=(p,x,y,z,mat=glass)=>{const g=new THREE.Group();p.add(g);cyl(g,x,y-.22,z,.33,.43,.52,mat,48);cyl(g,x,y+.2,z,.12,.12,.4,mat,32);ring(g,x,y+.41,z,.12,.018,steel);return g;};
+  const board=(title)=>{box(group,0,.2,-.75,4.5,2.25,.12,dark);for(let i=0;i<9;i++)line(group,[[-2+i*.5,-.82,-.67],[-2+i*.5,1.2,-.67]],0x284b49);for(let i=0;i<5;i++)line(group,[[-2,-.75+i*.45,-.67],[2,-.75+i*.45,-.67]],0x284b49);label(title,0,1.55,-.55);};
+  let target=null,kind='apparatus';
+  // Every catalogue ID gets a subject-specific apparatus, not a shared decorative primitive.
+  if(id==='ssc-p-measure'||id==='hsc-p-vernier'||id==='hsc-p-screw'||id==='hsc-p-spherometer'){
+    kind='precision-instrument';const g=new THREE.Group();group.add(g);target=g;
+    box(g,0,-.55,0,3.9,.16,.42,steel);box(g,0,-.42,0,3.9,.045,.08,blue);
+    for(let i=0;i<=40;i++){const x=-1.85+i*.0925;box(g,x,-.34,0,.012,i%5===0?.24:.12,.025,white);}
+    box(g,-1.5,-.02,0,.12,.7,.45,steel);box(g,-1.5,.3,0,.85,.1,.45,steel);
+    box(g,.2,-.03,0,.12,.72,.45,steel);box(g,.2,.31,0,.9,.1,.45,steel);
+    box(g,-.58,-.04,.02,.58,.38,.32,gold);label(id.includes('screw')?'MICROMETER':id.includes('spherometer')?'SPHEROMETER':'VERNIER CALIPERS',0,1.02,0);
+  }else if(id==='ssc-p-speed'||id==='hsc-p-pendulum'||id==='hsc-p-spring'||id==='hsc-p-young'){
+    kind='motion-apparatus';const g=new THREE.Group();group.add(g);target=g;
+    if(id.includes('pendulum')){stand(-1.5);rod(g,[-1.5,.4,0],[-.1,-.45,0],.025,copper);ball(g,-.1,-.52,0,.24,blue);ring(g,-1.5,.43,0,.12,.025,gold);label('PENDULUM · OSCILLATION',0,1.15,0);}
+    else if(id.includes('spring')){stand(-1.5);for(let i=0;i<18;i++){const a=i/18*Math.PI*2*5;const y=.15-i*.065;ball(g,-.3+Math.cos(a)*.15,y,0,.035,copper);}box(g,-.3,-1.05,0,.5,.3,.42,blue);label('SPRING · LOAD & EXTENSION',0,1.15,0);}
+    else if(id.includes('young')){stand(-1.6);stand(1.6);box(g,0,.48,0,2.9,.08,.18,steel);for(let i=0;i<2;i++)cyl(g,-.25+i*.5,-.15,0,.07,.07,1.05,copper);label('YOUNG MODULUS · WIRE',0,1.15,0);}
+    else{box(g,0,-.65,0,4,.12,.55,steel).rotation.z=-.12;const cart=box(g,-1,.0,0,.72,.35,.5,blue);for(let i=0;i<4;i++)cyl(g,-1.25+(i%2)*.5,-.22,((i>>1)-.5)*.42,.13,.13,.08,dark).rotation.x=Math.PI/2;target=cart;label('INCLINED TRACK · MOTION',0,1.15,0);}
+  }else if(id.startsWith('hsc-p-ohm')||id.startsWith('hsc-p-meterbridge')||id.startsWith('hsc-p-pot')||id.startsWith('hsc-p-diode')||id.startsWith('hsc-p-logic')){
+    kind='electrical-circuit';const g=new THREE.Group();group.add(g);target=g;
+    box(g,0,-.78,0,4.5,.13,1.25,dark);
+    const pts=[[-1.7,-.1,.05],[-1.7,.4,.05],[1.7,.4,.05],[1.7,-.1,.05],[-1.7,-.1,.05]];line(g,pts,0xd8a45f);
+    for(let i=0;i<3;i++){cyl(g,-1+i,.05,.05,.16,.16,.3,i===1?red:steel);ring(g,-1+i,.22,.05,.13,.025,copper);}
+    box(g,0,.52,0,.62,.32,.45,blue);label(id.includes('ohm')?'OHM’S LAW':id.includes('meterbridge')?'METER BRIDGE':id.includes('pot')?'POTENTIOMETER':id.includes('diode')?'DIODE CHARACTERISTICS':'LOGIC GATES',0,1.15,0);
+  }else if(id.startsWith('hsc-p-lens')){
+    kind='optics';const g=new THREE.Group();group.add(g);target=g;
+    box(g,0,-.95,0,4.7,.12,.5,dark);for(let i=0;i<7;i++)box(g,-2+i*.65,-.85,0,.012,.13,.025,white);
+    const lens=mesh(new THREE.SphereGeometry(.68,48,32),glass,g,0,.0,0);lens.scale.set(.28,1.05,.7);
+    for(let i=-2;i<=2;i++){line(g,[[-2.1,i*.24,.1],[0,i*.24,.1],[2.1,i*.32,.1]],0xffd16d);}
+    box(g,-1.8,.05,0,.12,1.15,.4,red);box(g,1.8,.05,0,.12,1.15,.4,blue);label('CONVEX LENS · RAY DIAGRAM',0,1.15,0);
+  }else if(id.startsWith('ssc-c-')||id.startsWith('hsc-c-')){
+    kind='chemistry-glassware';const g=new THREE.Group();group.add(g);target=g;
+    if(id.includes('crystal')){for(let i=0;i<3;i++){const crystal=mesh(new THREE.OctahedronGeometry(.38+i*.06),i===1?blue:mint,g,-1.2+i*1.2,-.2,0);crystal.rotation.set(.3*i,.4*i,.2);}beaker(g,0,-.1,.1,1.05,.42,blue);label('CRYSTAL STRUCTURE & GROWTH',0,1.25,0);}
+    else if(id.includes('gas')||id.includes('carbonate')){flask(g,-.75,.1,0);rod(g,[-.75,.42,0],[-.75,.9,0],.07,glass);rod(g,[-.75,.9,0],[.65,.9,0],.055,glass);beaker(g,.95,-.1,0,.85,.34,blue);for(let i=0;i<8;i++)ball(g,-.55+(i%4)*.18,.35+Math.floor(i/4)*.22,.2,.055,white);label('GAS COLLECTION · VIRTUAL MODEL',0,1.35,0);}
+    else if(id.includes('conduct')){beaker(g,-1,-.1,0,1,.36,blue);beaker(g,1,-.1,0,1,.36,green);rod(g,[-1,.45,0],[-1,1,0],.025,copper);rod(g,[1,.45,0],[1,1,0],.025,copper);line(g,[[-1,1,0],[0,1.25,0],[1,1,0]],0xd9b66e);ball(g,0,1.25,0,.14,gold);label('ELECTROLYTIC CONDUCTIVITY',0,1.55,0);}
+    else if(id.includes('calorimetry')||id.includes('hydrate')){cyl(g,0,-.05,0,.58,.58,.95,steel);cyl(g,0,.2,0,.47,.47,.48,glass);beaker(g,0,.05,.05,.5,.35,red);rod(g,[.55,.2,0],[.55,.9,0],.025,steel);label('CALORIMETER · TEMPERATURE',0,1.25,0);}
+    else{flask(g,-1,.05,0);beaker(g,.1,-.05,0,1.05,.38,blue);cyl(g,1.35,-.38,0,.36,.36,.22,gold);ring(g,1.35,-.25,0,.37,.03,steel);label(id.includes('acid')?'ACID–BASE TITRATION':id.includes('redox')?'REDOX REACTION MODEL':id.includes('oxalic')?'STANDARD SOLUTION':id.includes('cation')||id.includes('anion')?'ION IDENTIFICATION':id.includes('flame')?'FLAME TEST MODEL':'CHEMISTRY PRACTICAL',0,1.35,0);}
+  }else if(id.startsWith('ssc-b-')||id.startsWith('hsc-b-')){
+    kind='biology-specimen';const g=new THREE.Group();group.add(g);target=g;
+    if(id.includes('cell')||id.includes('mitosis')||id.includes('histology')||id.includes('tissue')){const cell=ball(g,0,.05,0,1,glass);cell.scale.set(1.35,.82,.7);ball(g,.05,.08,.12,.34,blue);for(let i=0;i<10;i++){const a=i*Math.PI/5;ball(g,Math.cos(a)*.85,Math.sin(a)*.52,.15,.095,i%2?coral:green);}for(let i=0;i<3;i++)ring(g,0,.05,0,1.12+i*.08,.018,green).rotation.x=i*.8;label(id.includes('mitosis')?'CELL DIVISION · STAGES':'CELL STRUCTURE · ORGANELLES',0,1.35,0);}
+    else if(id.includes('flower')){cyl(g,0,-.35,0,.055,.08,1.5,green);for(let i=0;i<6;i++){const a=i*Math.PI/3;const petal=ball(g,Math.cos(a)*.38,.65+Math.sin(a)*.38,0,.28,red);petal.scale.set(.7,1.35,.55);}ball(g,0,.65,.12,.18,gold);for(let i=0;i<4;i++){const leaf=ball(g,(i%2?1:-1)*.35,-.1-i*.16,0,.32,green);leaf.scale.set(1.6,.38,.55);}label('FLOWER · REPRODUCTIVE PARTS',0,1.35,0);}
+    else if(id.includes('photo')||id.includes('resp')){const leaf=ball(g,0,.1,0,.72,green);leaf.scale.set(1.7,.48,.35);rod(g,[-1,.1,.1],[1,.1,.1],.018,white);for(let i=0;i<5;i++){ball(g,-1+i*.5,.55,.2,.09,blue);line(g,[[-1+i*.5,.8,.2],[-.6+i*.5,.35,.2]],0xd9b66e);}label(id.includes('photo')?'PHOTOSYNTHESIS · GAS EXCHANGE':'RESPIRATION · ENERGY FLOW',0,1.35,0);}
+    else{const body=ball(g,0,.0,0,.55,white);body.scale.set(.75,1.25,.45);for(let i=0;i<6;i++){rod(g,[0,.45-i*.17,0],[Math.cos(i)*.85,.55-i*.17,.05],.035,steel);ball(g,Math.cos(i)*.85,.55-i*.17,.05,.08,coral);}label(id.includes('mouth')?'INSECT MOUTHPARTS':id.includes('skeleton')?'SKELETAL STRUCTURE':id.includes('animal')?'ANIMAL FORM':'BIOLOGY SPECIMEN VIEW',0,1.35,0);}
+  }else if(id.startsWith('ssc-hm-')){
+    kind='mathematics-graph';board('MATHEMATICAL MODEL');const g=new THREE.Group();group.add(g);target=g;
+    const pts=[];for(let i=0;i<=100;i++){const x=-2+i*.04;let y=id.includes('triangle')?Math.abs(x)*.65:id.includes('log')?Math.log(Math.max(.08,x+2.1))*.5:id.includes('trig')?Math.sin(x*2)*.7:id.includes('prob')?Math.exp(-x*x*.7)*.8:x*x*.18-.35;pts.push(new THREE.Vector3(x,y,.1));}g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x75e6c8})));for(let i=0;i<5;i++)ball(g,-1.5+i*.75,.15,.15,.075,red);label('DRAG TO EXPLORE THE GRAPH',0,1.45,.15);
+  }else if(id.startsWith('ssc-a-')||id.startsWith('ssc-home-')){
+    kind='agriculture-model';const g=new THREE.Group();group.add(g);target=g;
+    box(g,0,-.75,0,4.8,.42,1.8,M(0x79583d,.05,.95));
+    for(let i=0;i<7;i++){const x=(i-3)*.58;rod(g,[x,-.52,0],[x,.42,0],.045,green);for(let j=0;j<3;j++){const leaf=ball(g,x+(j-1)*.18,.18+j*.12,0,.19,green);leaf.scale.set(1.7,.35,.55);leaf.rotation.z=(j-1)*.45;}ball(g,x,.55,0,.14,gold);}
+    if(id.includes('pond')){const water=box(g,0,-.42,.55,3.5,.06,.5,blue);for(let i=0;i<8;i++)ball(g,-1.5+i*.42,-.25,.55,.07,green);}
+    label(id.includes('soil')?'SOIL PROFILE & LAYERS':id.includes('seed')?'SEED GERMINATION':id.includes('pond')?'AQUACULTURE POND':id.includes('feed')?'ANIMAL FEED MODEL':id.includes('food')?'FOOD & NUTRITION':'CROP GROWTH MODEL',0,1.35,0);
+  }else{
+    kind='interactive-model';const g=new THREE.Group();group.add(g);target=g;board(item.nameEn||'INTERACTIVE MODEL');
+    for(let i=0;i<5;i++){const b=box(g,-1.5+i*.75,-.3,0,.42,.6,.32,i%2?blue:green);b.rotation.z=i*.12;}
   }
-  if(!active || !active.object) active={kind:active?.kind||'apparatus',object:group};
-  const caption=label(item.nameEn||'INTERACTIVE EXPERIMENT');caption.position.set(0,2.05,0);group.add(caption);
+  active={kind,object:target||group};
   return active;
 }
-
 export function mountExperimentLab(item) {
   if(activeCleanup){activeCleanup();activeCleanup=null;}
   const host=$('#lab3d'); if(!host)return;
