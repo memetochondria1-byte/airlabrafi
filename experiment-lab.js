@@ -118,7 +118,13 @@ export function mountExperimentLab(item) {
   const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);
   const state=$('#lab3d-status');const gesture=$('#lab3d-gesture');
   function resize(){if(disposed)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h);}
-  const ro=new ResizeObserver(resize);ro.observe(host);\n  let dragging=false,lastX=0,lastY=0;\n  renderer.domElement.style.cursor='grab';\n  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor='grabbing';});\n  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;group.rotation.y+=(e.clientX-lastX)*.006;group.rotation.x+=(e.clientY-lastY)*.004;lastX=e.clientX;lastY=e.clientY;});\n  renderer.domElement.addEventListener('pointerup',()=>{dragging=false;renderer.domElement.style.cursor='grab';});\n  renderer.domElement.addEventListener('pointercancel',()=>{dragging=false;renderer.domElement.style.cursor='grab';});
+  const ro=new ResizeObserver(resize);ro.observe(host);
+  let dragging=false,lastX=0,lastY=0;
+  renderer.domElement.style.cursor='grab';
+  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor='grabbing';});
+  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;group.rotation.y+=(e.clientX-lastX)*.006;group.rotation.x+=(e.clientY-lastY)*.004;lastX=e.clientX;lastY=e.clientY;});
+  renderer.domElement.addEventListener('pointerup',()=>{dragging=false;renderer.domElement.style.cursor='grab';});
+  renderer.domElement.addEventListener('pointercancel',()=>{dragging=false;renderer.domElement.style.cursor='grab';});
   function animate(t){
     if(disposed)return;raf=requestAnimationFrame(animate);
     const values=[...document.querySelectorAll('#controls input[type=range]')].map(x=>Number(x.value));
