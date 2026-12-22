@@ -862,3 +862,14 @@ Detected 61 entries in `experiments.js`. Every entry below is **CATALOGUE ONLY**
 - Chapter/topic rows audited: 669
 - Catalogue entries detected: 61
 - Completed hand-operated labs: **0 verified**
+
+
+## 23 December 2026 — hand-lab implementation progress
+
+- Added `labs/engine.js`: shared local-camera MediaPipe hand tracking, mirrored fingertip cursor, smoothing, pinch press/release, twist signal, two-open-hand reset, mouse/touch pointer events, camera error states, and Three.js resource disposal.
+- Added `labs/hsc-c-acid.js`: dedicated burette/stopcock/stand/conical-flask 3D prototype. The stopcock action controls virtual delivery; the displayed volume changes with the time the student leaves the virtual tap open, and the endpoint is modeled for a 1:1 idealized pair.
+- Added `labs/hsc-c-acid.spec.md`: aim, apparatus, assumptions, steps, gestures, formula, readings, expected result, common mistakes and safety note.
+- Routed only `hsc-c-acid` to the dedicated pilot. The other 60 catalogue entries continue using the existing catalogue renderer and are **not** hand-operated labs.
+- **Testing:** no headless browser test completed; camera not tested. The pilot is a source-level prototype, not marked complete. No checklist item is checked.
+- **Known limitations to resolve before claiming done:** verify tap hit-testing and flow/endpoint interaction in a real browser; add a calibrated observation table and graph; validate the hand tracking gesture mapping and the camera header toggle; verify disposal when navigating away and returning.
+- **Coverage remains:** 0 verified hand-operated labs. All 61 checklist items remain unchecked pending per-lab browser tests and real-camera validation where applicable.
