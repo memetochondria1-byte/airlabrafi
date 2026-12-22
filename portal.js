@@ -118,13 +118,17 @@ function openExperiment(index){
           </table>
         </div>
         <button id="lab-clear-readings" type="button" class="faraday-reset-control">${tr("সারণি পরিষ্কার","Clear table")}</button>
+        <div id="lab-graph-wrap" hidden style="margin-top:14px">
+          <div class="faraday-result-label">${tr("পাঠের প্রবণতা · ক্রমিক পাঠ বনাম ফলাফল","READING TREND · READING INDEX VS RESULT")}</div>
+          <canvas id="lab-observation-graph" width="640" height="180" style="display:block;width:100%;height:150px;margin-top:8px;border-radius:10px;background:#071719"></canvas>
+        </div>
       </div>
     </section>
     <svg aria-hidden="true" style="display:none"><path id="curve"></path><circle id="dot"></circle></svg>
   </div>`;
  $("#back-experiment-catalog").onclick=openExperimentCatalog;
  if(item.id!=="hsc-c-acid")setupPractical(item);else $("#controls").innerHTML="<p class=\"experiment-safety\">শুধু ভার্চুয়াল যন্ত্রে হাত/মাউসের action দিয়ে পাঠ নেওয়া হবে।</p>";
- let inspected=false,adjusted=false,readingCount=0,parameterChanged=false;
+ let inspected=false,adjusted=false,readingCount=0,parameterChanged=false;const numericReadings=[];
  const stepFeedback=$("#lab-step-feedback");
  const refreshSteps=()=>{
    $("#lab-step-one").style.color=inspected?"#79e2b7":"#b9d5ce";
@@ -137,7 +141,7 @@ function openExperiment(index){
  $("#lab-step-adjust").onclick=()=>{if(!inspected){stepFeedback.textContent=tr("আগে প্রথম ধাপ সম্পন্ন করুন।","Complete step 1 first.");return;}if($("#controls input[type=range]").length&&!parameterChanged){stepFeedback.textContent=tr("আগে অন্তত একটি slider পরিবর্তন করুন।","Change at least one slider first.");return;}adjusted=true;stepFeedback.textContent=tr("পরিবর্তন সম্পন্ন। এবার পাঠ সারণিতে যোগ করুন।","Parameter change complete. Record the reading.");refreshSteps();};
  const recordReading=()=>{
    const values=[...$("#controls input, #controls select")].map(el=>{const label=el.closest(".control")?.querySelector("label")?.childNodes?.[0]?.textContent?.trim()||el.id;return label+": "+el.value;});
-   const result=$("#result")?.textContent||$("#titration-volume")?.textContent||"—",unit=$("#unit")?.textContent||($("#titration-volume")?"mL":"");
+   const result=$("#result")?.textContent||$("#titration-volume")?.textContent||"—",unit=$("#unit")?.textContent||($("#titration-volume")?"mL":"");const numeric=parseFloat(result);if(Number.isFinite(numeric))numericReadings.push(numeric);
    readingCount++;
    const row=document.createElement("tr");
    [String(readingCount),values.length?values.join(" · "):tr("বর্তমান যন্ত্রের অবস্থা","Current apparatus state"),result+" "+unit].forEach(value=>{const cell=document.createElement("td");cell.textContent=value;cell.style.cssText="padding:9px;border-bottom:1px solid rgba(124,228,199,.12);vertical-align:top";row.appendChild(cell);});
@@ -145,8 +149,8 @@ function openExperiment(index){
    stepFeedback.textContent=tr("পাঠ সারণিতে যোগ হয়েছে। প্রয়োজনে পরামিতি বদলে আবার যোগ করুন।","Reading added. Change a parameter and record another reading if needed.");
  };
  $("#lab-record-reading").onclick=()=>{if(!(inspected&&adjusted))return;recordReading();refreshSteps();};
- $("#lab-clear-readings").onclick=()=>{readingCount=0;$("#lab-observation-rows").innerHTML='<tr><td colspan="3" style="padding:12px;color:#86a99d">'+tr("এখনো কোনো পাঠ যোগ করা হয়নি。","No readings recorded yet.")+'</td></tr>';refreshSteps();};
- $("#reset-sim").addEventListener("click",()=>{inspected=false;adjusted=false;parameterChanged=false;readingCount=0;$("#lab-observation-rows").innerHTML='<tr><td colspan="3" style="padding:12px;color:#86a99d">'+tr("এখনো কোনো পাঠ যোগ করা হয়নি。","No readings recorded yet.")+'</td></tr>';stepFeedback.textContent=tr("ধাপগুলো ক্রমানুসারে সম্পন্ন করুন।","Complete the steps in order.");refreshSteps();});
+ $("#lab-clear-readings").onclick=()=>{readingCount=0;numericReadings.length=0;$("#lab-graph-wrap").hidden=true;$("#lab-observation-rows").innerHTML='<tr><td colspan="3" style="padding:12px;color:#86a99d">'+tr("এখনো কোনো পাঠ যোগ করা হয়নি。","No readings recorded yet.")+'</td></tr>';refreshSteps();};
+ $("#reset-sim").addEventListener("click",()=>{inspected=false;adjusted=false;parameterChanged=false;readingCount=0;numericReadings.length=0;$("#lab-graph-wrap").hidden=true;$("#lab-observation-rows").innerHTML='<tr><td colspan="3" style="padding:12px;color:#86a99d">'+tr("এখনো কোনো পাঠ যোগ করা হয়নি。","No readings recorded yet.")+'</td></tr>';stepFeedback.textContent=tr("ধাপগুলো ক্রমানুসারে সম্পন্ন করুন।","Complete the steps in order.");refreshSteps();});
  refreshSteps();
  const firstControl=item.controls?.[0];
  const secondControl=item.controls?.[1];
