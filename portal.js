@@ -137,7 +137,7 @@ function openExperiment(index){
  $("#lab-step-adjust").onclick=()=>{if(!inspected){stepFeedback.textContent=tr("আগে প্রথম ধাপ সম্পন্ন করুন।","Complete step 1 first.");return;}if($("#controls input[type=range]").length&&!parameterChanged){stepFeedback.textContent=tr("আগে অন্তত একটি slider পরিবর্তন করুন।","Change at least one slider first.");return;}adjusted=true;stepFeedback.textContent=tr("পরিবর্তন সম্পন্ন। এবার পাঠ সারণিতে যোগ করুন।","Parameter change complete. Record the reading.");refreshSteps();};
  const recordReading=()=>{
    const values=[...$("#controls input[type=range]")].map(el=>{const label=el.closest(".control")?.querySelector("label")?.childNodes?.[0]?.textContent?.trim()||el.id;return label+": "+el.value;});
-   const result=$("#result")?.textContent||"—",unit=$("#unit")?.textContent||"";
+   const result=$("#result")?.textContent||$("#titration-volume")?.textContent||"—",unit=$("#unit")?.textContent||($("#titration-volume")?"mL":"");
    readingCount++;
    const row=document.createElement("tr");
    [String(readingCount),values.length?values.join(" · "):tr("বর্তমান যন্ত্রের অবস্থা","Current apparatus state"),result+" "+unit].forEach(value=>{const cell=document.createElement("td");cell.textContent=value;cell.style.cssText="padding:9px;border-bottom:1px solid rgba(124,228,199,.12);vertical-align:top";row.appendChild(cell);});
@@ -160,7 +160,7 @@ function openExperiment(index){
  const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
  $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
  updateTutorial();
-  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js")
+  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261222-12")
     .then(m=>m.mount(item));
   labLoad.catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
