@@ -951,3 +951,7 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 - Added a session observation table with row numbering, current parameter values, result/unit capture, and clear/reset controls.
 - Formula display now falls back to the catalogue formula when a calculation callback does not return a separate formula field.
 - User explicitly asked to proceed without testing. Therefore all 61 remain UNTESTED; no browser, hand-camera, or mobile verification is claimed. GitHub Pages deployment is not yet updated by this branch.
+
+- Added/retained per-experiment specification documents at `labs/<id>.spec.md` for the 61 catalogue entries, recording each title, model relation, parameter ranges, learning workflow, output/reset behavior, and curriculum/model limitations.
+- Dedicated route modules now exist for the 60 standard catalogue entries; `hsc-c-acid` remains its own full implementation module. The 61 routes are wired through `portal.js`.
+- Added numeric observation trend plotting. It is displayed only when readings parse as numeric; nonnumeric result models retain the table without a misleading graph.
