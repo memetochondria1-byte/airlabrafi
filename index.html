@@ -1,94 +1,43 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0b171b">
-  <title>Faraday's Law · Interactive AR Lab</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-  </script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071719"><meta name="description" content="Protiva LABS — Bangladesh NCTB SSC and HSC interactive learning and virtual experiments.">
+<title>Protiva LABS — Interactive Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css">
 </head>
 <body>
-  <div class="lab" id="lab">
-    <video id="camera" autoplay playsinline muted></video>
-    <div class="camera-wash"></div>
-    <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-    <div id="scene" aria-label="Interactive 3D Faraday induction apparatus"></div>
-    <canvas id="hand-cursor" aria-hidden="true"></canvas>
-
-    <header class="topbar glass">
-      <a class="brand" href="#" aria-label="Faraday Lab home">
-        <span class="brand-mark">F<span>·</span></span>
-        <span class="brand-copy"><strong>FARADAY LAB</strong><small>INTERACTIVE PHYSICS</small></span>
-      </a>
-      <div class="experiment-tag"><span class="live-dot"></span> EXPERIMENT 01</div>
-      <div class="top-actions">
-        <span class="camera-state" id="camera-state"><i></i><span>Camera off</span></span>
-        <button class="icon-button" id="camera-toggle" type="button" aria-label="Enable camera" title="Enable camera">◎</button>
-        <button class="tutorial-toggle active" id="tutorial-toggle" type="button"><span>?</span> Tutorial <b id="tutorial-state">ON</b></button>
-      </div>
-    </header>
-
-    <aside class="info-panel glass">
-      <div class="eyebrow"><span class="eyebrow-line"></span> ELECTROMAGNETIC INDUCTION</div>
-      <h1>তড়িৎচৌম্বক<br><em>আবেশ</em></h1>
-      <p class="subtitle">Faraday's Law of Induction</p>
-      <div class="panel-rule"></div>
-      <div class="metric">
-        <div class="metric-heading"><span>INDUCED CURRENT</span><span class="metric-live">LIVE</span></div>
-        <div class="metric-value"><strong id="current">0.00</strong><small>mA</small></div>
-        <div class="meter-track"><span id="current-bar"></span></div>
-      </div>
-      <div class="metric metric-secondary">
-        <div class="metric-heading"><span>INDUCED EMF</span><span>ε</span></div>
-        <div class="metric-value"><strong id="emf">0.00</strong><small>mV</small></div>
-      </div>
-      <div class="direction-row"><span class="direction-dot"></span><span id="direction">No induced current</span></div>
-      <div class="formula-card">
-        <span class="formula-label">FARADAY–LENZ LAW</span>
-        <div class="formula">ε = −N <span>dΦ</span><span class="fraction-line"></span><span>dt</span></div>
-        <p>Changing magnetic flux induces an EMF that opposes the change.</p>
-      </div>
-      <div class="coil-control">
-        <div class="control-heading"><label for="turns">COIL TURNS</label><strong id="turn-label">120</strong></div>
-        <input id="turns" type="range" min="40" max="240" step="10" value="120">
-        <div class="range-labels"><span>40</span><span>240 turns</span></div>
-      </div>
-    </aside>
-
-    <div class="apparatus-label"><span class="apparatus-dot"></span> LIVE 3D APPARATUS <span class="label-divider">/</span> HAND INTERACTION</div>
-    <div class="gesture-hint glass" id="gesture-hint"><span class="gesture-icon">⌖</span><span><b>Pinch to grab</b><small>Move the magnet through the coil</small></span></div>
-
-    <section class="step-card glass" id="step-card">
-      <div class="step-top">
-        <div class="step-count" id="step-count">ধাপ ১ <span>/ ৬</span></div>
-        <div class="step-progress" id="step-progress"><i class="done"></i><i></i><i></i><i></i><i></i><i></i></div>
-        <button class="step-close" id="step-close" type="button" aria-label="Hide tutorial">×</button>
-      </div>
-      <div class="step-content">
-        <div class="step-copy"><h2 id="step-title">চুম্বকটি ধরুন</h2><p id="step-bn">আপনার বুড়ো আঙুল ও তর্জনী কাছাকাছি এনে চুম্বকটি ধরুন।</p><small id="step-en">Pinch your thumb and index finger to grab the magnet.</small></div>
-        <div class="next-step"><span>NEXT STEP</span><b id="next-title">কয়েলের ভেতরে নিন</b><small id="next-en">Move the magnet into the coil</small></div>
-      </div>
-      <div class="step-actions"><span id="gesture-status">WAITING FOR YOUR HAND</span><button id="next-step" type="button">Next step <span>→</span></button></div>
-    </section>
-
-    <div class="permission-screen" id="permission-screen">
-      <div class="permission-card glass">
-        <div class="permission-symbol">◎</div>
-        <span class="eyebrow">CAMERA-POWERED INTERACTION</span>
-        <h2>Bring the experiment<br>into your space.</h2>
-        <p>Enable your camera to control the magnet with natural hand gestures. Your video stays on this device and is never uploaded or recorded.</p>
-        <button class="primary-button" id="enable-camera" type="button">Enable camera <span>→</span></button>
-        <button class="text-button" id="continue-mouse" type="button">Continue without camera</button>
-        <small>Camera access requires permission and a secure HTTPS connection.</small>
-      </div>
-    </div>
-
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <footer class="footer-note"><span>FARADAY'S LAW · LEARN BY MOVING</span><span>VIDEO PROCESSED LOCALLY <i>●</i></span></footer>
-  </div>
-  <script type="module" src="app.js?v=20261222-camera-fix"></script>
-</body>
-</html>
+<div class="shell">
+<header class="topbar">
+ <a class="brand" href="./"><span class="brand-icon">P<span>·</span></span><span><b>protiva LABS</b><small>LEARN · EXPERIMENT · DISCOVER</small></span></a>
+ <nav class="topnav"><a href="#explore" data-bn="এক্সপ্লোর" data-en="Explore">এক্সপ্লোর</a><a href="#how" data-bn="যেভাবে কাজ করে" data-en="How it works">যেভাবে কাজ করে</a></nav>
+ <div class="top-actions"><span class="edition">NCTB · SSC + HSC</span><button id="language" class="lang-btn">EN</button></div>
+</header>
+<main>
+<section class="hero">
+ <div class="hero-copy"><div class="eyebrow"><i></i><span data-bn="বাংলাদেশ NCTB · ইন্টারঅ্যাকটিভ লার্নিং প্ল্যাটফর্ম" data-en="BANGLADESH NCTB · INTERACTIVE LEARNING PLATFORM">বাংলাদেশ NCTB · ইন্টারঅ্যাকটিভ লার্নিং প্ল্যাটফর্ম</span></div>
+ <h1 data-bn="বইয়ের পাতার বাইরে।<br><em>নিজে করে শিখুন।</em>" data-en="Beyond the textbook.<br><em>Learn by doing.</em>">বইয়ের পাতার বাইরে।<br><em>নিজে করে শিখুন।</em></h1>
+ <p data-bn="SSC ও HSC-এর বিজ্ঞান, গণিত, মানবিক ও ব্যবসায় শিক্ষার বিষয়গুলো বুঝুন interactive simulation, visual model ও guided activity দিয়ে।" data-en="Explore SSC and HSC Science, Mathematics, Humanities and Business subjects through interactive simulations, visual models and guided activities.">SSC ও HSC-এর বিজ্ঞান, গণিত, মানবিক ও ব্যবসায় শিক্ষার বিষয়গুলো বুঝুন interactive simulation, visual model ও guided activity দিয়ে।</p>
+ <div class="hero-actions"><a class="primary" href="#explore" data-bn="শুরু করুন" data-en="Explore subjects">শুরু করুন <span>↗</span></a><a class="secondary" href="faraday.html" data-bn="Faraday Lab দেখুন" data-en="Open Faraday Lab">Faraday Lab দেখুন ↗</a></div>
+ <div class="hero-stats"><div><b>SSC</b><small data-bn="৯ম–১০ম শ্রেণি" data-en="Class 9–10">৯ম–১০ম শ্রেণি</small></div><div><b>HSC</b><small data-bn="একাদশ–দ্বাদশ" data-en="Class 11–12">একাদশ–দ্বাদশ</small></div><div><b>4</b><small data-bn="শিক্ষা বিভাগ" data-en="Learning tracks">শিক্ষা বিভাগ</small></div></div>
+ </div>
+ <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="core"><span>π</span></div><div class="float-card card-a"><small>PHYSICS · LIVE MODEL</small><b>F = ma</b><i>↗</i></div><div class="float-card card-b"><small>MATHEMATICS</small><b>∫ f(x) dx</b><i>⌁</i></div><div class="float-card card-c"><small>CHEMISTRY</small><b>H₂O</b><i>◌</i></div><div class="art-caption">A BETTER WAY TO UNDERSTAND</div></div>
+</section>
+<section class="explore-section" id="explore">
+ <div class="section-heading"><div><div class="eyebrow"><i></i><span data-bn="আপনার শেখার যাত্রা" data-en="YOUR LEARNING JOURNEY">আপনার শেখার যাত্রা</span></div><h2 data-bn="বিষয় বেছে নিন" data-en="Choose a subject">বিষয় বেছে নিন</h2><p data-bn="শ্রেণি, বিভাগ ও বিষয় নির্বাচন করে অধ্যায়ভিত্তিক activity শুরু করুন।" data-en="Choose your level, group and subject to explore chapter-based activities.">শ্রেণি, বিভাগ ও বিষয় নির্বাচন করে অধ্যায়ভিত্তিক activity শুরু করুন।</p></div><div class="level-switch"><button class="level active" data-level="SSC">SSC</button><button class="level" data-level="HSC">HSC</button></div></div>
+ <div class="filters"><div class="group-tabs" id="groups"><button class="group active" data-group="All" data-bn="সব বিভাগ" data-en="All tracks">সব বিভাগ</button><button class="group" data-group="Science" data-bn="বিজ্ঞান" data-en="Science">বিজ্ঞান</button><button class="group" data-group="Humanities" data-bn="মানবিক" data-en="Humanities">মানবিক</button><button class="group" data-group="Business" data-bn="ব্যবসায় শিক্ষা" data-en="Business">ব্যবসায় শিক্ষা</button><button class="group" data-group="Common" data-bn="সবার জন্য" data-en="Common">সবার জন্য</button></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="বিষয় বা অধ্যায় খুঁজুন..." aria-label="Search subjects"></label></div>
+ <div id="subject-grid" class="subject-grid" aria-live="polite"></div>
+ <div id="empty" class="empty hidden" data-bn="কোনো বিষয় পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।" data-en="No subjects found. Try another search.">কোনো বিষয় পাওয়া যায়নি। অন্য শব্দ দিয়ে খুঁজুন।</div>
+</section>
+<section class="workspace hidden" id="workspace">
+ <div class="workspace-head"><button id="back" class="back">← <span data-bn="সব বিষয়" data-en="All subjects">সব বিষয়</span></button><div><span class="eyebrow" id="crumb">SSC · SCIENCE</span><h2 id="subject-title">Physics</h2><p id="subject-desc"></p></div><span class="activity-count" id="chapter-count"></span></div>
+ <div class="workspace-grid"><aside class="chapter-panel"><div class="panel-title"><b data-bn="অধ্যায় ও activity" data-en="Chapters & activities">অধ্যায় ও activity</b><small id="chapter-level">SSC</small></div><div id="chapter-list" class="chapter-list"></div></aside><section class="activity-panel"><div id="activity-empty" class="activity-empty"><div class="empty-icon">✳</div><h3 data-bn="একটি অধ্যায় বেছে নিন" data-en="Choose a chapter">একটি অধ্যায় বেছে নিন</h3><p data-bn="অধ্যায়ের activity নির্বাচন করলে এখানে interactive learning space খুলবে।" data-en="Select an activity to open its interactive learning space here.">অধ্যায়ের activity নির্বাচন করলে এখানে interactive learning space খুলবে।</p></div><div id="activity-view" class="hidden"></div></section></div>
+</section>
+<section class="how-section" id="how"><div class="section-heading"><div><div class="eyebrow"><i></i><span data-bn="সহজ চার ধাপ" data-en="FOUR SIMPLE STEPS">সহজ চার ধাপ</span></div><h2 data-bn="শেখা হবে হাতে-কলমে" data-en="Learning becomes hands-on">শেখা হবে হাতে-কলমে</h2></div></div><div class="how-grid"><article><b>01</b><h3 data-bn="বিষয় নির্বাচন" data-en="Choose a subject">বিষয় নির্বাচন</h3><p data-bn="SSC বা HSC এবং নিজের বিভাগ অনুযায়ী বিষয় খুঁজুন।" data-en="Select SSC or HSC and browse your group's subjects.">SSC বা HSC এবং নিজের বিভাগ অনুযায়ী বিষয় খুঁজুন।</p></article><article><b>02</b><h3 data-bn="অধ্যায় বাছাই" data-en="Pick a chapter">অধ্যায় বাছাই</h3><p data-bn="অধ্যায়ের সঙ্গে যুক্ত simulation, graph বা guided activity খুলুন।" data-en="Open a simulation, graph or guided activity linked to a chapter.">অধ্যায়ের সঙ্গে যুক্ত simulation, graph বা guided activity খুলুন।</p></article><article><b>03</b><h3 data-bn="পরিবর্তন করে দেখুন" data-en="Change and explore">পরিবর্তন করে দেখুন</h3><p data-bn="মান পরিবর্তন করুন, model চালান এবং ফলাফল পর্যবেক্ষণ করুন।" data-en="Adjust values, run the model and observe the result.">মান পরিবর্তন করুন, model চালান এবং ফলাফল পর্যবেক্ষণ করুন।</p></article><article><b>04</b><h3 data-bn="ফলাফল বুঝুন" data-en="Understand the result">ফলাফল বুঝুন</h3><p data-bn="সূত্র, graph, observation ও ব্যাখ্যা একসঙ্গে দেখুন।" data-en="Review formulas, graphs, observations and explanations together.">সূত্র, graph, observation ও ব্যাখ্যা একসঙ্গে দেখুন।</p></article></div></section>
+</main>
+<footer><a class="brand" href="./"><span class="brand-icon">P<span>·</span></span><span><b>protiva LABS</b><small>LEARN · EXPERIMENT · DISCOVER</small></span></a><p data-bn="শিক্ষার জন্য তৈরি। বাস্তব পরীক্ষাগারের বিকল্প নয়।" data-en="Made for learning. Not a replacement for a supervised physical laboratory.">শিক্ষার জন্য তৈরি। বাস্তব পরীক্ষাগারের বিকল্প নয়।</p><span>© 2026 PROTIVA LABS</span></footer>
+</div>
+<script type="module" src="portal.js"></script>
+</body></html>
