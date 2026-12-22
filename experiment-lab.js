@@ -36,7 +36,7 @@ function buildApparatus(item, group) {
   const board=(title)=>{box(group,0,.2,-.75,4.5,2.25,.12,dark);for(let i=0;i<9;i++)line(group,[[-2+i*.5,-.82,-.67],[-2+i*.5,1.2,-.67]],0x284b49);for(let i=0;i<5;i++)line(group,[[-2,-.75+i*.45,-.67],[2,-.75+i*.45,-.67]],0x284b49);addLabel(title,0,1.55,-.55);};
   let target=null,kind='apparatus',parts={};
   // Every catalogue ID gets a subject-specific apparatus, not a shared decorative primitive.
-  if(id==='ssc-p-measure'||id==='hsc-p-vernier'){
+  if(id==='ssc-p-measure'){
     kind='vernier-calipers';
     const g=new THREE.Group();group.add(g);
     // Main beam, engraved scale, fixed jaw and a genuinely sliding vernier carriage.
@@ -64,6 +64,18 @@ function buildApparatus(item, group) {
     target=slider;
     addLabel('SLIDE VERNIER CALIPER · 0.1 mm SCALE',0,1.12,0);
     parts={slider,sample,sampleBody,edge,fixedJawX:-1.54,beamStart:-1.54,beamSpan:3.0,rulerGlow};
+  }else if(id==='hsc-p-vernier'){
+    kind='hsc-vernier-cylinder';
+    const g=new THREE.Group();group.add(g);
+    box(g,0,-.48,0,4.15,.17,.34,steel);
+    for(let i=0;i<=50;i++){const x=-1.9+i*.076;box(g,x,-.31,.205,.012,i%5===0?.22:.1,.018,white);}
+    box(g,-1.62,-.01,0,.13,.88,.36,steel);box(g,-1.4,.38,0,.56,.13,.36,steel);
+    const slider=new THREE.Group();g.add(slider);
+    box(slider,0,-.01,0,.13,.88,.36,steel);box(slider,-.22,.38,0,.56,.13,.36,steel);
+    const cylinder=cyl(g,-.55,-.02,.28,.34,.34,.95,gold,64);cylinder.rotation.z=Math.PI/2;
+    const rim=ring(g,-.55,-.02,.28,.34,.025,coral);rim.rotation.y=Math.PI/2;
+    target=slider;addLabel('VERNIER CALIPER · CYLINDER DIAMETER',0,1.12,0);
+    parts={slider,cylinder,rim,beamStart:-1.4,beamSpan:2.4};
   }else if(id==='hsc-p-screw'){
     kind='micrometer-screw-gauge';
     const g=new THREE.Group();group.add(g);
@@ -78,7 +90,7 @@ function buildApparatus(item, group) {
     for(let i=0;i<30;i++){const a=i*Math.PI*2/30;const tick=box(g,.82+Math.cos(a)*.285,-.63+Math.sin(a)*.285,.02,.035,.012,.018,white);tick.rotation.z=a;}
     const anvil=box(g,-.08,-.63,0,.12,.36,.32,steel);
     const object=ball(g,.12,-.63,.12,.16,gold);
-    target=new THREE.Group();g.add(target);target.add(thimble.clone());target.position.set(.82,-.63,0);
+    target=thimble;
     addLabel('MICROMETER SCREW GAUGE',0,1.15,0);
     parts={spindle,sleeve,thimble,object,anvil};
   }else if(id==='hsc-p-spherometer'){
@@ -252,7 +264,7 @@ export function mountExperimentLab(item) {
     if(!tracking&&!dragging&&model){
       // Each practical now animates its own apparatus instead of relying on stale,
       // generic scene-kind names that did not match the current catalogue.
-      if(experimentId==='ssc-p-measure'||experimentId==='hsc-p-vernier'){
+      if(experimentId==='ssc-p-measure'){
         const length=Number(document.querySelector('#l')?.value||8);
         const width=Number(document.querySelector('#w')?.value||4);
         const height=Number(document.querySelector('#h')?.value||3);
@@ -263,6 +275,20 @@ export function mountExperimentLab(item) {
           p.sample.position.x=p.beamStart+gap*.5;
           p.sample.scale.set(Math.max(.08,gap*.82),Math.max(.25,height/3),Math.max(.25,width/4));
         }
+      }else if(experimentId==='hsc-p-vernier'){
+        const d=Number(document.querySelector('#d')?.value||2);
+        const h=Number(document.querySelector('#h')?.value||5);
+        const p=apparatus.parts;
+        if(p?.slider){const gap=(d/5)*p.beamSpan;p.slider.position.x=p.beamStart+gap;}
+        if(p?.cylinder){p.cylinder.scale.set(d/2,1,h/5);p.cylinder.position.x=-1.4+(d/5)*1.2;}
+        if(p?.rim){p.rim.scale.setScalar(d/2);}
+      }else if(experimentId==='hsc-p-screw'){
+        const d=Number(document.querySelector('#d')?.value||.5),p=apparatus.parts;
+        if(p?.object){p.object.scale.setScalar(d*.28);p.spindle.position.x=.38+d*.12;p.thimble.rotation.x=d*.18;}
+      }else if(experimentId==='hsc-p-spherometer'){
+        const d=Number(document.querySelector('#d')?.value||40),h=Number(document.querySelector('#h')?.value||3),p=apparatus.parts;
+        if(p?.screw){p.screw.position.y=.18+h*.025;p.knob.position.y=.58+h*.025;p.sphere.scale.y=.72+h*.018;}
+        if(p?.plate)p.plate.scale.setScalar(.85+d/180);
       }else if(experimentId==='hsc-p-pendulum'){
         model.rotation.z=Math.sin(phase*1.05)*(.18+drive);
       }else if(experimentId==='hsc-p-spring'){
