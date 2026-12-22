@@ -86,5 +86,5 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     scene.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});
     renderer.dispose();video.remove();cursor.remove();bar.remove();
   }
-  return{dispose,setStatus,stopCamera};
+  return{dispose,setStatus,stopCamera,startCamera};
 }
