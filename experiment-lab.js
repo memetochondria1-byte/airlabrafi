@@ -264,31 +264,29 @@ export function mountExperimentLab(item) {
     if(!tracking&&!dragging&&model){
       // Each practical now animates its own apparatus instead of relying on stale,
       // generic scene-kind names that did not match the current catalogue.
+      const p=apparatus.parts||{};
       if(experimentId==='ssc-p-measure'){
         const length=Number(document.querySelector('#l')?.value||8);
         const width=Number(document.querySelector('#w')?.value||4);
         const height=Number(document.querySelector('#h')?.value||3);
-        const p=apparatus.parts;
-        if(p?.slider){
+        if(p.slider){
           const gap=(length/20)*p.beamSpan;
           p.slider.position.x=p.beamStart+gap;
           p.sample.position.x=p.beamStart+gap*.5;
           p.sample.scale.set(Math.max(.08,gap*.82),Math.max(.25,height/3),Math.max(.25,width/4));
         }
       }else if(experimentId==='hsc-p-vernier'){
-        const d=Number(document.querySelector('#d')?.value||2);
-        const h=Number(document.querySelector('#h')?.value||5);
-        const p=apparatus.parts;
-        if(p?.slider){const gap=(d/5)*p.beamSpan;p.slider.position.x=p.beamStart+gap;}
-        if(p?.cylinder){p.cylinder.scale.set(d/2,1,h/5);p.cylinder.position.x=-1.4+(d/5)*1.2;}
-        if(p?.rim){p.rim.scale.setScalar(d/2);}
+        const d=Number(document.querySelector('#d')?.value||2),h=Number(document.querySelector('#h')?.value||5);
+        if(p.slider){const gap=(d/5)*p.beamSpan;p.slider.position.x=p.beamStart+gap;}
+        if(p.cylinder){p.cylinder.scale.set(d/2,1,h/5);p.cylinder.position.x=-1.4+(d/5)*1.2;}
+        if(p.rim)p.rim.scale.setScalar(d/2);
       }else if(experimentId==='hsc-p-screw'){
-        const d=Number(document.querySelector('#d')?.value||.5),p=apparatus.parts;
-        if(p?.object){p.object.scale.setScalar(d*.28);p.spindle.position.x=.38+d*.12;p.thimble.rotation.x=d*.18;}
+        const d=Number(document.querySelector('#d')?.value||.5);
+        if(p.object){p.object.scale.setScalar(d*.28);p.spindle.position.x=.38+d*.12;p.thimble.rotation.x=d*.18;}
       }else if(experimentId==='hsc-p-spherometer'){
-        const d=Number(document.querySelector('#d')?.value||40),h=Number(document.querySelector('#h')?.value||3),p=apparatus.parts;
-        if(p?.screw){p.screw.position.y=.18+h*.025;p.knob.position.y=.58+h*.025;p.sphere.scale.y=.72+h*.018;}
-        if(p?.plate)p.plate.scale.setScalar(.85+d/180);
+        const d=Number(document.querySelector('#d')?.value||40),h=Number(document.querySelector('#h')?.value||3);
+        if(p.screw){p.screw.position.y=.18+h*.025;p.knob.position.y=.58+h*.025;p.sphere.scale.y=.72+h*.018;}
+        if(p.plate)p.plate.scale.setScalar(.85+d/180);
       }else if(experimentId==='hsc-p-pendulum'){
         model.rotation.z=Math.sin(phase*1.05)*(.18+drive);
       }else if(experimentId==='hsc-p-spring'){
@@ -300,34 +298,43 @@ export function mountExperimentLab(item) {
       }else if(experimentId==='hsc-p-young'){
         model.scale.y=1+Math.sin(phase*.8)*(.015+drive*.05);
       }else if(experimentId.startsWith('hsc-p-ohm')||experimentId.startsWith('hsc-p-meterbridge')||experimentId.startsWith('hsc-p-pot')||experimentId.startsWith('hsc-p-diode')||experimentId.startsWith('hsc-p-logic')){
-        model.rotation.y=Math.sin(phase*.55)*.035;
+        // Electrical apparatus stays still; the changing values are shown in the live calculation panel.
       }else if(experimentId.startsWith('hsc-p-lens')){
-        model.scale.x=.28+Math.sin(phase*.6)*.012;
-      }else if(experimentId.includes('photo')){
-        model.rotation.z=Math.sin(phase*.42)*(.025+drive*.12);
-      }else if(experimentId.includes('resp')||experimentId.includes('mitosis')||experimentId.includes('cell')){
-        model.scale.setScalar(1+Math.sin(phase*.85)*(.012+drive*.045));
-      }else if(experimentId.includes('flower')){
-        model.rotation.y=Math.sin(phase*.6)*.06;
+        const focal=Number(document.querySelector('#f')?.value||15);
+        model.scale.x=THREE.MathUtils.clamp(.28+focal*.001,.28,.42);
       }else if(experimentId.includes('gas')||experimentId.includes('fermentation')){
-        model.rotation.y=Math.sin(phase*.45)*.035;
-        model.scale.y=1+Math.sin(phase*1.2)*(.008+drive*.025);
-      }else if(experimentId.includes('crystal')||experimentId.includes('redox')||experimentId.includes('conduct')){
-        model.rotation.y=phase*.12;
-      }else if(experimentId.includes('triangle')||experimentId.includes('function')||experimentId.includes('log')||experimentId.includes('trig')||experimentId.includes('prob')){
+        const particles=[];
+        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)particles.push(o);});
+        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*.38+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.material.emissive?.setHex(0x1b554a);});
+      }else if(experimentId.includes('photo')){
+        const particles=[];
+        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.13)particles.push(o);});
+        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*.28+i*.23)%1.35;o.position.y=o.userData.baseY+offset;});
+      }else if(experimentId.includes('resp')){
+        const particles=[];
+        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.15)particles.push(o);});
+        particles.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;o.position.x=o.userData.baseX+Math.sin(phase*.7+i)*.08;});
+      }else if(experimentId.includes('crystal')){
+        model.rotation.y=phase*.18;
+        model.rotation.x=Math.sin(phase*.22)*.05;
+      }else if(experimentId.includes('redox')||experimentId.includes('conduct')){
+        const ions=[];
+        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.2)ions.push(o);});
+        ions.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;o.position.x=o.userData.baseX+Math.sin(phase*.8+i*1.7)*.08;});
+      }else if(experimentId.includes('flower')){
+        const petals=[];
+        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)>.2&&(o.geometry.parameters?.radius||1)<.32)petals.push(o);});
+        petals.forEach((o,i)=>{o.rotation.z=Math.sin(phase*.35+i)*.035;});
+      }else if(experimentId==='hsc-b-mitosis'){
         model.rotation.y=Math.sin(phase*.3)*.025;
-        model.rotation.x=Math.sin(phase*.22)*.012;
+      }else if(experimentId==='hsc-b-ts'||experimentId==='hsc-b-histology'){
+        model.rotation.y=phase*.08;
+      }else if(experimentId.startsWith('ssc-hm-')){
+        // Mathematical diagrams are intentionally stable; controls change the calculated model, not a decorative wobble.
       }else if(experimentId.startsWith('ssc-a-')||experimentId.startsWith('ssc-home-')){
-        model.rotation.z=Math.sin(phase*.35)*.018;
-      }else{
-        model.rotation.y=Math.sin(phase*.32)*(.012+drive*.07);
+        // Agricultural and home-science models remain stable for inspection and direct manipulation.
       }
-      // Secondary controls modulate the movement so changing values also changes
-      // the visible model, not only the number in the result panel.
-      if(controlInputs.length>1){
-        const secondaryDrive=Math.min(.025,Math.abs(secondary)/(Math.abs(secondary)+100)*.025);
-        model.rotation.y+=Math.sin(phase*.7)*secondaryDrive;
-      }
+      // No generic idle rotation: each model moves only when its own physics/biology calls for it.
     }
     if(tracking&&tracker&&video.readyState>=2&&video.currentTime!==lastVideo){
       lastVideo=video.currentTime;
