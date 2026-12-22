@@ -124,8 +124,8 @@ function buildApparatus(item, group) {
     kind='optics';const g=new THREE.Group();group.add(g);target=g;
     box(g,0,-.95,0,4.7,.12,.5,dark);for(let i=0;i<7;i++)box(g,-2+i*.65,-.85,0,.012,.13,.025,white);
     const lens=mesh(new THREE.SphereGeometry(.68,48,32),glass,g,0,.0,0);target=lens;lens.scale.set(.28,1.05,.7);
-    for(let i=-2;i<=2;i++){line(g,[[-2.1,i*.24,.1],[0,i*.24,.1],[2.1,i*.32,.1]],0xffd16d);}
-    box(g,-1.8,.05,0,.12,1.15,.4,red);box(g,1.8,.05,0,.12,1.15,.4,blue);addLabel('CONVEX LENS · RAY DIAGRAM',0,1.15,0);
+    const rays=[];for(let i=-2;i<=2;i++)rays.push(line(g,[[-2.1,i*.24,.1],[0,i*.24,.1],[2.1,i*.32,.1]],0xffd16d));
+    const object=box(g,-1.8,.05,0,.12,1.15,.4,red),image=box(g,1.8,.05,0,.12,1.15,.4,blue);parts={lens,object,image,rays};addLabel('CONVEX LENS · RAY DIAGRAM',0,1.15,0);
   }else if(id==='hsc-c-acid'){
     kind='titration-apparatus';const g=new THREE.Group();group.add(g);target=g;stand(-1.45);box(g,-1.45,.58,0,.8,.08,.12,steel);cyl(g,-.85,0,0,.075,.075,1.55,glass);ring(g,-.85,.78,0,.09,.02,steel);rod(g,[-.85,-.8,0],[-.85,-1.12,0],.025,glass);const flask=mesh(new THREE.ConeGeometry(.43,.72,40),glass,g,.55,-.72,0);flask.rotation.z=Math.PI;addLabel('ACID BASE TITRATION',0,1.25,0);
   }else if(id==='ssc-c-molar'||id==='hsc-c-standard'||id==='hsc-c-oxalic'){
@@ -307,11 +307,33 @@ export function mountExperimentLab(item) {
         model.position.y=-.82+(.5+.5*Math.sin(phase*Math.PI*2/Math.max(1,time)))*Math.min(.8,height*.42);
       }else if(experimentId==='hsc-p-young'){
         model.scale.y=1+Math.sin(phase*.8)*(.015+drive*.05);
-      }else if(experimentId.startsWith('hsc-p-ohm')||experimentId.startsWith('hsc-p-meterbridge')||experimentId.startsWith('hsc-p-pot')||experimentId.startsWith('hsc-p-diode')||experimentId.startsWith('hsc-p-logic')){
-        // Electrical apparatus stays still; the changing values are shown in the live calculation panel.
+      }else if(experimentId==='hsc-p-ohm'){
+        const voltage=Number(document.querySelector('#v')?.value||3),current=Number(document.querySelector('#i')?.value||.3);
+        if(p.meter){p.meter.scale.set(.7+voltage/20,.7+current/3,.7);p.meter.material.emissive?.setHex(0x164f48);}
+        (p.resistors||[]).forEach((o,i)=>{o.material.emissive?.setHex(i===1?0x6a2118:0x183d39);o.scale.y=.8+current*.25;});
+      }else if(experimentId==='hsc-p-meterbridge'){
+        const length=Number(document.querySelector('#l')?.value||45);
+        if(p.balance)p.balance.position.x=-1.7+(length/100)*3.4;
+      }else if(experimentId==='hsc-p-pot'){
+        const l1=Number(document.querySelector('#l1')?.value||60),l2=Number(document.querySelector('#l2')?.value||40);
+        if(p.slider)p.slider.position.x=-1.5+(l1/100)*3;
+        if(p.second)p.second.position.x=-1.5+(l2/100)*3;
+      }else if(experimentId==='hsc-p-diode'){
+        const voltage=Number(document.querySelector('#v')?.value||.6),scale=Number(document.querySelector('#is')?.value||1);
+        if(p.diode){p.diode.material.emissive?.setHex(voltage>.5?0x155a4c:0x101d31);p.diode.scale.y=.35+voltage*.35;}
+        (p.indicators||[]).forEach((o,i)=>o.visible=i<Math.round(voltage*5));
+        if(p.output)p.output.scale.setScalar(.7+Math.min(1,voltage*scale)*.5);
+      }else if(experimentId==='hsc-p-logic'){
+        const a=Number(document.querySelector('#a')?.value||1),b=Number(document.querySelector('#b')?.value||0),gate=Number(document.querySelector('#gate')?.value||0);
+        const output=gate===0?(a&&b?1:0):gate===1?(a||b?1:0):(a&&b?0:1);
+        (p.gates||[]).forEach((o,i)=>{o.material.emissive?.setHex(i===gate?0x175f50:0x000000);});
+        if(p.output){p.output.position.y=.45+output*.42;p.output.material.color.setHex(output?0x55d6a8:0xd96662);}
       }else if(experimentId.startsWith('hsc-p-lens')){
-        const focal=Number(document.querySelector('#f')?.value||15);
-        model.scale.x=THREE.MathUtils.clamp(.28+focal*.001,.28,.42);
+        const u=Number(document.querySelector('#u')?.value||30),v=Number(document.querySelector('#v')?.value||60);
+        const focal=1/(1/u+1/v);
+        model.scale.x=THREE.MathUtils.clamp(.25+focal*.002,.25,.5);
+        if(p.object)p.object.position.x=-Math.min(2.1,u/50*2.1);
+        if(p.image)p.image.position.x=Math.min(2.1,v/50*2.1);
       }else if(experimentId.includes('gas')||experimentId.includes('fermentation')){
         const particles=p.bubbles||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)found.push(o);});return found;})();
         const amount=Number(document.querySelector('#n')?.value||20),acid=Number(document.querySelector('#a')?.value||25);
