@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const $ = s => document.querySelector(s);
 let active = null;
+let activeCleanup = null;
 
 function material(color, metalness=.18, roughness=.42, emissive=0x000000) {
   return new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:.18});
@@ -104,6 +105,7 @@ function buildApparatus(item, group) {
 }
 
 export function mountExperimentLab(item) {
+  if(activeCleanup){activeCleanup();activeCleanup=null;}
   const host=$('#lab3d'); if(!host)return;
   if(host.dataset.mounted==='yes')return;
   host.dataset.mounted='yes';
@@ -186,5 +188,10 @@ export function mountExperimentLab(item) {
   }
   cameraButton?.addEventListener('click',()=>tracking?stopCamera():startCamera());
   $('#lab3d-reset')?.addEventListener('click',()=>{group.rotation.set(0,0,0);group.position.set(0,0,0);group.scale.setScalar(1);if(apparatus?.object)apparatus.object.position.set(0,0,0);});
-  window.addEventListener('beforeunload',()=>{disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();},{once:true});
+  let cleaned=false;
+  const cleanup=()=>{if(cleaned)return;cleaned=true;disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();};
+  activeCleanup=cleanup;
+  const pageObserver=new MutationObserver(()=>{if(!host.isConnected){cleanup();pageObserver.disconnect();if(activeCleanup===cleanup)activeCleanup=null;}});
+  pageObserver.observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('beforeunload',()=>{cleanup();pageObserver.disconnect();},{once:true});
 }
