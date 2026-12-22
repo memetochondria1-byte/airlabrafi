@@ -318,7 +318,7 @@ export function mountExperimentLab(item) {
       }else if(experimentId==='ssc-p-speed'){
         const distance=Number(document.querySelector('#d')?.value||2),time=Number(document.querySelector('#t')?.value||2.5);
         model.position.x=-1+(.5+.5*Math.sin(phase*Math.PI*2/Math.max(.5,time)))*Math.min(2.2,distance/5*2.2);
-        (p.wheels||[]).forEach(w=>w.rotation.z=phase*2.2/Math.max(.5,time));
+        (p.wheels||[]).forEach(w=>{if(w.userData.baseX===undefined)w.userData.baseX=w.position.x;w.position.x=w.userData.baseX+(model.position.x+1);w.rotation.z=phase*2.2/Math.max(.5,time);});
       }else if(experimentId==='ssc-p-power'){
         const height=Number(document.querySelector('#h')?.value||1.5),time=Number(document.querySelector('#t')?.value||5);
         model.position.y=-.82+(.5+.5*Math.sin(phase*Math.PI*2/Math.max(1,time)))*Math.min(.8,height*.42);
