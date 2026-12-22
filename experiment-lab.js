@@ -127,7 +127,7 @@ function buildApparatus(item, group) {
     const rays=[];for(let i=-2;i<=2;i++)rays.push(line(g,[[-2.1,i*.24,.1],[0,i*.24,.1],[2.1,i*.32,.1]],0xffd16d));
     const object=box(g,-1.8,.05,0,.12,1.15,.4,red),image=box(g,1.8,.05,0,.12,1.15,.4,blue);parts={lens,object,image,rays};addLabel('CONVEX LENS · RAY DIAGRAM',0,1.15,0);
   }else if(id==='hsc-c-acid'){
-    kind='titration-apparatus';const g=new THREE.Group();group.add(g);target=g;stand(-1.45);box(g,-1.45,.58,0,.8,.08,.12,steel);cyl(g,-.85,0,0,.075,.075,1.55,glass);ring(g,-.85,.78,0,.09,.02,steel);rod(g,[-.85,-.8,0],[-.85,-1.12,0],.025,glass);const flask=mesh(new THREE.ConeGeometry(.43,.72,40),glass,g,.55,-.72,0);flask.rotation.z=Math.PI;addLabel('ACID BASE TITRATION',0,1.25,0);
+    kind='titration-apparatus';const g=new THREE.Group();group.add(g);target=g;stand(-1.45);box(g,-1.45,.58,0,.8,.08,.12,steel);cyl(g,-.85,0,0,.075,.075,1.55,glass);ring(g,-.85,.78,0,.09,.02,steel);rod(g,[-.85,-.8,0],[-.85,-1.12,0],.025,glass);const flask=mesh(new THREE.ConeGeometry(.43,.72,40),glass,g,.55,-.72,0);flask.rotation.z=Math.PI;const liquid=mesh(new THREE.ConeGeometry(.32,.45,32),blue,g,.55,-.76,.02);liquid.rotation.z=Math.PI;parts={flask,liquid};addLabel('ACID BASE TITRATION',0,1.25,0);
   }else if(id==='ssc-c-molar'||id==='hsc-c-standard'||id==='hsc-c-oxalic'){
     kind='solution-preparation';const g=new THREE.Group();group.add(g);target=g;box(g,-1,-.8,0,1.2,.12,.8,dark);cyl(g,-1,-.5,0,.34,.34,.12,steel);const f=mesh(new THREE.SphereGeometry(.46,32,24),glass,g,.1,-.1,0);f.scale.set(1,.9,.7);const liquid=cyl(g,.1,-.34,.02,.34,.34,.22,blue);cyl(g,.1,.48,0,.1,.1,.62,glass);ring(g,.1,.8,0,.11,.02,steel);cyl(g,1.3,-.1,0,.2,.2,1.1,glass);parts={liquid,flask:f};addLabel('VOLUMETRIC FLASK · STANDARD SOLUTION',0,1.25,0);
   }else if(id==='hsc-c-redox'){
@@ -289,7 +289,7 @@ export function mountExperimentLab(item) {
         const d=Number(document.querySelector('#d')?.value||40),h=Number(document.querySelector('#h')?.value||3);
         if(p.screw){p.screw.position.y=.18+h*.025;p.knob.position.y=.58+h*.025;p.sphere.scale.y=.72+h*.018;}
         if(p.plate)p.plate.scale.setScalar(.85+d/180);
-      }else if(experimentId==='ssc-c-molar'||experimentId==='hsc-c-standard'){
+      }else if(experimentId==='ssc-c-molar'||experimentId==='hsc-c-standard'||experimentId==='hsc-c-oxalic'){
         const volume=Number(document.querySelector(experimentId==='ssc-c-molar'?'#v':'#volume')?.value||250),p=apparatus.parts;
         if(p.liquid){const fill=THREE.MathUtils.clamp(volume/1000,.05,1);p.liquid.scale.y=fill;p.liquid.position.y=-.42+(fill*.11);}
       }else if(experimentId==='ssc-c-hydrate'){
@@ -367,7 +367,7 @@ export function mountExperimentLab(item) {
         if(p.liquid){p.liquid.material.color.setHex(dt>7?0xe88778:0x548edb);p.liquid.scale.y=.5+dt/20;}if(p.thermometer)p.thermometer.position.y=.65+dt*.035+mass*.0005;
       }else if(experimentId==='hsc-c-acid'){
         const c1=Number(document.querySelector('#c1')?.value||.1),v1=Number(document.querySelector('#v1')?.value||10),c2=Number(document.querySelector('#c2')?.value||.1),v2=Number(document.querySelector('#v2')?.value||20);
-        const ratio=(c1*v1)/Math.max(.001,c2*v2);model.rotation.z=THREE.MathUtils.clamp((ratio-1)*.15,-.2,.2);
+        const ratio=(c1*v1)/Math.max(.001,c2*v2);model.rotation.z=THREE.MathUtils.clamp((ratio-1)*.15,-.2,.2);if(p.liquid){p.liquid.scale.y=THREE.MathUtils.clamp(ratio,.2,1.5);p.liquid.material.color.setHex(ratio>1?0xe88778:0x548edb);}
       }else if(experimentId==='hsc-c-redox'){
         const n=Number(document.querySelector('#n')?.value||.1),ratio=Number(document.querySelector('#ratio')?.value||5);
         (p.electrons||[]).forEach((o,i)=>{o.position.x=-.85+((phase*.35*ratio+i*.25)%(1.7));o.visible=i<Math.max(1,Math.round(n*10));});
