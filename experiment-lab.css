@@ -1,0 +1,14 @@
+
+/* Immersive 3D experiment stage */
+.immersive-lab{position:relative;min-height:420px;border:1px solid rgba(124,228,199,.18);border-radius:18px;overflow:hidden;background:#071719;box-shadow:0 22px 70px rgba(0,0,0,.28)}
+#lab3d{position:relative;width:100%;height:clamp(360px,48vw,560px);overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#17383a,#071719 72%)}
+#lab3d canvas{display:block;width:100%;height:100%}
+.lab3d-topline{position:absolute;z-index:3;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+.lab3d-pill{border:1px solid rgba(124,228,199,.22);background:rgba(5,20,22,.78);color:#aeeedc;padding:7px 11px;border-radius:99px;font:10px 'DM Mono',monospace;letter-spacing:.8px;backdrop-filter:blur(12px)}
+.lab3d-actions{position:absolute;z-index:4;right:18px;bottom:18px;display:flex;gap:8px;flex-wrap:wrap}
+.lab3d-actions button{border:1px solid rgba(124,228,199,.28);border-radius:10px;background:rgba(7,25,27,.9);color:#dffaf1;padding:10px 14px;cursor:pointer;font:11px 'DM Mono',monospace;backdrop-filter:blur(14px)}
+.lab3d-actions button:hover{background:#17413b;border-color:#72e2ca}
+.lab-camera-feed{position:absolute;z-index:2;right:18px;top:62px;width:clamp(112px,19%,190px);aspect-ratio:4/3;object-fit:cover;border-radius:13px;border:1px solid rgba(124,228,199,.3);opacity:0;transform:scaleX(-1);transition:opacity .25s;background:#102629}
+.lab-camera-feed.is-live{opacity:.9}
+.lab3d-caption{position:absolute;left:18px;bottom:20px;z-index:2;color:#9bbdb1;font:10px 'DM Mono',monospace;letter-spacing:1px;pointer-events:none}
+@media(max-width:720px){.immersive-lab{min-height:340px}#lab3d{height:390px}.lab3d-topline{top:10px;left:10px;right:10px}.lab3d-actions{right:10px;bottom:10px}.lab3d-actions button{padding:9px 10px}.lab3d-caption{left:10px;bottom:62px}}
