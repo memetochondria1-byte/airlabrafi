@@ -21,7 +21,7 @@ function buildApparatus(item, group) {
   active=null;
   const id=(item.id||'').toLowerCase();
   const M=(color,metalness=.35,roughness=.32,transparent=false,opacity=1)=>new THREE.MeshStandardMaterial({color,metalness,roughness,transparent,opacity});
-  const steel=M(0xaebfbd,.86,.2), dark=M(0x1b292c,.55,.3), copper=M(0xc98251,.86,.22), glass=new THREE.MeshPhysicalMaterial({color:0x9ce5df,metalness:.05,roughness:.08,transmission:.82,transparent:true,opacity:.32,thickness:.3}), blue=M(0x548edb,.5,.24), red=M(0xd96662,.5,.24), green=M(0x55b77c,.2,.3), gold=M(0xd9b66e,.65,.23), white=M(0xdce6df,.12,.45);
+  const steel=M(0xaebfbd,.86,.2), dark=M(0x1b292c,.55,.3), copper=M(0xc98251,.86,.22), mint=M(0x74d8bd,.25,.28), coral=M(0xe88778,.25,.32), glass=new THREE.MeshPhysicalMaterial({color:0x9ce5df,metalness:.05,roughness:.08,transmission:.82,transparent:true,opacity:.32,thickness:.3}), blue=M(0x548edb,.5,.24), red=M(0xd96662,.5,.24), green=M(0x55b77c,.2,.3), gold=M(0xd9b66e,.65,.23), white=M(0xdce6df,.12,.45);
   const box=(p,x,y,z,w,h,d,mat=steel)=>mesh(new THREE.BoxGeometry(w,h,d),mat,p,x,y,z);
   const cyl=(p,x,y,z,r1,r2,h,mat=steel,seg=32)=>mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat,p,x,y,z);
   const ball=(p,x,y,z,r,mat=green)=>mesh(new THREE.SphereGeometry(r,32,24),mat,p,x,y,z);
