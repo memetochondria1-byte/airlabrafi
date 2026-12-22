@@ -292,9 +292,12 @@ export function mountExperimentLab(item) {
       }else if(experimentId==='hsc-p-spring'){
         model.position.y=-1.05+Math.sin(phase*1.3)*(.04+drive*.45);
       }else if(experimentId==='ssc-p-speed'){
-        model.position.x=-1+Math.sin(phase*.58)*(.35+drive*2);
+        const distance=Number(document.querySelector('#d')?.value||2),time=Number(document.querySelector('#t')?.value||2.5);
+        model.position.x=-1+(.5+.5*Math.sin(phase*Math.PI*2/Math.max(.5,time)))*Math.min(2.2,distance/5*2.2);
+        (p.wheels||[]).forEach(w=>w.rotation.z=phase*2.2/Math.max(.5,time));
       }else if(experimentId==='ssc-p-power'){
-        model.position.y=-.82+Math.sin(phase*.72)*(.04+drive*.4);
+        const height=Number(document.querySelector('#h')?.value||1.5),time=Number(document.querySelector('#t')?.value||5);
+        model.position.y=-.82+(.5+.5*Math.sin(phase*Math.PI*2/Math.max(1,time)))*Math.min(.8,height*.42);
       }else if(experimentId==='hsc-p-young'){
         model.scale.y=1+Math.sin(phase*.8)*(.015+drive*.05);
       }else if(experimentId.startsWith('hsc-p-ohm')||experimentId.startsWith('hsc-p-meterbridge')||experimentId.startsWith('hsc-p-pot')||experimentId.startsWith('hsc-p-diode')||experimentId.startsWith('hsc-p-logic')){
@@ -303,28 +306,33 @@ export function mountExperimentLab(item) {
         const focal=Number(document.querySelector('#f')?.value||15);
         model.scale.x=THREE.MathUtils.clamp(.28+focal*.001,.28,.42);
       }else if(experimentId.includes('gas')||experimentId.includes('fermentation')){
-        const particles=[];
-        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)particles.push(o);});
-        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*.38+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.material.emissive?.setHex(0x1b554a);});
+        const particles=p.bubbles||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)found.push(o);});return found;})();
+        const amount=Number(document.querySelector('#n')?.value||20),acid=Number(document.querySelector('#a')?.value||25);
+        const rate=.12+Math.min(1,Math.min(amount,acid)/60)*.65;
+        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.visible=i<Math.max(2,Math.round(Math.min(amount,acid)/6));});
       }else if(experimentId.includes('photo')){
-        const particles=[];
-        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.13)particles.push(o);});
-        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*.28+i*.23)%1.35;o.position.y=o.userData.baseY+offset;});
+        const particles=p.oxygen||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.13)found.push(o);});return found;})();
+        const light=Number(document.querySelector('#light')?.value||70),chlorophyll=Number(document.querySelector('#chlorophyll')?.value||80);
+        const rate=.08+(light/100)*(chlorophyll/100)*.55;
+        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.23)%1.35;o.position.y=o.userData.baseY+offset;o.visible=light>0&&chlorophyll>0;});
       }else if(experimentId.includes('resp')){
-        const particles=[];
-        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.15)particles.push(o);});
-        particles.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;o.position.x=o.userData.baseX+Math.sin(phase*.7+i)*.08;});
+        const particles=p.energy||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.15)found.push(o);});return found;})();
+        const speed=.35+Number(document.querySelector('#oxygen')?.value||50)/100;
+        particles.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;o.position.x=o.userData.baseX+Math.sin(phase*speed+i)*.08;});
+        (p.atp||[]).forEach((o,i)=>{o.scale.setScalar(.85+.15*(.5+.5*Math.sin(phase*1.5+i)));});
       }else if(experimentId.includes('crystal')){
+        const solubility=Number(document.querySelector('#solubility')?.value||36),solute=Number(document.querySelector('#solute')?.value||45);
+        const saturation=THREE.MathUtils.clamp(solute/Math.max(1,solubility),.5,1.8);
         model.rotation.y=phase*.18;
         model.rotation.x=Math.sin(phase*.22)*.05;
+        if(p.crystal)p.crystal.scale.setScalar(.75+saturation*.18);
       }else if(experimentId.includes('redox')||experimentId.includes('conduct')){
-        const ions=[];
-        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.2)ions.push(o);});
-        ions.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;o.position.x=o.userData.baseX+Math.sin(phase*.8+i*1.7)*.08;});
+        const ions=p.ions||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.2)found.push(o);});return found;})();
+        const ionic=Number(document.querySelector('#kind')?.value??document.querySelector('#compound')?.value??0)===0;
+        ions.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;const drift=ionic?.13:.018;o.position.x=o.userData.baseX+Math.sin(phase*(ionic?1.1:.3)+i*1.7)*drift;});
       }else if(experimentId.includes('flower')){
-        const petals=[];
-        model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)>.2&&(o.geometry.parameters?.radius||1)<.32)petals.push(o);});
-        petals.forEach((o,i)=>{o.rotation.z=Math.sin(phase*.35+i)*.035;});
+        const petals=p.petals||[];
+        petals.forEach((o,i)=>{o.scale.y=1.35+Math.sin(phase*.25+i*.4)*.025;});
       }else if(experimentId==='hsc-b-mitosis'){
         model.rotation.y=Math.sin(phase*.3)*.025;
       }else if(experimentId==='hsc-b-ts'||experimentId==='hsc-b-histology'){
