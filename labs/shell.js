@@ -1,0 +1,61 @@
+/* Faraday-inspired full-screen shell shared by every Protiva LABS experiment. */
+export function mountLabShell({item,level,subject,translate=(a)=>a}){
+  const root=document.querySelector(".faraday-experiment-shell");
+  if(!root)throw new Error("Protiva LABS shell root not found");
+  root.classList.add("protiva-lab-shell");
+  const stage=root.querySelector(".faraday-experiment-stage");
+  const info=root.querySelector(".faraday-experiment-info");
+  const controls=root.querySelector(".faraday-experiment-controls");
+  const tutorial=root.querySelector(".faraday-tutorial-strip");
+  const host=root.querySelector("#lab3d");
+  if(!stage||!info||!host)throw new Error("Required lab shell regions are missing");
+  const wash=document.createElement("div");wash.className="plab-camera-wash";wash.setAttribute("aria-hidden","true");root.prepend(wash);
+  const ambient=document.createElement("div");ambient.className="plab-ambient";ambient.setAttribute("aria-hidden","true");root.prepend(ambient);
+  const top=root.querySelector(".faraday-experiment-topbar");
+  top?.classList.add("plab-glass");
+  const tag=top?.querySelector(".faraday-experiment-name");
+  if(tag)tag.innerHTML='<span class="faraday-live-dot"></span><span>'+level+' · '+subject+' · '+item.paper+'</span>';
+  const actions=top?.querySelector(".faraday-top-actions");
+  if(actions){
+    const tutorialButton=document.createElement("button");tutorialButton.type="button";tutorialButton.id="plab-tutorial-toggle";tutorialButton.className="plab-tutorial-toggle active";tutorialButton.innerHTML='<span>?</span> Tutorial <b>ON</b>';actions.append(tutorialButton);
+    tutorialButton.addEventListener("click",()=>{const on=tutorialButton.classList.toggle("active");tutorialButton.querySelector("b").textContent=on?"ON":"OFF";if(tutorial)tutorial.hidden=!on;});
+  }
+  const hint=document.createElement("div");hint.className="plab-gesture-hint plab-glass";hint.innerHTML='<span class="plab-hint-icon">⌖</span><span><b>Pinch to grab</b><small>Drag, place or turn the highlighted apparatus</small></span>';stage.append(hint);
+  const label=document.createElement("div");label.className="plab-apparatus-label";label.innerHTML='<i></i> LIVE 3D APPARATUS <span>/</span> HAND INTERACTION';stage.append(label);
+  const stepCard=document.createElement("section");stepCard.className="plab-step-card plab-glass";stepCard.innerHTML='<div class="plab-step-top"><strong id="plab-step-count">ধাপ ১ <small>/ ৬</small></strong><div class="plab-progress">'+Array.from({length:6},()=>'<i></i>').join("")+'</div></div><div class="plab-step-main"><div><h3 id="plab-step-title">যন্ত্রাংশ শনাক্ত করুন</h3><p id="plab-step-bn">যন্ত্রের নির্দিষ্ট অংশে ক্লিক বা pinch করে কাজ শুরু করুন।</p><small id="plab-step-en">Interact with the labelled apparatus part to begin.</small></div><div class="plab-next"><span>NEXT STEP</span><b id="plab-next-title">পরবর্তী ধাপ</b><small id="plab-next-en">Continue the experiment</small></div></div><div class="plab-step-foot"><span id="plab-gesture-status">WAITING FOR YOUR ACTION</span><span>HAND · MOUSE · TOUCH</span></div>';
+  stage.append(stepCard);
+  const permission=document.createElement("div");permission.className="plab-permission";permission.id="plab-permission";permission.innerHTML='<div class="plab-permission-card plab-glass"><div class="plab-permission-symbol">◎</div><span>CAMERA-POWERED INTERACTION</span><h2>Bring the experiment<br>into your space.</h2><p>Enable hand tracking to interact naturally. Video is processed locally on this device and is not uploaded or recorded.</p><button type="button" id="plab-enable-camera">Enable camera →</button><button type="button" id="plab-continue-mouse">Continue without camera</button><small>Camera access requires permission and a secure HTTPS connection.</small></div></div>';root.append(permission);
+  const toast=document.createElement("div");toast.className="plab-toast";toast.id="plab-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");root.append(toast);
+  const infoToggle=document.createElement("button");infoToggle.className="plab-info-toggle";infoToggle.type="button";infoToggle.textContent="পরীক্ষার তথ্য";infoToggle.setAttribute("aria-expanded","false");stage.append(infoToggle);
+  infoToggle.addEventListener("click",()=>{const open=info.classList.toggle("plab-info-open");infoToggle.setAttribute("aria-expanded",String(open));});
+  const showPermission=()=>permission.classList.remove("hidden");
+  const hidePermission=()=>permission.classList.add("hidden");
+  permission.querySelector("#plab-continue-mouse").addEventListener("click",hidePermission);
+  permission.querySelector("#plab-enable-camera").addEventListener("click",()=>{root.querySelector("#lab3d-camera")?.click();hidePermission();});
+  const cameraStatus=root.querySelector("#lab3d-status");
+  if(cameraStatus){const observer=new MutationObserver(()=>{const text=cameraStatus.textContent||"";root.classList.toggle("plab-camera-live",/LIVE|TRACKED/i.test(text));const status=root.querySelector("#plab-gesture-status");if(status)status.textContent=text;});observer.observe(cameraStatus,{childList:true,subtree:true,characterData:true});root._plabObserver=observer;}
+  const steps=[
+    ["যন্ত্রাংশ শনাক্ত করুন","যন্ত্রের নির্দিষ্ট অংশে ক্লিক বা pinch করে কাজ শুরু করুন।","Identify the apparatus part"],
+    ["নিয়ন্ত্রণ অংশ ধরুন","চিহ্নিত নিয়ন্ত্রণ অংশটি pinch করে ধরুন বা ক্লিক করুন।","Grab the highlighted control"],
+    ["পরিবর্তন ঘটান","নির্দেশিত গতিতে যন্ত্রাংশ সরিয়ে পর্যবেক্ষণ করুন।","Move the part to change the experiment"],
+    ["ফলাফল পর্যবেক্ষণ করুন","পরিবর্তনের সঙ্গে পাঠ কীভাবে বদলায় লক্ষ্য করুন।","Observe the live reading"],
+    ["দ্বিতীয় action সম্পন্ন করুন","পরবর্তী যন্ত্রাংশে নির্দিষ্ট action প্রয়োগ করুন।","Complete the next apparatus action"],
+    ["পাঠ নথিভুক্ত করুন","পরীক্ষণের ফলাফল observation table-এ যোগ করুন।","Record the observation"]
+  ];
+  function setStep(index,custom={}){
+    const i=Math.max(0,Math.min(5,index)),s=steps[i];
+    root.querySelector("#plab-step-count").innerHTML='ধাপ '+(i+1)+' <small>/ ৬</small>';
+    root.querySelector("#plab-step-title").textContent=custom.title||s[0];
+    root.querySelector("#plab-step-bn").textContent=custom.bn||s[1];
+    root.querySelector("#plab-step-en").textContent=custom.en||s[2];
+    root.querySelector("#plab-next-title").textContent=custom.next||steps[Math.min(5,i+1)][0];
+    root.querySelector("#plab-next-en").textContent=custom.nextEn||steps[Math.min(5,i+1)][2];
+    root.querySelectorAll(".plab-progress i").forEach((el,n)=>el.classList.toggle("done",n<=i));
+  }
+  const stepListener=e=>{const d=e.detail||{};setStep(d.step??0,d);if(d.toast)showToast(d.toast);};
+  window.addEventListener("protiva:lab-step",stepListener);
+  function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove("show"),2200);}
+  window.addEventListener("protiva:lab-toast",e=>showToast(e.detail?.message||""));
+  setStep(0);
+  return{setStep,showToast,dispose(){window.removeEventListener("protiva:lab-step",stepListener);root._plabObserver?.disconnect();permission.remove();wash.remove();ambient.remove();hint.remove();label.remove();stepCard.remove();toast.remove();infoToggle.remove();root.classList.remove("protiva-lab-shell");}};
+}
