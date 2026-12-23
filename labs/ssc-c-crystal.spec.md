@@ -32,3 +32,13 @@ This ID has its own registered Three.js apparatus branch in `experiment-lab.js`;
 This is a simplified virtual model. It does not represent instrument calibration, measurement uncertainty, environmental variation, or a supervised practical. Verify the exact practical wording and syllabus alignment with the current NCTB/board instructions and the teacher's practical notebook before treating it as an official exam practical.
 
 **Implementation status:** source module routed; browser/camera behavior not tested.
+
+## Action-gated six-step workflow
+1. Move the solution beaker toward the cooling area.
+2. Place the seed crystal in the solution model.
+3. Start the virtual cooling stage.
+4. Move the growing crystal aside for inspection.
+5. Compare the theoretical excess solute from the selected solubility.
+6. Record the observation.
+
+Relation: excess solute = max(0, solute − solubility × solvent mass / 100). Units: g, g/100 g. The animation is conceptual and not a real crystal-preparation procedure.
