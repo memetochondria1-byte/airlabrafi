@@ -271,6 +271,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
   };
   const finishGuided=()=>{
     guidedDone=true;
+    document.querySelectorAll('[data-guided-step]').forEach(b=>b.disabled=true);
     document.querySelector('#lab-step-observe')?.click();
     document.querySelector('#controls')?.dispatchEvent(new Event('input',{bubbles:true}));
     document.querySelector('#lab-step-adjust')?.click();
