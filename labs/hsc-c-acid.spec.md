@@ -59,3 +59,14 @@ Virtual-only conceptual model. Do not reproduce this as a physical experiment wi
 - `toggleCamera()` now invokes `startCamera()` rather than returning its function reference.
 - The pilot's endpoint and overshoot indicator materials are now defined before the animation loop uses them.
 - These are source fixes only. Browser interaction, pointer mapping, fake-landmark tests, camera behavior, observation table/graph, and mobile layout remain **UNTESTED / INCOMPLETE**.
+
+
+## Action-gated workflow (23 December 2026)
+1. Select the burette stopcock.
+2. Select it again to open the virtual tap.
+3. Deliver the idealized titrant until the endpoint window.
+4. Select the tap to close it; early closure is rejected.
+5. Drag the flask to swirl the mixture.
+6. Record the observation from the shell action button.
+
+The endpoint model assumes a 1:1 monoprotic acid/base pair with both solutions at 0.10 mol/L and a 10.00 mL initial analyte volume.
