@@ -1,31 +1,11 @@
-# পুকুরে সার ও চুনের পরিমাণ ক্যালকুলেটর (Pond fertilizer and lime quantity calculator)
-
+# পুকুরে সার ও চুনের পরিমাণ ক্যালকুলেটর
 - **Catalogue ID:** `ssc-a-lime`
-- **Curriculum label:** SSC 2026 board practical
-- **Learning aim:** Explore the model and interpret its calculated output.
-- **Model relation:** `Mass = area × rate`
-
-## Virtual apparatus
-
-Dedicated ID-specific Three.js apparatus branch: `experiment-lab.js`. Dedicated route: `labs/ssc-a-lime.js`. Virtual learning model only; not a real-world procedure.
-
-## Parameters
-
-- পুকুরের ক্ষেত্রফল / Pond area: 100–10000 m²; initial 1000
-- কাল্পনিক প্রয়োগ হার / Illustrative application rate: 1–100 g/m²; initial 20
-
-## Student workflow
-
-1. Inspect and rotate the apparatus with pointer/touch; select visible components where supported. Optional hand tracking uses pinch/drag.
-2. Change a parameter and compare the 3D response with the live result.
-3. Add a reading to the observation table and repeat with another setting.
-
-## Output and reset
-
-Live output and units appear beside the model. Observation rows store parameter values and result. Reset restores the initial state; clear removes rows.
-
-## Model limitations
-
-This is a simplified learning simulation, not a supervised practical. It does not establish real-world safety, calibration, or measurement accuracy. Confirm exact syllabus wording and official practical status with current NCTB/board instructions and the teacher's notebook.
-
-**Implementation status:** source routed; browser/camera not tested.
+- **Aim:** Calculate an illustrative total mass from a user-selected pond area and application-rate input.
+- **Apparatus:** Pond-area model, measuring jar, lime sample and fertilizer sample markers.
+- **Actions:** Move the jar; identify the lime marker; change area; move the fertilizer marker; change the illustrative rate.
+- **Formula:** (M=A	imes R), converted from g to kg by dividing by 1000.
+- **Readings / units:** Area in m², selected rate in g/m², result in kg (illustrative).
+- **Result:** A user-input calculation only; it does not determine a suitable real-world treatment rate.
+- **Reset / cleanup:** Restore area=1000 m² and rate=20 g/m²; shared engine disposes scene and camera on exit.
+- **Safety / limitation:** Not instructions for applying chemicals or lime to a real pond. Board details: **যাচাই প্রয়োজন**.
+- **Status:** BUILT, UNTESTED.
