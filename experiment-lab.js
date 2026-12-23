@@ -232,9 +232,9 @@ export function mountExperimentLab(item, workflowSpec=null) {
   if(activeCleanup){activeCleanup();activeCleanup=null;}
   const host=$('#lab3d'); if(!host)return;
   host.dataset.mounted='yes';
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x071719);scene.fog=new THREE.Fog(0x071719,8,18);
+  const scene=new THREE.Scene();scene.background=null;
   const camera=new THREE.PerspectiveCamera(34,host.clientWidth/Math.max(host.clientHeight,1),.1,100);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(host.clientWidth,host.clientHeight);renderer.domElement.classList.add('lab3d-renderer');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setClearColor(0x071719,0);renderer.setSize(host.clientWidth,host.clientHeight);renderer.domElement.classList.add('lab3d-renderer');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xc9fff0,0x102426,2.0));
   const key=new THREE.DirectionalLight(0xe4fff7,3.1);key.position.set(-3.5,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.5;key.shadow.camera.far=18;scene.add(key);
   const fill=new THREE.DirectionalLight(0x8bbdff,1.25);fill.position.set(4,2,-4);scene.add(fill);
