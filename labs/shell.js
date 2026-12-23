@@ -60,7 +60,7 @@ export function mountLabShell({item,level,subject,translate=(a)=>a}){
   const stepListener=e=>{const d=e.detail||{};setStep(d.step??0,d);if(d.recordEnabled!==undefined)recordAction.disabled=!d.recordEnabled;if(d.toast)showToast(d.toast);};
   window.addEventListener("protiva:lab-step",stepListener);
   function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove("show"),2200);}
-  window.addEventListener("protiva:lab-toast",e=>showToast(e.detail?.message||""));
+  const toastListener=e=>showToast(e.detail?.message||"");\n  window.addEventListener("protiva:lab-toast",toastListener);
   setStep(0);
-  return{setStep,showToast,dispose(){window.removeEventListener("protiva:lab-step",stepListener);root._plabObserver?.disconnect();permission.remove();wash.remove();ambient.remove();hint.remove();label.remove();stepCard.remove();toast.remove();infoToggle.remove();root.classList.remove("protiva-lab-shell");}};
+  return{setStep,showToast,dispose(){window.removeEventListener("protiva:lab-step",stepListener);window.removeEventListener("protiva:lab-toast",toastListener);root._plabObserver?.disconnect();permission.remove();wash.remove();ambient.remove();hint.remove();label.remove();stepCard.remove();toast.remove();infoToggle.remove();root.classList.remove("protiva-lab-shell");}};
 }
