@@ -21,7 +21,8 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   bar.append(status,cameraButton,resetButton);host.style.position='relative';host.append(video,cursor,bar);
   const setStatus=s=>{status.textContent=s;const external=host.closest('.protiva-lab-shell')?.querySelector('#lab3d-status');if(external)external.textContent=s;};
   function pointFromLandmarks(lm){
-    const w=host.clientWidth||640,h=host.clientHeight||420,vw=video.videoWidth||w,vh=video.videoHeight||h,scale=Math.max(w/vw,h/vh),rw=vw*scale,rh=vh*scale,cropX=(rw-w)/2,cropY=(rh-h)/2;\n    const raw={x:(1-lm[8].x)*rw-cropX,y:lm[8].y*rh-cropY};
+    const w=host.clientWidth||640,h=host.clientHeight||420,vw=video.videoWidth||w,vh=video.videoHeight||h,scale=Math.max(w/vw,h/vh),rw=vw*scale,rh=vh*scale,cropX=(rw-w)/2,cropY=(rh-h)/2;
+    const raw={x:(1-lm[8].x)*rw-cropX,y:lm[8].y*rh-cropY};
     if(!smoothed)smoothed=raw;
     smoothed={x:smoothed.x*.68+raw.x*.32,y:smoothed.y*.68+raw.y*.32};
     return smoothed;
