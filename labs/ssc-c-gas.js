@@ -1,5 +1,5 @@
 /* SSC carbonate gas model: virtual component placement and observation only. */
-import { mountExperimentLab } from '../experiment-lab.js';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261223-1';
 const EXPERIMENT_ID="ssc-c-gas";
 const workflow={
  steps:[
