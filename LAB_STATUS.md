@@ -964,7 +964,7 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 - Routed catalogue experiments through the shared shell in `portal.js`; `faraday.html` remains unchanged.
 - Engine now maps mirrored hand landmarks through the same `object-fit: cover` crop as the video stage and mirrors camera state to the shell header. Existing tilt baseline, twist wrapping and camera toggle fixes were retained.
 - Browser/camera tests were not run. Do not interpret **BUILT, UNTESTED** as pointer-verified.
-- Next lab ID: `ssc-p-measure`.
+- Next lab ID: `ssc-b-resp`.
 
 
 ## Canonical status ledger — 23 December 2026
