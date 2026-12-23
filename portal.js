@@ -1,4 +1,4 @@
-import {mountLabShell} from "./labs/shell.js?v=20261223-3";
+import {mountLabShell} from "./labs/shell.js?v=20261223-4";
 const $=s=>document.querySelector(s);
 const data=[
 ["physics","Science","⚛","পদার্থবিজ্ঞান","Physics","ভৌত রাশি, গতি, বল, শক্তি, চাপ, তাপ, তরঙ্গ, আলো, বিদ্যুৎ ও চৌম্বকত্ব",["ভৌত রাশি ও পরিমাপ","গতি","বল","কাজ, ক্ষমতা ও শক্তি","পদার্থের অবস্থা ও চাপ","তাপ","তরঙ্গ ও শব্দ","আলোর প্রতিফলন","আলোর প্রতিসরণ","স্থির ও চল বিদ্যুৎ","চৌম্বক ক্রিয়া","তড়িৎচৌম্বক আবেশ","আধুনিক পদার্থবিজ্ঞান","ভেক্টর","গতিবিদ্যা","নিউটনীয় বলবিদ্যা","মহাকর্ষ","পর্যাবৃত্ত গতি","তাপগতিবিদ্যা","জ্যামিতিক ও ভৌত আলোকবিজ্ঞান","সেমিকন্ডাক্টর"]],
@@ -167,7 +167,7 @@ function openExperiment(index){
  const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
  $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
  updateTutorial();
-  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261223-3")
+  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261223-4")
     .then(m=>m.mount(item));
   labLoad.catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
