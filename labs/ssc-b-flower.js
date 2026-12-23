@@ -1,5 +1,5 @@
 /* SSC flower whorl model: independently selectable sepals, petals, stamens and carpels. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261223-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261223-7';
 const EXPERIMENT_ID="ssc-b-flower";
 const workflow={steps:[
 {type:"drag",target:"sepals.0",title:"বৃতি শনাক্ত করুন",bn:"ফুলের বাইরের সবুজ sepal-টি ধরে সরান।",en:"Grab and move one outer green sepal."},
