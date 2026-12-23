@@ -964,15 +964,15 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 - Routed catalogue experiments through the shared shell in `portal.js`; `faraday.html` remains unchanged.
 - Engine now maps mirrored hand landmarks through the same `object-fit: cover` crop as the video stage and mirrors camera state to the shell header. Existing tilt baseline, twist wrapping and camera toggle fixes were retained.
 - Browser/camera tests were not run. Do not interpret **BUILT, UNTESTED** as pointer-verified.
-- Next lab ID: `ssc-hm-trig`.
+- Next lab ID: `ssc-a-seed`.
 
 
 ## Canonical status ledger — 23 December 2026
 
 This ledger supersedes older checklist wording above. A routed wrapper or an apparatus branch alone does not count as a completed lab.
 
-- **BUILT, UNTESTED (16):** `hsc-c-acid`, `ssc-p-measure`, `ssc-p-speed`, `ssc-p-power`, `ssc-c-gas`, `ssc-c-crystal`, `ssc-c-conduct`, `ssc-c-molar`, `ssc-c-hydrate`, `ssc-b-cell`, `ssc-b-photo`, `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`.
-- **NOT STARTED (45):** `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`, `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`, `ssc-a-broiler`, `ssc-a-lime`, `ssc-home-food`, `ssc-home-measure`, `hsc-p-vernier`, `hsc-p-screw`, `hsc-p-spherometer`, `hsc-p-pendulum`, `hsc-p-young`, `hsc-p-spring`, `hsc-p-ohm`, `hsc-p-meterbridge`, `hsc-p-pot`, `hsc-p-lens`, `hsc-p-diode`, `hsc-p-logic`, `hsc-c-cation`, `hsc-c-anion`, `hsc-c-flame`, `hsc-c-crystal`, `hsc-c-calorimetry`, `hsc-c-standard`, `hsc-c-redox`, `hsc-c-oxalic`, `hsc-c-functional`, `hsc-b-mitosis`, `hsc-b-ts`, `hsc-b-flower`, `hsc-b-anaerobic`, `hsc-b-photo`, `hsc-b-specimens`, `hsc-b-mouthparts`, `hsc-b-histology`, `hsc-b-animal`, `hsc-b-skeleton`.
+- **BUILT, UNTESTED (21):** `hsc-c-acid`, `ssc-p-measure`, `ssc-p-speed`, `ssc-p-power`, `ssc-c-gas`, `ssc-c-crystal`, `ssc-c-conduct`, `ssc-c-molar`, `ssc-c-hydrate`, `ssc-b-cell`, `ssc-b-photo`, `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`, `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`.
+- **NOT STARTED (40):** `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`, `ssc-a-broiler`, `ssc-a-lime`, `ssc-home-food`, `ssc-home-measure`, `hsc-p-vernier`, `hsc-p-screw`, `hsc-p-spherometer`, `hsc-p-pendulum`, `hsc-p-young`, `hsc-p-spring`, `hsc-p-ohm`, `hsc-p-meterbridge`, `hsc-p-pot`, `hsc-p-lens`, `hsc-p-diode`, `hsc-p-logic`, `hsc-c-cation`, `hsc-c-anion`, `hsc-c-flame`, `hsc-c-crystal`, `hsc-c-calorimetry`, `hsc-c-standard`, `hsc-c-redox`, `hsc-c-oxalic`, `hsc-c-functional`, `hsc-b-mitosis`, `hsc-b-ts`, `hsc-b-flower`, `hsc-b-anaerobic`, `hsc-b-photo`, `hsc-b-specimens`, `hsc-b-mouthparts`, `hsc-b-histology`, `hsc-b-animal`, `hsc-b-skeleton`.
 - **POINTER VERIFIED: 0. FULLY VERIFIED: 0. BLOCKED: 0.** No browser tests were run in this connector-only pass.
 
 ### Batch 1 — five labs after titration
@@ -1026,3 +1026,13 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Conductivity ions and photosynthesis oxygen markers preserve student-drag positions instead of being overwritten by their animation loop.
 - Batch 2 routes now import the refreshed shared engine cache. These are source-level corrections only; browser tests remain outstanding.
 - **Resume at:** `ssc-hm-trig`.
+
+
+## Batch 4 — five additional experiment workflows
+
+- **BUILT, UNTESTED:** `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`.
+- Added unit-circle angle/projection controls, probability sample tokens and trial counter, soil fraction samples and sieve, paddy storage bins with moisture/ventilation markers, and a hypothetical feed-mix bowl/scoop/ingredient set.
+- Added five action-gated steps to each route, Bangla/English instructions, result/readings integration, reset behavior and per-lab specification files.
+- Removed stale scene statements that overwrote the newer dedicated apparatus parts; refreshed shared-engine and portal cache URLs.
+- **Testing:** no browser or camera tests were run. These five remain **BUILT, UNTESTED**.
+- **Next lab ID:** `ssc-a-seed`.
