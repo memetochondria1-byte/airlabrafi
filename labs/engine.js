@@ -7,7 +7,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   let pinch=false,lastPinch=false,lastReset=0,smoothed=null,previousAngle=null,grabAngle=null,grabTilt=null;
   const video=document.createElement('video');
   video.autoplay=true;video.playsInline=true;video.muted=true;
-  Object.assign(video.style,{position:'absolute',right:'16px',top:'58px',width:'clamp(110px,18%,170px)',aspectRatio:'4/3',objectFit:'cover',transform:'scaleX(-1)',borderRadius:'12px',border:'1px solid rgba(126,231,202,.5)',opacity:'0',zIndex:'5',background:'#102629'});
+  Object.assign(video.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',transform:'scaleX(-1)',borderRadius:'0',border:'0',opacity:'0',zIndex:'0',background:'#102629',pointerEvents:'none'});
   const cursor=document.createElement('canvas');cursor.width=host.clientWidth||640;cursor.height=host.clientHeight||420;
   Object.assign(cursor.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'7'});
   const ctx=cursor.getContext('2d');
@@ -21,7 +21,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   bar.append(status,cameraButton,resetButton);host.style.position='relative';host.append(video,cursor,bar);
   const setStatus=s=>{status.textContent=s;};
   function pointFromLandmarks(lm){
-    const raw={x:(1-lm[8].x)*host.clientWidth,y:lm[8].y*host.clientHeight};
+    const w=host.clientWidth||640,h=host.clientHeight||420,vw=video.videoWidth||w,vh=video.videoHeight||h,scale=Math.max(w/vw,h/vh),rw=vw*scale,rh=vh*scale,cropX=(rw-w)/2,cropY=(rh-h)/2;\n    const raw={x:(1-lm[8].x)*rw-cropX,y:lm[8].y*rh-cropY};
     if(!smoothed)smoothed=raw;
     smoothed={x:smoothed.x*.68+raw.x*.32,y:smoothed.y*.68+raw.y*.32};
     return smoothed;
@@ -69,7 +69,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
       const model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
       try{tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2});}
       catch(e){tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2});}
-      tracking=true;video.style.opacity='.94';cameraButton.textContent='Stop camera';setStatus('CAMERA LIVE · LOCAL HAND TRACKING');
+      tracking=true;video.style.opacity='.34';cameraButton.textContent='Stop camera';setStatus('CAMERA LIVE · LOCAL HAND TRACKING');
       const loop=()=>{if(disposed||!tracking)return;if(video.readyState>=2&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;const r=tracker.detectForVideo(video,performance.now());handleHands(r.landmarks||[]);}raf=requestAnimationFrame(loop);};loop();
     }catch(e){await stopCamera();setStatus(e.name==='NotAllowedError'?'PERMISSION DENIED · ALLOW CAMERA IN SITE SETTINGS':e.name==='NotFoundError'?'NO CAMERA FOUND':e.name==='NotReadableError'?'CAMERA BUSY IN ANOTHER APP':'TRACKER/CAMERA FAILED · '+(e.message||'CHECK LIGHT AND CONNECTION'));console.warn('Protiva LABS camera unavailable:',e);}
     finally{cameraButton.disabled=false;}
