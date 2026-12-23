@@ -986,3 +986,13 @@ This ledger supersedes older checklist wording above. A routed wrapper or an app
 All five use the shared full-screen shell and accept pointer/touch drags or hand pinch-drag. Their five ordered apparatus actions gate the sixth Record reading action. Each remains **BUILT, UNTESTED** until a browser run is completed.
 
 **Next lab ID:** `ssc-c-conduct`.
+
+
+### Batch 1 implementation record
+
+- **Branch tip before this ledger update:** `9b2ccaa3b3c0abe645ba486fb82b4f040491e08f`.
+- **Files changed in this batch:** `index.html`, `portal.js`, `experiment-lab.js`, `labs/engine.js`, `labs/shell.js`, `labs/shell.css`, `labs/hsc-c-acid.js`, `labs/hsc-c-acid.spec.md`, `labs/ssc-p-measure.js`, `labs/ssc-p-measure.spec.md`, `labs/ssc-p-speed.js`, `labs/ssc-p-speed.spec.md`, `labs/ssc-p-power.js`, `labs/ssc-p-power.spec.md`, `labs/ssc-c-gas.js`, `labs/ssc-c-gas.spec.md`, `labs/ssc-c-crystal.js`, `labs/ssc-c-crystal.spec.md`, and `LAB_STATUS.md`.
+- `faraday.html` was not modified.
+- Cache tokens were bumped so the Pages client requests the updated shell, portal and lab modules.
+- No browser session was used. All six implemented labs remain **BUILT, UNTESTED**; no test evidence is claimed.
+- **Resume at:** `ssc-c-conduct`.
