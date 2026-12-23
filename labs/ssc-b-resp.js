@@ -1,5 +1,5 @@
 /* SSC respiration model: mitochondrion, substrate/energy markers and ATP output. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261223-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261223-7';
 const EXPERIMENT_ID="ssc-b-resp";
 const workflow={steps:[
 {type:"drag",target:"mito",title:"মাইটোকন্ড্রিয়া শনাক্ত করুন",bn:"কোষীয় শ্বসনের সঙ্গে যুক্ত mitochondrion মডেলটি ধরে দেখুন।",en:"Grab the mitochondrion model associated with cellular respiration."},
