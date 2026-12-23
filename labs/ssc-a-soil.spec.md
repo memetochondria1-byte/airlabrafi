@@ -1,32 +1,11 @@
-# মাটির প্রকৃতি ও বৈশিষ্ট্য শনাক্তকরণ (Soil type and property identification)
-
+# মাটির প্রকৃতি ও বৈশিষ্ট্য শনাক্তকরণ
 - **Catalogue ID:** `ssc-a-soil`
-- **Curriculum label:** SSC 2026 board practical
-- **Learning aim:** Explore the relationship represented by this model and interpret its calculated output.
-- **Model relation:** `Sand + silt + clay = 100%`
-
-## Virtual apparatus
-
-This experiment has a dedicated ID-specific Three.js apparatus branch in `experiment-lab.js` and a pinned entry route in `labs/ssc-a-soil.js`. Virtual model only; not a physical lab procedure.
-
-## Parameters
-
-- বালির অনুপাত / Sand fraction: 0–100 %; initial 40
-- পলির অনুপাত / Silt fraction: 0–100 %; initial 40
-- কাদার অনুপাত / Clay fraction: 0–100 %; initial 20
-
-## Student workflow
-
-1. Inspect the apparatus; rotate by pointer/touch drag and select visible components where supported. Optional hand tracking uses pinch/drag.
-2. Change at least one parameter and observe how the model and live result respond.
-3. Record the reading in the observation table, then repeat with a different setting to compare.
-
-## Output and reset
-
-The lab displays a live result/unit and records parameter values with the output. Reset restores initial values and model state; clear removes observation rows.
-
-## Model limitations
-
-The simulation is simplified and does not model real measurement uncertainty or instrument calibration. Confirm the exact practical title and syllabus status against current NCTB/board guidance and the teacher's practical notebook. Activity-bank labels are not official named practicals.
-
-**Implementation status:** routed in source; browser and camera not tested.
+- **Aim:** Identify the sand, silt and clay fractions and examine a simplified soil profile.
+- **Apparatus:** Three soil-fraction samples, sieve model and layered soil profile.
+- **Actions:** Move each sample for comparison; change the sand fraction; position the sieve model.
+- **Formula:** Sand fraction + silt fraction + clay fraction = 100% for a normalized sample.
+- **Readings / units:** Each fraction in %; total fraction in %.
+- **Result:** The model reports the sum of the three selected fractions. A total other than 100% indicates the sample has not been normalized.
+- **Reset / cleanup:** Restore sand=40%, silt=40%, clay=20%; shared engine disposes the scene and camera on exit.
+- **Limitations:** Visual fractions do not determine an actual soil textural class without a validated classification reference and sample analysis. Practical detail: **যাচাই প্রয়োজন**.
+- **Status:** BUILT, UNTESTED.
