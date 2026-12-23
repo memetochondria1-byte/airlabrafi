@@ -31,3 +31,13 @@ This ID has its own registered Three.js apparatus branch in `experiment-lab.js`;
 This is a simplified virtual model. It does not represent instrument calibration, measurement uncertainty, environmental variation, or a supervised practical. Verify the exact practical wording and syllabus alignment with the current NCTB/board instructions and the teacher's practical notebook before treating it as an official exam practical.
 
 **Implementation status:** source module routed; browser/camera behavior not tested.
+
+## Action-gated six-step workflow
+1. Move the virtual carbonate sample toward the reaction flask.
+2. Position the flask below the gas tube.
+3. Start the conceptual gas animation.
+4. Place the collector beaker below the delivery tube.
+5. Compare the theoretical gas volume from the limiting-reagent model.
+6. Record the reading.
+
+Relation: limiting reagent determines the theoretical gas amount; at STP the ideal molar gas volume is taken as 22.4 L/mol in this simplified model. No real chemical handling or reaction instructions are provided.
