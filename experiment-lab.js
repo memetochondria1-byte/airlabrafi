@@ -501,10 +501,11 @@ export function mountExperimentLab(item, workflowSpec=null) {
       }else if(experimentId==='ssc-a-soil'){
         const values=['#sand','#silt','#clay'].map(sel=>Number(document.querySelector(sel)?.value||30)),layers=p.layers||[];
         layers.forEach((layer,i)=>{const ratio=values[i]/100;layer.scale.y=.45+ratio*.9;layer.position.y=[-.62,-.22,.18][i]+ratio*.12;});
-      }else if(experimentId==='ssc-a-storage'||experimentId==='ssc-a-silage'){
+      }else if(experimentId==='ssc-a-storage'){
         const moisture=Number(document.querySelector('#moisture')?.value||12),days=Number(document.querySelector('#days')?.value||30),air=Number(document.querySelector('#air')?.value||20);
         (p.bins||[]).forEach((bin,i)=>{bin.material.color.setHex(moisture>16?0x9c7450:0xaebfbd);bin.scale.y=.85+moisture/100;});
         (p.lids||[]).forEach((lid,i)=>{if(guidedTarget!==lid&&handGuidedTarget!==lid)lid.rotation.y=experimentId==='ssc-a-silage'?air/100*.5:days/180*.12;});(p.droplets||[]).forEach((o,i)=>o.visible=moisture>14&&i<Math.round((moisture-10)/2));
+       }else if(experimentId==='ssc-a-silage'){const moisture=Number(document.querySelector('#moisture')?.value||60),air=Number(document.querySelector('#air')?.value||20);(p.biomass||[]).forEach((o,i)=>{o.material.color.setHex(moisture>72?0x9a7950:0x55a36e);o.scale.y=.8+moisture/250;});(p.gas||[]).forEach((o,i)=>o.visible=i<Math.round(air/15));if(p.seal)p.seal.material.emissive?.setHex(air>55?0x5c291d:0x000000);
       }else if(experimentId==='ssc-a-seed'){
         const sample=Number(document.querySelector('#sample')?.value||1)-1;
         (p.sprouts||[]).forEach((sprout,i)=>{sprout.scale.y=.65+(i===sample?1.1:.25);});
@@ -512,8 +513,8 @@ export function mountExperimentLab(item, workflowSpec=null) {
       }else if(experimentId==='ssc-a-pond'){
         const clarity=Number(document.querySelector('#clarity')?.value||55),plankton=Number(document.querySelector('#plankton')?.value||65);
         if(p.water){p.water.material.transparent=true;p.water.material.opacity=.3+clarity/150;p.water.material.color.setHex(clarity>55?0x548edb:0x557b70);}
-        (p.plankton||[]).forEach((o,i)=>{o.visible=i<Math.round(plankton/5);o.position.y=-.25+Math.sin(phase+i)*.06;});
-        (p.fish||[]).forEach((fish,i)=>{fish.position.x=-1.4+i*.7+Math.sin(phase*.35+i)*.035;});
+        (p.plankton||[]).forEach((o,i)=>{o.visible=i<Math.round(plankton/5);if(guidedTarget!==o&&handGuidedTarget!==o)o.position.y=(o.userData.baseY??(-.25+Math.floor(i/6)*.12))+Math.sin(phase+i)*.06;});
+        (p.fish||[]).forEach((fish,i)=>{if(guidedTarget!==fish&&handGuidedTarget!==fish)fish.position.x=(fish.userData.baseX??(-1.4+i*.7))+Math.sin(phase*.35+i)*.035;});
       }else if(experimentId==='ssc-a-feed'){
         const total=Number(document.querySelector('#total')?.value||10),protein=Number(document.querySelector('#protein')?.value||25);
         (p.pellets||[]).forEach((pellet,i)=>{pellet.visible=i<Math.max(1,Math.round(total/8+protein/12));pellet.scale.setScalar(.75+protein/100);});if(p.bowl)p.bowl.material.emissive?.setHex(protein>35?0x254b37:0x000000);
