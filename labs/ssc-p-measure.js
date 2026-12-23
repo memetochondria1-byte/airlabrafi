@@ -1,5 +1,5 @@
 /* SSC slide-caliper lab: five ordered component actions plus a recorded reading. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261223-1';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261223-2';
 const EXPERIMENT_ID="ssc-p-measure";
 const workflow={
  steps:[
