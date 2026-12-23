@@ -234,7 +234,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
   host.dataset.mounted='yes';
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x071719);scene.fog=new THREE.Fog(0x071719,8,18);
   const camera=new THREE.PerspectiveCamera(34,host.clientWidth/Math.max(host.clientHeight,1),.1,100);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(host.clientWidth,host.clientHeight);renderer.domElement.classList.add('lab3d-renderer');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.32;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xc9fff0,0x102426,2.0));
   const key=new THREE.DirectionalLight(0xe4fff7,3.1);key.position.set(-3.5,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=.5;key.shadow.camera.far=18;scene.add(key);
   const fill=new THREE.DirectionalLight(0x8bbdff,1.25);fill.position.set(4,2,-4);scene.add(fill);
@@ -247,15 +247,15 @@ export function mountExperimentLab(item, workflowSpec=null) {
   camera.position.set(center.x+distance*.10,center.y+distance*.17,center.z+distance);camera.lookAt(center);
   const initialCameraPosition=camera.position.clone();
   const grid=new THREE.GridHelper(12,24,0x24564e,0x173c39);grid.position.y=-1.55;scene.add(grid);
-  let raf=0,disposed=false,lastVideo=-1,tracker=null,stream=null,tracking=false;
-  const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);
+  let raf=0,disposed=false,lastVideo=-1,tracker=null,stream=null,tracking=false,handPinchPrev=false,handGuidedTarget=null,handLastPoint=null,handMoved=0;
+  const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);\n  const handCursor=document.createElement('canvas');handCursor.className='lab3d-hand-cursor';handCursor.width=host.clientWidth||640;handCursor.height=host.clientHeight||420;host.appendChild(handCursor);const handCtx=handCursor.getContext('2d');
   const state=$('#lab3d-status');const gesture=$('#lab3d-gesture');
   const experimentId=(item.id||'').toLowerCase();
   const controlInputs=[...document.querySelectorAll('#controls input[type="range"]')];
   const readControl=(index=0)=>Number(controlInputs[index]?.value||0);
   if(state)state.textContent='CAMERA OFF · '+(item.nameEn||experimentId).toUpperCase();
   if(gesture)gesture.textContent=(apparatus.kind||'EXPERIMENT').toUpperCase()+' · DRAG TO ROTATE · PINCH TO MOVE';
-  function resize(){if(disposed)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h);}
+  function resize(){if(disposed)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h);handCursor.width=Math.max(1,w);handCursor.height=Math.max(1,h);}
   const ro=new ResizeObserver(resize);ro.observe(host);
   let dragging=false,lastX=0,lastY=0,startX=0,startY=0,zoom=1,pointerMoved=false,selectedPart=null;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -423,7 +423,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
         if(p.object)p.object.position.x=-Math.min(2.1,u/50*2.1);
         if(p.image)p.image.position.x=Math.min(2.1,v/50*2.1);
       }else if(experimentId.includes('gas')||experimentId.includes('fermentation')){
-        const particles=p.bubbles||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)found.push(o);});return found;})();
+        const particles=p.bubbles||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)found.push(o);});return found;})();\n        if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted){particles.forEach(o=>o.visible=false);}
         const amount=Number(document.querySelector('#n')?.value||document.querySelector('#glucose')?.value||20),acid=Number(document.querySelector('#a')?.value||25);
         const rate=.12+Math.min(1,Math.min(amount,acid)/60)*.65;
         particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.visible=i<Math.max(2,Math.round(Math.min(amount,acid)/6));});
@@ -449,7 +449,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
         const saturation=THREE.MathUtils.clamp(solute/Math.max(1,solubility),.5,1.8);
         model.rotation.y=phase*.18;
         model.rotation.x=Math.sin(phase*.22)*.05;
-        if(p.crystal)p.crystal.scale.setScalar(.75+saturation*.18);
+        if(p.crystal){const growth=experimentId==='ssc-c-crystal'&&scene.userData.coolingStarted?Math.min(.55,(performance.now()-scene.userData.coolingStarted)/18000):0;p.crystal.scale.setScalar(.75+saturation*.18+growth);}
       }else if(experimentId==='hsc-c-cation'||experimentId==='hsc-c-anion'){
         const selected=Number(document.querySelector('#ion')?.value||0);(p.tubes||[]).forEach((tube,i)=>{tube.sample.material.emissive?.setHex(i===selected?0x245d75:0x000000);tube.sample.scale.y=i===selected?.12:.08;});
       }else if(experimentId==='hsc-c-flame'){
@@ -575,13 +575,28 @@ export function mountExperimentLab(item, workflowSpec=null) {
         const hand=hands[0],thumb=hand[4],index=hand[8],palm=hand[9];
         const pinch=Math.hypot(thumb.x-index.x,thumb.y-index.y)<.075;
         const spread=Math.hypot(hand[8].x-hand[5].x,hand[8].y-hand[5].y)>.12;
-        const x=(palm.x-.5)*-5.2,y=(.5-palm.y)*2.8;
-        if(hands.length>=2){
+        const vw=video.videoWidth||host.clientWidth,vh=video.videoHeight||host.clientHeight,w=host.clientWidth,h=host.clientHeight,scale=Math.max(w/vw,h/vh),rw=vw*scale,rh=vh*scale,cropX=(rw-w)/2,cropY=(rh-h)/2;
+        const point={x:(1-index.x)*rw-cropX,y:index.y*rh-cropY};
+        handCtx.clearRect(0,0,handCursor.width,handCursor.height);handCtx.save();handCtx.strokeStyle=pinch?'#f0b982':'#86f0d4';handCtx.fillStyle=pinch?'rgba(240,185,130,.16)':'rgba(134,240,212,.12)';handCtx.lineWidth=2;handCtx.shadowColor=handCtx.strokeStyle;handCtx.shadowBlur=14;handCtx.beginPath();handCtx.arc(point.x,point.y,pinch?18:13,0,Math.PI*2);handCtx.fill();handCtx.stroke();handCtx.restore();
+        if(guidedSteps.length){
+          const step=guidedSteps[guidedIndex],target=step?.type==='drag'?resolvePart(step.target):null;
+          if(pinch&&!handPinchPrev){
+            handGuidedTarget=null;handLastPoint=point;handMoved=0;
+            if(target){pointer.set((point.x/Math.max(1,w))*2-1,-(point.y/Math.max(1,h))*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(group.children,true);if(hits.some(hit=>inside(target,hit.object)))handGuidedTarget=target;else toastGuided(step.error||'ভুল যন্ত্রাংশ। নির্দেশিত অংশটি ধরুন।');}
+          }else if(pinch&&handPinchPrev&&handGuidedTarget&&handLastPoint){
+            const dx=point.x-handLastPoint.x,dy=point.y-handLastPoint.y;handGuidedTarget.position.x+=dx/Math.max(1,w)*5.2;handGuidedTarget.position.y-=dy/Math.max(1,h)*3.6;handMoved+=Math.hypot(dx,dy);handLastPoint=point;
+          }else if(!pinch&&handPinchPrev&&handGuidedTarget){
+            if(handMoved>18)progressGuided();else toastGuided('অংশটি যথেষ্ট সরেনি। আবার pinch করে drag করুন।');
+            handGuidedTarget=null;handLastPoint=null;
+          }
+          if(gesture)gesture.textContent=pinch?'PINCH · MOVE THE HIGHLIGHTED PART':'HAND TRACKED · PINCH A LABELLED PART';
+        }else if(hands.length>=2){
           const p1=hands[0][9],p2=hands[1][9],span=Math.hypot(p1.x-p2.x,p1.y-p2.y);
           group.scale.setScalar(THREE.MathUtils.clamp(.8+span*1.35,.85,1.65));
           if(gesture)gesture.textContent='TWO HANDS · MOVE APART TO ZOOM';
         }else if(pinch){
           const target=apparatus?.object||group;
+          const x=(palm.x-.5)*-5.2,y=(.5-palm.y)*2.8;
           target.position.x=THREE.MathUtils.lerp(target.position.x,THREE.MathUtils.clamp(x,-2.2,2.2),.32);
           target.position.y=THREE.MathUtils.lerp(target.position.y,THREE.MathUtils.clamp(y,-.7,1.6),.32);
           if(gesture)gesture.textContent='PINCH & MOVE · GRAB THE LAB OBJECT';
@@ -590,15 +605,16 @@ export function mountExperimentLab(item, workflowSpec=null) {
           group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,(.5-palm.y)*1.4,.22);
           if(gesture)gesture.textContent='OPEN HAND · ROTATE 3D EXPERIMENT';
         }else if(gesture)gesture.textContent='HAND TRACKED · PINCH, OPEN PALM OR USE TWO HANDS';
+        handPinchPrev=pinch;
         if(state)state.textContent='CAMERA LIVE · HANDS '+hands.length+' · ON-DEVICE TRACKING';
-      }else if(gesture)gesture.textContent='SHOW YOUR HAND TO THE CAMERA';
+      }else{handCtx.clearRect(0,0,handCursor.width,handCursor.height);handPinchPrev=false;handGuidedTarget=null;handLastPoint=null;if(gesture)gesture.textContent='SHOW YOUR HAND TO THE CAMERA';}
     }
     renderer.render(scene,camera);
   }
   raf=requestAnimationFrame(animate);
   const cameraButton=$('#lab3d-camera');
   async function stopCamera(){
-    tracking=false;if(tracker){tracker.close();tracker=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;video.classList.remove('is-live');if(state)state.textContent='CAMERA OFF';if(cameraButton)cameraButton.textContent='◎ Enable camera';
+    tracking=false;if(tracker){tracker.close();tracker=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;video.classList.remove('is-live');handCtx.clearRect(0,0,handCursor.width,handCursor.height);if(state)state.textContent='CAMERA OFF';if(cameraButton)cameraButton.textContent='◎ Enable camera';
   }
   async function startCamera(){
     try{
@@ -619,7 +635,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
   cameraButton?.addEventListener('click',()=>tracking?stopCamera():startCamera());
   $('#lab3d-reset')?.addEventListener('click',()=>{group.rotation.set(0,0,0);group.position.set(0,0,0);group.scale.setScalar(1);camera.position.copy(initialCameraPosition);camera.lookAt(center);zoom=1;if(apparatus?.object){apparatus.object.position.set(0,0,0);apparatus.object.rotation.set(0,0,0);}if(gesture)gesture.textContent=(apparatus.kind||'EXPERIMENT').toUpperCase()+' · DRAG TO ROTATE · PINCH TO MOVE';});
   let cleaned=false,pageObserver=null;
-  const cleanup=()=>{if(cleaned)return;cleaned=true;disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();renderer.domElement.remove();video.remove();document.querySelectorAll('[data-guided-step]').forEach(b=>b.remove());document.querySelector('#lab3d-reset')?.removeEventListener('click',resetGuided);document.querySelector('#reset-sim')?.removeEventListener('click',resetGuided);if(pageObserver)pageObserver.disconnect();if(host.dataset)delete host.dataset.mounted;};
+  const cleanup=()=>{if(cleaned)return;cleaned=true;disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();renderer.domElement.remove();video.remove();handCursor.remove();document.querySelectorAll('[data-guided-step]').forEach(b=>b.remove());document.querySelector('#lab3d-reset')?.removeEventListener('click',resetGuided);document.querySelector('#reset-sim')?.removeEventListener('click',resetGuided);if(pageObserver)pageObserver.disconnect();if(host.dataset)delete host.dataset.mounted;};
   activeCleanup=cleanup;
   pageObserver=new MutationObserver(()=>{if(!host.isConnected){cleanup();if(activeCleanup===cleanup)activeCleanup=null;}});
   pageObserver.observe(document.body,{childList:true,subtree:true});
