@@ -7,9 +7,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function mount(item){
   const host=document.querySelector('#lab3d');if(!host)throw new Error('3D lab stage not found');
   host.innerHTML='';
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x071719);
+  const scene=new THREE.Scene();scene.background=null;
   const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,1.2,8.6);camera.lookAt(0,.25,0);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setSize(host.clientWidth,host.clientHeight);host.append(renderer.domElement);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setClearColor(0x071719,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setSize(host.clientWidth,host.clientHeight);host.append(renderer.domElement);
   scene.add(new THREE.HemisphereLight(0xd7fff2,0x14272a,2.1));
   const key=new THREE.DirectionalLight(0xffe2bd,2.4);key.position.set(-3,5,6);scene.add(key);
   const rim=new THREE.PointLight(0x54d9b4,18,12);rim.position.set(3,2,3);scene.add(rim);
