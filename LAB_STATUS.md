@@ -971,8 +971,8 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 
 This ledger supersedes older checklist wording above. A routed wrapper or an apparatus branch alone does not count as a completed lab.
 
-- **BUILT, UNTESTED (11):** `hsc-c-acid`, `ssc-p-measure`, `ssc-p-speed`, `ssc-p-power`, `ssc-c-gas`, `ssc-c-crystal`, `ssc-c-conduct`, `ssc-c-molar`, `ssc-c-hydrate`, `ssc-b-cell`, `ssc-b-photo`.
-- **NOT STARTED (50):** `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`, `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`, `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`, `ssc-a-broiler`, `ssc-a-lime`, `ssc-home-food`, `ssc-home-measure`, `hsc-p-vernier`, `hsc-p-screw`, `hsc-p-spherometer`, `hsc-p-pendulum`, `hsc-p-young`, `hsc-p-spring`, `hsc-p-ohm`, `hsc-p-meterbridge`, `hsc-p-pot`, `hsc-p-lens`, `hsc-p-diode`, `hsc-p-logic`, `hsc-c-cation`, `hsc-c-anion`, `hsc-c-flame`, `hsc-c-crystal`, `hsc-c-calorimetry`, `hsc-c-standard`, `hsc-c-redox`, `hsc-c-oxalic`, `hsc-c-functional`, `hsc-b-mitosis`, `hsc-b-ts`, `hsc-b-flower`, `hsc-b-anaerobic`, `hsc-b-photo`, `hsc-b-specimens`, `hsc-b-mouthparts`, `hsc-b-histology`, `hsc-b-animal`, `hsc-b-skeleton`.
+- **BUILT, UNTESTED (16):** `hsc-c-acid`, `ssc-p-measure`, `ssc-p-speed`, `ssc-p-power`, `ssc-c-gas`, `ssc-c-crystal`, `ssc-c-conduct`, `ssc-c-molar`, `ssc-c-hydrate`, `ssc-b-cell`, `ssc-b-photo`, `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`.
+- **NOT STARTED (45):** `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`, `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`, `ssc-a-broiler`, `ssc-a-lime`, `ssc-home-food`, `ssc-home-measure`, `hsc-p-vernier`, `hsc-p-screw`, `hsc-p-spherometer`, `hsc-p-pendulum`, `hsc-p-young`, `hsc-p-spring`, `hsc-p-ohm`, `hsc-p-meterbridge`, `hsc-p-pot`, `hsc-p-lens`, `hsc-p-diode`, `hsc-p-logic`, `hsc-c-cation`, `hsc-c-anion`, `hsc-c-flame`, `hsc-c-crystal`, `hsc-c-calorimetry`, `hsc-c-standard`, `hsc-c-redox`, `hsc-c-oxalic`, `hsc-c-functional`, `hsc-b-mitosis`, `hsc-b-ts`, `hsc-b-flower`, `hsc-b-anaerobic`, `hsc-b-photo`, `hsc-b-specimens`, `hsc-b-mouthparts`, `hsc-b-histology`, `hsc-b-animal`, `hsc-b-skeleton`.
 - **POINTER VERIFIED: 0. FULLY VERIFIED: 0. BLOCKED: 0.** No browser tests were run in this connector-only pass.
 
 ### Batch 1 — five labs after titration
@@ -985,7 +985,7 @@ This ledger supersedes older checklist wording above. A routed wrapper or an app
 
 All five use the shared full-screen shell and accept pointer/touch drags or hand pinch-drag. Their five ordered apparatus actions gate the sixth Record reading action. Each remains **BUILT, UNTESTED** until a browser run is completed.
 
-**Next lab ID:** `ssc-b-resp`.
+**Next lab ID:** `ssc-hm-trig`.
 
 
 ### Batch 1 implementation record
@@ -1006,4 +1006,14 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Corrected hydrate output to theoretical water percentage by mass (about 36.07% for CuSO₄·5H₂O), rather than reporting water mass as a percentage.
 - Refreshed portal and module cache versions. `faraday.html` was not modified.
 - **Testing:** no browser or camera tests were run through the GitHub connector. These five are **BUILT, UNTESTED**, not POINTER VERIFIED.
-- **Next lab ID:** `ssc-b-resp`.
+- **Next lab ID:** `ssc-hm-trig`.
+
+
+## Batch 3 — five additional experiment workflows
+
+- **BUILT, UNTESTED:** `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`.
+- Added dedicated apparatus interaction sequences with five action-gated steps, Bangla/English guidance, individual specifications, pointer/touch and hand interaction, and reset hooks.
+- Expanded the scene registry for respiration energy/ATP flow and interactive triangle, linear-function and logarithm graph markers.
+- Refreshed portal/module cache URLs. `faraday.html` remains unchanged.
+- **Testing:** no browser or camera tests were run. These five remain **BUILT, UNTESTED**.
+- **Next lab ID:** `ssc-hm-trig`.
