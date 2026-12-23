@@ -50,3 +50,7 @@
 .protiva-lab-shell #lab3d .lab3d-hand-cursor{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:6!important;pointer-events:none!important}
 .protiva-lab-shell #controls [data-guided-step]{display:block;width:100%;margin:8px 0;padding:10px;border:1px solid rgba(114,226,202,.25);border-radius:8px;background:rgba(114,226,202,.08);color:#b1f2df;cursor:pointer;font:11px "Hind Siliguri",sans-serif}
 .protiva-lab-shell #controls [data-guided-step]:disabled{opacity:.35;cursor:not-allowed}
+
+.protiva-lab-shell .faraday-experiment-info .faraday-experiment-controls{position:static!important;inset:auto!important;width:auto!important;max-height:none!important;overflow:visible!important;margin-top:18px!important;padding:14px 0 0!important;border:0!important;border-top:1px solid rgba(182,226,215,.15)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+.protiva-lab-shell .faraday-experiment-info .faraday-control-heading{color:#9bb3ad!important}
+@media(max-width:620px){.protiva-lab-shell .faraday-experiment-info .faraday-experiment-controls{display:block!important}}
