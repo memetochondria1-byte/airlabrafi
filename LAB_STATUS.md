@@ -965,3 +965,24 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 - Engine now maps mirrored hand landmarks through the same `object-fit: cover` crop as the video stage and mirrors camera state to the shell header. Existing tilt baseline, twist wrapping and camera toggle fixes were retained.
 - Browser/camera tests were not run. Do not interpret **BUILT, UNTESTED** as pointer-verified.
 - Next lab ID: `ssc-p-measure`.
+
+
+## Canonical status ledger — 23 December 2026
+
+This ledger supersedes older checklist wording above. A routed wrapper or an apparatus branch alone does not count as a completed lab.
+
+- **BUILT, UNTESTED (6):** `hsc-c-acid`, `ssc-p-measure`, `ssc-p-speed`, `ssc-p-power`, `ssc-c-gas`, `ssc-c-crystal`.
+- **NOT STARTED (55):** `ssc-c-conduct`, `ssc-c-molar`, `ssc-c-hydrate`, `ssc-b-cell`, `ssc-b-photo`, `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`, `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`, `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`, `ssc-a-broiler`, `ssc-a-lime`, `ssc-home-food`, `ssc-home-measure`, `hsc-p-vernier`, `hsc-p-screw`, `hsc-p-spherometer`, `hsc-p-pendulum`, `hsc-p-young`, `hsc-p-spring`, `hsc-p-ohm`, `hsc-p-meterbridge`, `hsc-p-pot`, `hsc-p-lens`, `hsc-p-diode`, `hsc-p-logic`, `hsc-c-cation`, `hsc-c-anion`, `hsc-c-flame`, `hsc-c-crystal`, `hsc-c-calorimetry`, `hsc-c-standard`, `hsc-c-redox`, `hsc-c-oxalic`, `hsc-c-functional`, `hsc-b-mitosis`, `hsc-b-ts`, `hsc-b-flower`, `hsc-b-anaerobic`, `hsc-b-photo`, `hsc-b-specimens`, `hsc-b-mouthparts`, `hsc-b-histology`, `hsc-b-animal`, `hsc-b-skeleton`.
+- **POINTER VERIFIED: 0. FULLY VERIFIED: 0. BLOCKED: 0.** No browser tests were run in this connector-only pass.
+
+### Batch 1 — five labs after titration
+
+- `ssc-p-measure`: five apparatus actions (slider, sample placement, edge alignment, jaw closure, scale lock) plus reading record.
+- `ssc-p-speed`: cart placement and travel, stopwatch start/stop, speed calculation from elapsed time and cart displacement.
+- `ssc-p-power`: load lift, stopwatch start/stop, height-based power calculation.
+- `ssc-c-gas`: virtual sample/flask/collector placement, gas animation and theoretical STP volume comparison; no real chemical procedure.
+- `ssc-c-crystal`: solution vessel and seed-crystal placement, virtual cooling, animated crystal growth and solubility comparison.
+
+All five use the shared full-screen shell and accept pointer/touch drags or hand pinch-drag. Their five ordered apparatus actions gate the sixth Record reading action. Each remains **BUILT, UNTESTED** until a browser run is completed.
+
+**Next lab ID:** `ssc-c-conduct`.
