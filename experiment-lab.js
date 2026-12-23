@@ -584,7 +584,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
         const point={x:(1-index.x)*rw-cropX,y:index.y*rh-cropY};
         handCtx.clearRect(0,0,handCursor.width,handCursor.height);handCtx.save();handCtx.strokeStyle=pinch?'#f0b982':'#86f0d4';handCtx.fillStyle=pinch?'rgba(240,185,130,.16)':'rgba(134,240,212,.12)';handCtx.lineWidth=2;handCtx.shadowColor=handCtx.strokeStyle;handCtx.shadowBlur=14;handCtx.beginPath();handCtx.arc(point.x,point.y,pinch?18:13,0,Math.PI*2);handCtx.fill();handCtx.stroke();handCtx.restore();
         if(guidedSteps.length){
-          const step=guidedSteps[guidedIndex],target=step?.type==='drag'?resolvePart(step.target):null;
+          const step=guidedSteps[guidedIndex];if(step?.minWaitMs&&performance.now()-(scene.userData.coolingStarted||0)<step.minWaitMs){toastGuided('স্ফটিক বৃদ্ধির জন্য আরও কিছুক্ষণ অপেক্ষা করুন।');handPinchPrev=pinch;continue;}const target=step?.type==='drag'?resolvePart(step.target):null;
           if(pinch&&!handPinchPrev){
             handGuidedTarget=null;handLastPoint=point;handMoved=0;
             if(target){pointer.set((point.x/Math.max(1,w))*2-1,-(point.y/Math.max(1,h))*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(group.children,true);if(hits.some(hit=>inside(target,hit.object))){handGuidedTarget=target;glowGuided(target,true);}else toastGuided(step.error||'ভুল যন্ত্রাংশ। নির্দেশিত অংশটি ধরুন।');}
