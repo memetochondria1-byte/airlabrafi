@@ -32,3 +32,13 @@ This ID has its own registered Three.js apparatus branch in `experiment-lab.js`;
 This is a simplified virtual model. It does not represent instrument calibration, measurement uncertainty, environmental variation, or a supervised practical. Verify the exact practical wording and syllabus alignment with the current NCTB/board instructions and the teacher's practical notebook before treating it as an official exam practical.
 
 **Implementation status:** source module routed; browser/camera behavior not tested.
+
+## Action-gated six-step workflow
+1. Drag the vernier slider along the beam.
+2. Drag the cuboid sample between the jaws.
+3. Drag the sample edge to present another dimension.
+4. Slide the jaw until it meets the sample.
+5. Lock the scale with the apparatus action button.
+6. Record the computed volume in the observation table.
+
+The reading relation is V = l × w × h (cm³). The three dimensions remain adjustable model inputs; this is not a calibrated physical caliper.
