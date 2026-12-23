@@ -985,7 +985,7 @@ This ledger supersedes older checklist wording above. A routed wrapper or an app
 
 All five use the shared full-screen shell and accept pointer/touch drags or hand pinch-drag. Their five ordered apparatus actions gate the sixth Record reading action. Each remains **BUILT, UNTESTED** until a browser run is completed.
 
-**Next lab ID:** `ssc-hm-trig`.
+**Next lab ID:** `ssc-a-seed`.
 
 
 ### Batch 1 implementation record
@@ -1006,7 +1006,7 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Corrected hydrate output to theoretical water percentage by mass (about 36.07% for CuSO₄·5H₂O), rather than reporting water mass as a percentage.
 - Refreshed portal and module cache versions. `faraday.html` was not modified.
 - **Testing:** no browser or camera tests were run through the GitHub connector. These five are **BUILT, UNTESTED**, not POINTER VERIFIED.
-- **Next lab ID:** `ssc-hm-trig`.
+- **Next lab ID:** `ssc-a-seed`.
 
 
 ## Batch 3 — five additional experiment workflows
@@ -1016,7 +1016,7 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Expanded the scene registry for respiration energy/ATP flow and interactive triangle, linear-function and logarithm graph markers.
 - Refreshed portal/module cache URLs. `faraday.html` remains unchanged.
 - **Testing:** no browser or camera tests were run. These five remain **BUILT, UNTESTED**.
-- **Next lab ID:** `ssc-hm-trig`.
+- **Next lab ID:** `ssc-a-seed`.
 
 
 ### Batch 3 review corrections
@@ -1036,3 +1036,11 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Removed stale scene statements that overwrote the newer dedicated apparatus parts; refreshed shared-engine and portal cache URLs.
 - **Testing:** no browser or camera tests were run. These five remain **BUILT, UNTESTED**.
 - **Next lab ID:** `ssc-a-seed`.
+
+
+### Batch 4 review notes
+
+- The dedicated trigonometry/probability and soil/storage/feed apparatus branches are now the active routes; legacy duplicate statements that overwrote the new part references were removed.
+- Batch 2 and batch 3 routes now point to the refreshed shared engine cache `20261223-7`.
+- Source review only; no browser, pointer, responsive-width or camera tests were run.
+- **Resume at:** `ssc-a-seed`.
