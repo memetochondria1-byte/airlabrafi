@@ -964,15 +964,15 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 - Routed catalogue experiments through the shared shell in `portal.js`; `faraday.html` remains unchanged.
 - Engine now maps mirrored hand landmarks through the same `object-fit: cover` crop as the video stage and mirrors camera state to the shell header. Existing tilt baseline, twist wrapping and camera toggle fixes were retained.
 - Browser/camera tests were not run. Do not interpret **BUILT, UNTESTED** as pointer-verified.
-- Next lab ID: `ssc-a-seed`.
+- Next lab ID: `ssc-a-broiler`.
 
 
 ## Canonical status ledger — 23 December 2026
 
 This ledger supersedes older checklist wording above. A routed wrapper or an apparatus branch alone does not count as a completed lab.
 
-- **BUILT, UNTESTED (21):** `hsc-c-acid`, `ssc-p-measure`, `ssc-p-speed`, `ssc-p-power`, `ssc-c-gas`, `ssc-c-crystal`, `ssc-c-conduct`, `ssc-c-molar`, `ssc-c-hydrate`, `ssc-b-cell`, `ssc-b-photo`, `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`, `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`.
-- **NOT STARTED (40):** `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`, `ssc-a-broiler`, `ssc-a-lime`, `ssc-home-food`, `ssc-home-measure`, `hsc-p-vernier`, `hsc-p-screw`, `hsc-p-spherometer`, `hsc-p-pendulum`, `hsc-p-young`, `hsc-p-spring`, `hsc-p-ohm`, `hsc-p-meterbridge`, `hsc-p-pot`, `hsc-p-lens`, `hsc-p-diode`, `hsc-p-logic`, `hsc-c-cation`, `hsc-c-anion`, `hsc-c-flame`, `hsc-c-crystal`, `hsc-c-calorimetry`, `hsc-c-standard`, `hsc-c-redox`, `hsc-c-oxalic`, `hsc-c-functional`, `hsc-b-mitosis`, `hsc-b-ts`, `hsc-b-flower`, `hsc-b-anaerobic`, `hsc-b-photo`, `hsc-b-specimens`, `hsc-b-mouthparts`, `hsc-b-histology`, `hsc-b-animal`, `hsc-b-skeleton`.
+- **BUILT, UNTESTED (26):** `hsc-c-acid`, `ssc-p-measure`, `ssc-p-speed`, `ssc-p-power`, `ssc-c-gas`, `ssc-c-crystal`, `ssc-c-conduct`, `ssc-c-molar`, `ssc-c-hydrate`, `ssc-b-cell`, `ssc-b-photo`, `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`, `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`, `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`.
+- **NOT STARTED (35):** `ssc-a-broiler`, `ssc-a-lime`, `ssc-home-food`, `ssc-home-measure`, `hsc-p-vernier`, `hsc-p-screw`, `hsc-p-spherometer`, `hsc-p-pendulum`, `hsc-p-young`, `hsc-p-spring`, `hsc-p-ohm`, `hsc-p-meterbridge`, `hsc-p-pot`, `hsc-p-lens`, `hsc-p-diode`, `hsc-p-logic`, `hsc-c-cation`, `hsc-c-anion`, `hsc-c-flame`, `hsc-c-crystal`, `hsc-c-calorimetry`, `hsc-c-standard`, `hsc-c-redox`, `hsc-c-oxalic`, `hsc-c-functional`, `hsc-b-mitosis`, `hsc-b-ts`, `hsc-b-flower`, `hsc-b-anaerobic`, `hsc-b-photo`, `hsc-b-specimens`, `hsc-b-mouthparts`, `hsc-b-histology`, `hsc-b-animal`, `hsc-b-skeleton`.
 - **POINTER VERIFIED: 0. FULLY VERIFIED: 0. BLOCKED: 0.** No browser tests were run in this connector-only pass.
 
 ### Batch 1 — five labs after titration
@@ -985,7 +985,7 @@ This ledger supersedes older checklist wording above. A routed wrapper or an app
 
 All five use the shared full-screen shell and accept pointer/touch drags or hand pinch-drag. Their five ordered apparatus actions gate the sixth Record reading action. Each remains **BUILT, UNTESTED** until a browser run is completed.
 
-**Next lab ID:** `ssc-a-seed`.
+**Next lab ID:** `ssc-a-broiler`.
 
 
 ### Batch 1 implementation record
@@ -1006,7 +1006,7 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Corrected hydrate output to theoretical water percentage by mass (about 36.07% for CuSO₄·5H₂O), rather than reporting water mass as a percentage.
 - Refreshed portal and module cache versions. `faraday.html` was not modified.
 - **Testing:** no browser or camera tests were run through the GitHub connector. These five are **BUILT, UNTESTED**, not POINTER VERIFIED.
-- **Next lab ID:** `ssc-a-seed`.
+- **Next lab ID:** `ssc-a-broiler`.
 
 
 ## Batch 3 — five additional experiment workflows
@@ -1016,7 +1016,7 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Expanded the scene registry for respiration energy/ATP flow and interactive triangle, linear-function and logarithm graph markers.
 - Refreshed portal/module cache URLs. `faraday.html` remains unchanged.
 - **Testing:** no browser or camera tests were run. These five remain **BUILT, UNTESTED**.
-- **Next lab ID:** `ssc-a-seed`.
+- **Next lab ID:** `ssc-a-broiler`.
 
 
 ### Batch 3 review corrections
@@ -1035,7 +1035,7 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Added five action-gated steps to each route, Bangla/English instructions, result/readings integration, reset behavior and per-lab specification files.
 - Removed stale scene statements that overwrote the newer dedicated apparatus parts; refreshed shared-engine and portal cache URLs.
 - **Testing:** no browser or camera tests were run. These five remain **BUILT, UNTESTED**.
-- **Next lab ID:** `ssc-a-seed`.
+- **Next lab ID:** `ssc-a-broiler`.
 
 
 ### Batch 4 review notes
@@ -1044,3 +1044,14 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Batch 2 and batch 3 routes now point to the refreshed shared engine cache `20261223-7`.
 - Source review only; no browser, pointer, responsive-width or camera tests were run.
 - **Resume at:** `ssc-a-seed`.
+
+
+## Batch 5 — five additional experiment workflows
+
+- **BUILT, UNTESTED:** `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`.
+- Added six distinct seed/plant-part samples, pond fish/plankton/feed markers, a silage silo cutaway with biomass/seal/gas markers, medicinal plant specimens with leaves/roots, and a round-timber log with cross-section and measuring tape.
+- Added five action-gated steps per lab, Bangla/English instructions, control-linked readings, reset behavior and individual specifications.
+- Separated silage dynamics from paddy storage; pond organism animations now preserve student-drag positions.
+- Refreshed portal cache and shared-engine module URLs. `faraday.html` remains unchanged.
+- **Testing:** no browser, pointer, mobile-width or camera tests were run. These five remain **BUILT, UNTESTED**.
+- **Next lab ID:** `ssc-a-broiler`.
