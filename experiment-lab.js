@@ -137,9 +137,9 @@ function buildApparatus(item, group) {
   }else if(id==='hsc-c-flame'){
     kind='flame-spectrum';const g=new THREE.Group();group.add(g);target=g;cyl(g,0,-.65,0,.4,.45,.3,dark);cyl(g,0,-.4,0,.15,.15,.25,steel);const flame=mesh(new THREE.ConeGeometry(.32,1.1,32),coral,g,0,.2,0);const spectrum=[];for(let i=0;i<5;i++)spectrum.push(line(g,[[.6+i*.18,-.3,0],[.6+i*.18,.55,0]],0xd9b66e));parts={flame,spectrum};addLabel('FLAME TEST · COLOUR MODEL',0,1.25,0);
   }else if(id==='ssc-c-gas'){
-    kind='gas-reaction-model';const g=new THREE.Group();group.add(g);target=g;flask(g,-1,.05,0);rod(g,[-1,.43,0],[-1,.95,0],.06,glass);rod(g,[-1,.95,0],[.7,.95,0],.05,glass);beaker(g,1,-.12,0,.95,.36,blue);const bubbles=[];for(let i=0;i<10;i++)bubbles.push(ball(g,-.6+(i%4)*.22,.4+Math.floor(i/4)*.18,.18,.05,white));parts={bubbles};addLabel('CARBONATE REACTION · GAS VOLUME MODEL',0,1.35,0);
+    kind='gas-reaction-model';const g=new THREE.Group();group.add(g);target=g;const reactionFlask=flask(g,-1,.05,0);rod(g,[-1,.43,0],[-1,.95,0],.06,glass);rod(g,[-1,.95,0],[.7,.95,0],.05,glass);const collectorBeaker=beaker(g,1,-.12,0,.95,.36,blue);const bubbles=[];for(let i=0;i<10;i++)bubbles.push(ball(g,-.6+(i%4)*.22,.4+Math.floor(i/4)*.18,.18,.05,white));const reagent=ball(g,-1.55,-.42,.22,.16,gold);parts={bubbles,reactionFlask,collectorBeaker,reagent};addLabel('CARBONATE REACTION · GAS VOLUME MODEL',0,1.35,0);
   }else if(id==='ssc-c-crystal'||id==='hsc-c-crystal'){
-    kind='crystal-lattice';const g=new THREE.Group();group.add(g);target=g;const lattice=[];for(let x=0;x<4;x++)for(let y=0;y<3;y++)lattice.push(ball(g,-1.05+x*.7,-.35+y*.45,0,.15,(x+y)%2?blue:mint));const crystal=mesh(new THREE.OctahedronGeometry(.55),gold,g,0,.55,.12);target=crystal;beaker(g,1.25,-.25,.15,.95,.34,blue);parts={crystal,lattice};addLabel('CRYSTAL LATTICE · SOLUBILITY MODEL',0,1.35,0);
+    kind='crystal-lattice';const g=new THREE.Group();group.add(g);target=g;const lattice=[];for(let x=0;x<4;x++)for(let y=0;y<3;y++)lattice.push(ball(g,-1.05+x*.7,-.35+y*.45,0,.15,(x+y)%2?blue:mint));const crystal=mesh(new THREE.OctahedronGeometry(.55),gold,g,0,.55,.12);target=crystal;const solutionBeaker=beaker(g,1.25,-.25,.15,.95,.34,blue);const coolingBath=box(g,1.25,-.82,.25,1.2,.12,.8,dark);parts={crystal,lattice,solutionBeaker,coolingBath};addLabel('CRYSTAL LATTICE · SOLUBILITY MODEL',0,1.35,0);
   }else if(id==='ssc-c-conduct'){
     kind='conductivity-test';const g=new THREE.Group();group.add(g);target=g;const ions=[];for(let i=0;i<2;i++){const x=i?1:-1;beaker(g,x,-.12,0,1.05,.4,i?green:blue);rod(g,[x-.13,.2,0],[x-.13,.85,0],.035,copper);rod(g,[x+.13,.2,0],[x+.13,.85,0],.035,copper);for(let j=0;j<6;j++)ions.push(ball(g,x-.18+(j%3)*.18,-.2+Math.floor(j/3)*.25,.2,.045,j%2?gold:white));}line(g,[[-1,1,0],[0,1.35,0],[1,1,0]],0xd9b66e);parts={ions};addLabel('IONIC CONDUCTIVITY · ELECTRODES',0,1.6,0);
   }else if(id==='ssc-c-hydrate'){
@@ -228,7 +228,7 @@ function buildApparatus(item, group) {
   active={kind,object:target||group,id,parts};
   return active;
 }
-export function mountExperimentLab(item) {
+export function mountExperimentLab(item, workflowSpec=null) {
   if(activeCleanup){activeCleanup();activeCleanup=null;}
   const host=$('#lab3d'); if(!host)return;
   host.dataset.mounted='yes';
@@ -259,13 +259,79 @@ export function mountExperimentLab(item) {
   const ro=new ResizeObserver(resize);ro.observe(host);
   let dragging=false,lastX=0,lastY=0,startX=0,startY=0,zoom=1,pointerMoved=false,selectedPart=null;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+  const guidedSteps=workflowSpec?.steps||[];
+  let guidedIndex=0,guidedTarget=null,guidedStart=null,guidedMoved=0,guidedDone=false;
+  const resolvePart=key=>key.split('.').reduce((value,part)=>Array.isArray(value)?value[Number(part)]:value?.[part],apparatus.parts||{});
+  const inside=(root,node)=>{for(let n=node;n;n=n.parent)if(n===root)return true;return false;};
+  const toastGuided=message=>window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message}}));
+  const emitGuided=(index,recordEnabled=false,message='')=>{
+    const step=guidedSteps[Math.min(index,guidedSteps.length-1)]||{};
+    window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:index,title:step.title,bn:step.bn,en:step.en,next:guidedSteps[index+1]?.title||'পাঠ নথিভুক্ত করুন',nextEn:guidedSteps[index+1]?.en||'Record the reading',recordEnabled,toast:message}}));
+  };
+  const finishGuided=()=>{
+    guidedDone=true;
+    document.querySelector('#lab-step-observe')?.click();
+    document.querySelector('#controls')?.dispatchEvent(new Event('input',{bubbles:true}));
+    document.querySelector('#lab-step-adjust')?.click();
+    window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:5,title:'পাঠ নথিভুক্ত করুন',bn:'সব apparatus action সম্পন্ন। এখন observation table-এ পাঠ যোগ করুন।',en:'All apparatus actions are complete. Record the observation.',next:'ফলাফল দেখুন',nextEn:'Review the observation table',recordEnabled:true,toast:'যন্ত্রের action সম্পন্ন হয়েছে। পাঠ নথিভুক্ত করুন।'}}));
+  };
+  const progressGuided=()=>{
+    guidedIndex++;guidedTarget=null;guidedStart=null;guidedMoved=0;
+    if(guidedIndex>=guidedSteps.length){finishGuided();return;}
+    emitGuided(guidedIndex,false,'সঠিক action শনাক্ত হয়েছে।');
+    document.querySelectorAll('[data-guided-step]').forEach((b,i)=>b.disabled=i!==guidedIndex);
+  };
+  const initialGuidedTransforms=new Map();
+  if(guidedSteps.length){
+    guidedSteps.forEach(step=>{if(step.target){const target=resolvePart(step.target);if(target?.position)initialGuidedTransforms.set(target,{position:target.position.clone(),rotation:target.rotation.clone(),scale:target.scale.clone()});}});
+    guidedSteps.forEach((step,i)=>{if(step.type==='button'){
+      const button=document.createElement('button');button.type='button';button.dataset.guidedStep=String(i);button.textContent=step.buttonLabel||step.title;button.disabled=i!==0;
+      button.className='faraday-reset-control';button.style.cssText='display:block;width:100%;margin:8px 0;padding:10px;border:1px solid rgba(114,226,202,.25);border-radius:8px;background:rgba(114,226,202,.08);color:#b1f2df;cursor:pointer;font:11px sans-serif';
+      button.addEventListener('click',()=>{if(guidedIndex!==i){toastGuided('আগের action সম্পন্ন করুন।');return;}if(step.onAction)step.onAction({apparatus,scene,item});progressGuided();});
+      document.querySelector('#controls')?.append(button);
+    }});
+    emitGuided(0,false,'প্রথম apparatus action করুন।');
+  }
+  const resetGuided=()=>{
+    guidedIndex=0;guidedTarget=null;guidedStart=null;guidedMoved=0;guidedDone=false;
+    initialGuidedTransforms.forEach((v,o)=>{o.position.copy(v.position);o.rotation.copy(v.rotation);o.scale.copy(v.scale);});
+    document.querySelectorAll('[data-guided-step]').forEach((b,i)=>b.disabled=i!==0);
+    const rec=document.querySelector('#lab-record-reading');if(rec)rec.disabled=true;
+    emitGuided(0,false,'পরীক্ষা শুরু অবস্থায় ফিরে গেছে।');
+  };
+  document.querySelector('#lab3d-reset')?.addEventListener('click',resetGuided);
+  document.querySelector('#reset-sim')?.addEventListener('click',resetGuided);
+  document.querySelector('#lab-record-reading')?.addEventListener('click',()=>{if(guidedDone)window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:5,title:'পাঠ নথিভুক্ত হয়েছে',bn:'পর্যবেক্ষণ সারণিতে পাঠ যোগ হয়েছে।',en:'The reading is now in the observation table.',recordEnabled:true,toast:'পাঠ নথিভুক্ত হয়েছে।'}}));});
+
   const clearSelection=()=>{if(!selectedPart)return;if(selectedPart.userData.__originalMaterial){selectedPart.material=selectedPart.userData.__originalMaterial;delete selectedPart.userData.__originalMaterial;}selectedPart=null;};
   const selectPart=(e)=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(group.children,true).filter(hit=>hit.object.isMesh&&hit.object.visible);if(!hits.length){clearSelection();return;}const chosen=hits[0].object;if(selectedPart===chosen){clearSelection();if(gesture)gesture.textContent='PART DESELECTED · DRAG TO ROTATE';return;}clearSelection();chosen.userData.__originalMaterial=chosen.material;chosen.material=Array.isArray(chosen.material)?chosen.material.map(mat=>mat.clone()):chosen.material.clone();const mats=Array.isArray(chosen.material)?chosen.material:[chosen.material];for(const mat of mats){mat.emissive?.setHex(0x176b55);}selectedPart=chosen;if(gesture)gesture.textContent='PART SELECTED · '+(chosen.name||'APPARATUS COMPONENT').toUpperCase()+' · CLICK AGAIN TO CLEAR';};
   renderer.domElement.style.cursor='grab';renderer.domElement.style.touchAction='none';
-  renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;pointerMoved=false;startX=lastX=e.clientX;startY=lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor='grabbing';});
-  renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(e.clientX-startX)>4||Math.abs(e.clientY-startY)>4)pointerMoved=true;group.rotation.y+=dx*.006;group.rotation.x=THREE.MathUtils.clamp(group.rotation.x+dy*.004,-1.05,1.05);lastX=e.clientX;lastY=e.clientY;});
-  const release=e=>{if(dragging&&!pointerMoved&&e?.type==='pointerup')selectPart(e);dragging=false;renderer.domElement.style.cursor='grab';};
-  renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointercancel',release);renderer.domElement.addEventListener('lostpointercapture',release);
+  const guidedDown=e=>{
+    dragging=true;pointerMoved=false;startX=lastX=e.clientX;startY=lastY=e.clientY;guidedTarget=null;guidedStart={x:e.clientX,y:e.clientY};guidedMoved=0;
+    renderer.domElement.setPointerCapture(e.pointerId);renderer.domElement.style.cursor='grabbing';
+    if(guidedSteps.length&&guidedSteps[guidedIndex]?.type==='drag'){
+      const step=guidedSteps[guidedIndex],target=resolvePart(step.target),rect=renderer.domElement.getBoundingClientRect();
+      pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);raycaster.setFromCamera(pointer,camera);
+      const hits=raycaster.intersectObjects(group.children,true);
+      if(target&&hits.some(hit=>inside(target,hit.object)))guidedTarget=target;
+      else toastGuided(step.error||'ভুল যন্ত্রাংশ। নির্দেশিত অংশটি drag করুন।');
+    }
+  };
+  const guidedMove=e=>{
+    if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;
+    if(Math.abs(e.clientX-startX)>4||Math.abs(e.clientY-startY)>4)pointerMoved=true;
+    if(guidedTarget){guidedTarget.position.x+=dx/Math.max(1,host.clientWidth)*5.2;guidedTarget.position.y-=dy/Math.max(1,host.clientHeight)*3.6;guidedMoved=Math.hypot(e.clientX-guidedStart.x,e.clientY-guidedStart.y);}
+    else if(!guidedSteps.length){group.rotation.y+=dx*.006;group.rotation.x=THREE.MathUtils.clamp(group.rotation.x+dy*.004,-1.05,1.05);}
+    lastX=e.clientX;lastY=e.clientY;
+  };
+  const guidedRelease=e=>{
+    if(guidedTarget&&guidedMoved>18){progressGuided();}
+    else if(guidedSteps.length&&guidedSteps[guidedIndex]?.type==='drag'&&dragging)toastGuided('অংশটি যথেষ্ট সরেনি। নির্দেশিত অংশটি ধরে সরান।');
+    else if(dragging&&!pointerMoved&&e?.type==='pointerup'&&!guidedSteps.length)selectPart(e);
+    dragging=false;guidedTarget=null;guidedStart=null;renderer.domElement.style.cursor='grab';
+  };
+  renderer.domElement.addEventListener('pointerdown',guidedDown);renderer.domElement.addEventListener('pointermove',guidedMove);
+  renderer.domElement.addEventListener('pointerup',guidedRelease);renderer.domElement.addEventListener('pointercancel',guidedRelease);renderer.domElement.addEventListener('lostpointercapture',guidedRelease);
   renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom+Math.sign(e.deltaY)*.08,.72,1.65);camera.position.copy(center).add(new THREE.Vector3(.1,.17,1).normalize().multiplyScalar(distance/zoom));camera.lookAt(center);},{passive:false});
   function animate(t){
     if(disposed)return;raf=requestAnimationFrame(animate);
@@ -552,7 +618,7 @@ export function mountExperimentLab(item) {
   cameraButton?.addEventListener('click',()=>tracking?stopCamera():startCamera());
   $('#lab3d-reset')?.addEventListener('click',()=>{group.rotation.set(0,0,0);group.position.set(0,0,0);group.scale.setScalar(1);camera.position.copy(initialCameraPosition);camera.lookAt(center);zoom=1;if(apparatus?.object){apparatus.object.position.set(0,0,0);apparatus.object.rotation.set(0,0,0);}if(gesture)gesture.textContent=(apparatus.kind||'EXPERIMENT').toUpperCase()+' · DRAG TO ROTATE · PINCH TO MOVE';});
   let cleaned=false,pageObserver=null;
-  const cleanup=()=>{if(cleaned)return;cleaned=true;disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();renderer.domElement.remove();video.remove();if(pageObserver)pageObserver.disconnect();if(host.dataset)delete host.dataset.mounted;};
+  const cleanup=()=>{if(cleaned)return;cleaned=true;disposed=true;cancelAnimationFrame(raf);ro.disconnect();stopCamera();renderer.dispose();renderer.domElement.remove();video.remove();document.querySelectorAll('[data-guided-step]').forEach(b=>b.remove());document.querySelector('#lab3d-reset')?.removeEventListener('click',resetGuided);document.querySelector('#reset-sim')?.removeEventListener('click',resetGuided);if(pageObserver)pageObserver.disconnect();if(host.dataset)delete host.dataset.mounted;};
   activeCleanup=cleanup;
   pageObserver=new MutationObserver(()=>{if(!host.isConnected){cleanup();if(activeCleanup===cleanup)activeCleanup=null;}});
   pageObserver.observe(document.body,{childList:true,subtree:true});
