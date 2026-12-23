@@ -248,7 +248,8 @@ export function mountExperimentLab(item, workflowSpec=null) {
   const initialCameraPosition=camera.position.clone();
   const grid=new THREE.GridHelper(12,24,0x24564e,0x173c39);grid.position.y=-1.55;scene.add(grid);
   let raf=0,disposed=false,lastVideo=-1,tracker=null,stream=null,tracking=false,handPinchPrev=false,handGuidedTarget=null,handLastPoint=null,handMoved=0;
-  const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);\n  const handCursor=document.createElement('canvas');handCursor.className='lab3d-hand-cursor';handCursor.width=host.clientWidth||640;handCursor.height=host.clientHeight||420;host.appendChild(handCursor);const handCtx=handCursor.getContext('2d');
+  const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);
+  const handCursor=document.createElement('canvas');handCursor.className='lab3d-hand-cursor';handCursor.width=host.clientWidth||640;handCursor.height=host.clientHeight||420;host.appendChild(handCursor);const handCtx=handCursor.getContext('2d');
   const state=$('#lab3d-status');const gesture=$('#lab3d-gesture');
   const experimentId=(item.id||'').toLowerCase();
   const controlInputs=[...document.querySelectorAll('#controls input[type="range"]')];
@@ -305,7 +306,8 @@ export function mountExperimentLab(item, workflowSpec=null) {
   document.querySelector('#reset-sim')?.addEventListener('click',resetGuided);
   document.querySelector('#lab-record-reading')?.addEventListener('click',()=>{if(guidedDone)window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:5,title:'পাঠ নথিভুক্ত হয়েছে',bn:'পর্যবেক্ষণ সারণিতে পাঠ যোগ হয়েছে।',en:'The reading is now in the observation table.',recordEnabled:true,toast:'পাঠ নথিভুক্ত হয়েছে।'}}));});
 
-  const clearSelection=()=>{if(!selectedPart)return;if(selectedPart.userData.__originalMaterial){selectedPart.material=selectedPart.userData.__originalMaterial;delete selectedPart.userData.__originalMaterial;}selectedPart=null;};\n  const glowGuided=(target,on)=>{if(!target?.traverse)return;target.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.__guideOriginal)o.userData.__guideOriginal=o.material;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of (Array.isArray(o.material)?o.material:[o.material]))m.emissive?.setHex(0x176b55);}else if(o.userData.__guideOriginal){o.material=o.userData.__guideOriginal;delete o.userData.__guideOriginal;}});};
+  const clearSelection=()=>{if(!selectedPart)return;if(selectedPart.userData.__originalMaterial){selectedPart.material=selectedPart.userData.__originalMaterial;delete selectedPart.userData.__originalMaterial;}selectedPart=null;};
+  const glowGuided=(target,on)=>{if(!target?.traverse)return;target.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.__guideOriginal)o.userData.__guideOriginal=o.material;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of (Array.isArray(o.material)?o.material:[o.material]))m.emissive?.setHex(0x176b55);}else if(o.userData.__guideOriginal){o.material=o.userData.__guideOriginal;delete o.userData.__guideOriginal;}});};
   const selectPart=(e)=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(group.children,true).filter(hit=>hit.object.isMesh&&hit.object.visible);if(!hits.length){clearSelection();return;}const chosen=hits[0].object;if(selectedPart===chosen){clearSelection();if(gesture)gesture.textContent='PART DESELECTED · DRAG TO ROTATE';return;}clearSelection();chosen.userData.__originalMaterial=chosen.material;chosen.material=Array.isArray(chosen.material)?chosen.material.map(mat=>mat.clone()):chosen.material.clone();const mats=Array.isArray(chosen.material)?chosen.material:[chosen.material];for(const mat of mats){mat.emissive?.setHex(0x176b55);}selectedPart=chosen;if(gesture)gesture.textContent='PART SELECTED · '+(chosen.name||'APPARATUS COMPONENT').toUpperCase()+' · CLICK AGAIN TO CLEAR';};
   renderer.domElement.style.cursor='grab';renderer.domElement.style.touchAction='none';
   const guidedDown=e=>{
@@ -424,10 +426,12 @@ export function mountExperimentLab(item, workflowSpec=null) {
         if(p.object)p.object.position.x=-Math.min(2.1,u/50*2.1);
         if(p.image)p.image.position.x=Math.min(2.1,v/50*2.1);
       }else if(experimentId.includes('gas')||experimentId.includes('fermentation')){
-        const particles=p.bubbles||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)found.push(o);});return found;})();\n        if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted){particles.forEach(o=>o.visible=false);}
+        const particles=p.bubbles||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)found.push(o);});return found;})();
+        if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted){particles.forEach(o=>o.visible=false);}
         const amount=Number(document.querySelector('#n')?.value||document.querySelector('#glucose')?.value||20),acid=Number(document.querySelector('#a')?.value||25);
         const rate=.12+Math.min(1,Math.min(amount,acid)/60)*.65;
-        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.visible=i<Math.max(2,Math.round(Math.min(amount,acid)/6));});if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted)particles.forEach(o=>o.visible=false);\n        if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted)particles.forEach(o=>o.visible=false);
+        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.visible=i<Math.max(2,Math.round(Math.min(amount,acid)/6));});if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted)particles.forEach(o=>o.visible=false);
+        if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted)particles.forEach(o=>o.visible=false);
       }else if(experimentId==='ssc-b-cell'){
         const selected=Number(document.querySelector('#cell')?.value||0);
         if(p.cell){p.cell.material.color.setHex(selected===0?0x55b77c:0x548edb);p.cell.scale.set(1.35,selected===0?.78:.65,.58);}
