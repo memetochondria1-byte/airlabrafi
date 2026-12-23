@@ -1,31 +1,12 @@
-# গোল কাঠের আয়তন নির্ণয় (Round timber volume calculation)
-
+# গোল কাঠের আয়তন নির্ণয়
 - **Catalogue ID:** `ssc-a-timber`
-- **Curriculum label:** SSC 2026 board practical
-- **Learning aim:** Explore the model and interpret its calculated output.
-- **Model relation:** `V = πr²L`
-
-## Virtual apparatus
-
-Dedicated ID-specific Three.js apparatus branch: `experiment-lab.js`. Dedicated route: `labs/ssc-a-timber.js`. Virtual learning model only; not a real-world procedure.
-
-## Parameters
-
-- ব্যাস / Diameter: 5–80 cm; initial 30
-- দৈর্ঘ্য / Length: 50–500 cm; initial 200
-
-## Student workflow
-
-1. Inspect and rotate the apparatus with pointer/touch; select visible components where supported. Optional hand tracking uses pinch/drag.
-2. Change a parameter and compare the 3D response with the live result.
-3. Add a reading to the observation table and repeat with another setting.
-
-## Output and reset
-
-Live output and units appear beside the model. Observation rows store parameter values and result. Reset restores the initial state; clear removes rows.
-
-## Model limitations
-
-This is a simplified learning simulation, not a supervised practical. It does not establish real-world safety, calibration, or measurement accuracy. Confirm exact syllabus wording and official practical status with current NCTB/board instructions and the teacher's notebook.
-
-**Implementation status:** source routed; browser/camera not tested.
+- **Aim:** Estimate the volume of round timber by modelling it as a cylinder.
+- **Apparatus:** Cylindrical log, cross-section disc, diameter/length tape and growth-ring markers.
+- **Actions:** Move the log; position the tape; vary diameter; inspect a growth ring; vary length.
+- **Formula:** (V=pi r^2L=pi(d/2)^2L).
+- **Unit conversion:** Diameter and length controls are in cm; result is converted to m³.
+- **Readings / units:** Diameter in cm, length in cm, volume in m³.
+- **Result:** Idealized cylindrical volume; irregular taper and bark are not included.
+- **Reset / cleanup:** Restore diameter=30 cm and length=200 cm; shared engine disposes scene and camera on exit.
+- **Limitations:** Geometric estimate only. Exact board measurement method: **যাচাই প্রয়োজন**.
+- **Status:** BUILT, UNTESTED.
