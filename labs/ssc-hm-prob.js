@@ -1,13 +1,11 @@
-/* Dedicated entry module for ssc-hm-prob.
- * Apparatus geometry and experiment-specific motion are registered in experiment-lab.js.
- * This file pins the route to one catalogue ID so unrelated experiments cannot be mounted here.
- */
-import { mountExperimentLab } from '../experiment-lab.js';
-
-const EXPERIMENT_ID = "ssc-hm-prob";
-export function mount(item) {
-  if (!item || item.id !== EXPERIMENT_ID) {
-    throw new Error('Experiment route mismatch: expected ' + EXPERIMENT_ID);
-  }
-  return mountExperimentLab(item);
-}
+/* SSC probability simulation: sample tokens, outcome bins and a binomial distribution. */
+import { mountExperimentLab } from '../experiment-lab.js?v=20261223-7';
+const EXPERIMENT_ID="ssc-hm-prob";
+const workflow={steps:[
+{type:"drag",target:"tokens.0",title:"প্রথম নমুনা ফল সরান",bn:"একটি sample token tray থেকে outcome area-তে সরান।",en:"Move one sample token from the tray into the outcome area."},
+{type:"drag",target:"tokens.1",title:"দ্বিতীয় নমুনা ফল সরান",bn:"দ্বিতীয় token-টি অন্য outcome bin-এর দিকে সরান।",en:"Move a second token toward the other outcome bin."},
+{type:"button",title:"একটি trial চালান",bn:"তাত্ত্বিক সম্ভাবনা অনুযায়ী একটি শিক্ষামূলক trial চালিয়ে observed ratio দেখুন।",en:"Run one learning trial using the theoretical probability and inspect the observed ratio.",buttonLabel:"একটি trial চালান",onAction:({scene})=>{const n=(scene.userData.trials||0)+1,p=Number(document.querySelector('#success').value)/Math.max(1,Number(document.querySelector('#total').value)),seed=(n*9301+49297)%233280,hit=seed/233280<p;scene.userData.trials=n;scene.userData.successes=(scene.userData.successes||0)+(hit?1:0);const result=document.querySelector('#result'),unit=document.querySelector('#unit');if(result)result.textContent=(scene.userData.successes/n).toFixed(3);if(unit)unit.textContent="observed probability · "+n+" trials";}},
+{type:"drag",target:"tokens.2",title:"আরেকটি নমুনা ফল সরান",bn:"আরেকটি token সরিয়ে sample space-এর ফলগুলো পর্যবেক্ষণ করুন।",en:"Move another token and inspect the sample-space outcomes."},
+{type:"button",title:"তাত্ত্বিক সম্ভাবনা বদলান",bn:"অনুকূল ফলের সংখ্যা বাড়িয়ে তাত্ত্বিক সম্ভাবনা ও distribution তুলনা করুন।",en:"Increase favourable outcomes and compare theoretical probability with the distribution.",buttonLabel:"অনুকূল ফল +১",onAction:()=>{const el=document.querySelector('#success'),total=Number(document.querySelector('#total').value);if(el){el.value=String(Math.min(total,Number(el.value)+1));el.dispatchEvent(new Event('input',{bubbles:true}));}}}
+],reset:({scene})=>{scene.userData.trials=0;scene.userData.successes=0;}};
+export function mount(item){if(!item||item.id!==EXPERIMENT_ID)throw new Error("Experiment route mismatch: "+EXPERIMENT_ID);return mountExperimentLab(item,workflow);}
