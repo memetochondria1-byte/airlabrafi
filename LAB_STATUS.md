@@ -955,3 +955,13 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 - Added/retained per-experiment specification documents at `labs/<id>.spec.md` for the 61 catalogue entries, recording each title, model relation, parameter ranges, learning workflow, output/reset behavior, and curriculum/model limitations.
 - Dedicated route modules now exist for the 60 standard catalogue entries; `hsc-c-acid` remains its own full implementation module. The 61 routes are wired through `portal.js`.
 - Added numeric observation trend plotting. It is displayed only when readings parse as numeric; nonnumeric result models retain the table without a misleading graph.
+
+
+## 23 December 2026 — shared shell and titration action flow
+
+- `hsc-c-acid` is **BUILT, UNTESTED**: six ordered apparatus actions (identify stopcock, open, deliver to endpoint, close, swirl flask, record reading), early-close rejection, overshoot warning, reset, result and observation-table integration.
+- Added `labs/shell.js` and `labs/shell.css`: full-screen Faraday-inspired stage, mirrored full-stage camera layer, glass header, tutorial toggle, permission overlay, mobile collapsible information panel, six-step card, progress, gesture status, toast and observation drawer.
+- Routed catalogue experiments through the shared shell in `portal.js`; `faraday.html` remains unchanged.
+- Engine now maps mirrored hand landmarks through the same `object-fit: cover` crop as the video stage and mirrors camera state to the shell header. Existing tilt baseline, twist wrapping and camera toggle fixes were retained.
+- Browser/camera tests were not run. Do not interpret **BUILT, UNTESTED** as pointer-verified.
+- Next lab ID: `ssc-p-measure`.
