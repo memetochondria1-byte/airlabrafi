@@ -292,8 +292,9 @@ export function mountExperimentLab(item, workflowSpec=null) {
     }});
     emitGuided(0,false,'প্রথম apparatus action করুন।');
   }
+  const initialControlValues=[...document.querySelectorAll('#controls input')].map(el=>({el,value:el.value}));
   const resetGuided=()=>{
-    guidedIndex=0;guidedTarget=null;guidedStart=null;guidedMoved=0;guidedDone=false;
+    guidedIndex=0;guidedTarget=null;guidedStart=null;guidedMoved=0;guidedDone=false;initialControlValues.forEach(({el,value})=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));});workflowSpec?.reset?.({apparatus,scene,item});
     initialGuidedTransforms.forEach((v,o)=>{o.position.copy(v.position);o.rotation.copy(v.rotation);o.scale.copy(v.scale);});
     document.querySelectorAll('[data-guided-step]').forEach((b,i)=>b.disabled=i!==0);
     const rec=document.querySelector('#lab-record-reading');if(rec)rec.disabled=true;
