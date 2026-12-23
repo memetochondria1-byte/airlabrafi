@@ -19,7 +19,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   const resetButton=document.createElement('button');resetButton.type='button';resetButton.textContent='Reset lab';
   for(const b of [cameraButton,resetButton])Object.assign(b.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});
   bar.append(status,cameraButton,resetButton);host.style.position='relative';host.append(video,cursor,bar);
-  const setStatus=s=>{status.textContent=s;};
+  const setStatus=s=>{status.textContent=s;const external=host.closest('.protiva-lab-shell')?.querySelector('#lab3d-status');if(external)external.textContent=s;};
   function pointFromLandmarks(lm){
     const w=host.clientWidth||640,h=host.clientHeight||420,vw=video.videoWidth||w,vh=video.videoHeight||h,scale=Math.max(w/vw,h/vh),rw=vw*scale,rh=vh*scale,cropX=(rw-w)/2,cropY=(rh-h)/2;\n    const raw={x:(1-lm[8].x)*rw-cropX,y:lm[8].y*rh-cropY};
     if(!smoothed)smoothed=raw;
