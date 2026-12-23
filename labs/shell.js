@@ -19,7 +19,7 @@ export function mountLabShell({item,level,subject,translate=(a)=>a}){
   const actions=top?.querySelector(".faraday-top-actions");
   if(actions){
     const tutorialButton=document.createElement("button");tutorialButton.type="button";tutorialButton.id="plab-tutorial-toggle";tutorialButton.className="plab-tutorial-toggle active";tutorialButton.innerHTML='<span>?</span> Tutorial <b>ON</b>';actions.append(tutorialButton);
-    tutorialButton.addEventListener("click",()=>{const on=tutorialButton.classList.toggle("active");tutorialButton.querySelector("b").textContent=on?"ON":"OFF";if(tutorial)tutorial.hidden=!on;});
+    tutorialButton.addEventListener("click",()=>{const on=tutorialButton.classList.toggle("active");tutorialButton.querySelector("b").textContent=on?"ON":"OFF";if(tutorial)tutorial.hidden=!on;stepCard.classList.toggle("tutorial-off",!on);});
     const obsButton=document.createElement("button");obsButton.type="button";obsButton.id="plab-observation-toggle";obsButton.textContent="▤ Observation";actions.append(obsButton);
     obsButton.addEventListener("click",()=>root.querySelector(".lab-observation")?.classList.toggle("plab-observation-open"));
   }
