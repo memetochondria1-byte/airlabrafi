@@ -1,3 +1,4 @@
+import {mountLabShell} from "./labs/shell.js";
 const $=s=>document.querySelector(s);
 const data=[
 ["physics","Science","⚛","পদার্থবিজ্ঞান","Physics","ভৌত রাশি, গতি, বল, শক্তি, চাপ, তাপ, তরঙ্গ, আলো, বিদ্যুৎ ও চৌম্বকত্ব",["ভৌত রাশি ও পরিমাপ","গতি","বল","কাজ, ক্ষমতা ও শক্তি","পদার্থের অবস্থা ও চাপ","তাপ","তরঙ্গ ও শব্দ","আলোর প্রতিফলন","আলোর প্রতিসরণ","স্থির ও চল বিদ্যুৎ","চৌম্বক ক্রিয়া","তড়িৎচৌম্বক আবেশ","আধুনিক পদার্থবিজ্ঞান","ভেক্টর","গতিবিদ্যা","নিউটনীয় বলবিদ্যা","মহাকর্ষ","পর্যাবৃত্ত গতি","তাপগতিবিদ্যা","জ্যামিতিক ও ভৌত আলোকবিজ্ঞান","সেমিকন্ডাক্টর"]],
@@ -126,7 +127,8 @@ function openExperiment(index){
     </section>
     <svg aria-hidden="true" style="display:none"><path id="curve"></path><circle id="dot"></circle></svg>
   </div>`;
- $("#back-experiment-catalog").onclick=openExperimentCatalog;
+ const labShell=mountLabShell({item,level,subject:selected[4],translate:tr});
+ $("#back-experiment-catalog").onclick=()=>{labShell.dispose();openExperimentCatalog();};
  if(item.id!=="hsc-c-acid")setupPractical(item);else $("#controls").innerHTML="<p class=\"experiment-safety\">শুধু ভার্চুয়াল যন্ত্রে হাত/মাউসের action দিয়ে পাঠ নেওয়া হবে।</p>";
  let inspected=false,adjusted=false,readingCount=0,parameterChanged=false;const numericReadings=[];
  const stepFeedback=$("#lab-step-feedback");
