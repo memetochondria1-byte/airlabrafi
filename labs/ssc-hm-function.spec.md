@@ -1,32 +1,11 @@
-# ফাংশনের লেখচিত্র (Function graph explorer)
-
+# ফাংশনের লেখচিত্র
 - **Catalogue ID:** `ssc-hm-function`
-- **Curriculum label:** SSC activity bank · not an official named practical list
-- **Learning aim:** Explore the relationship represented by this model and interpret its calculated output.
-- **Model relation:** `f(x) = mx + c`
-
-## Virtual apparatus
-
-This ID has its own registered Three.js apparatus branch in `experiment-lab.js`; the route is pinned by `labs/ssc-hm-function.js`. This is a virtual learning model, not a physical laboratory procedure.
-
-## Parameters
-
-- ঢাল m / Slope m: -5–5 ; initial 2
-- ছেদক c / Intercept c: -10–10 ; initial 1
-- ইনপুট x / Input x: -10–10 ; initial 3
-
-## Student workflow
-
-1. Inspect and rotate the 3D apparatus with pointer/touch drag; select visible components where supported. Camera hand tracking provides pinch/drag interaction when enabled.
-2. Change at least one parameter and compare the apparatus response with the live calculation.
-3. Record the reading in the observation table. Repeat with a second setting and explain the trend.
-
-## Output and reset
-
-Live result and unit appear beside the apparatus. The observation table records parameter values and output; reset restores the starting model and clear removes recorded rows.
-
-## Model limitations
-
-Simplified virtual model only. It does not represent instrument calibration, measurement uncertainty, or environmental variation. Verify exact practical wording and syllabus alignment with current NCTB/board instructions and the teacher's notebook. If the curriculum label is an activity bank rather than an official named practical, do not present it as an exam practical.
-
-**Implementation status:** source module routed; browser/camera behavior not tested.
+- **Aim:** Explore how slope and y-intercept determine a linear function.
+- **Apparatus:** Coordinate plane, line graph, slope handle, intercept handle and input-point marker.
+- **Actions:** Move the slope handle; move the intercept handle; move the input point; change m and x with the controls.
+- **Formula:** (f(x)=mx+c).
+- **Readings / units:** Function value f(x); units depend on the represented quantities and are not assigned in this abstract graph.
+- **Result:** The graph and calculated f(x) respond to m, c and x.
+- **Reset / cleanup:** Restore m=2, c=1, x=3; shared engine disposes the scene and camera on exit.
+- **Limitations:** Abstract mathematics activity, not a physical practical. Curriculum classification: **যাচাই প্রয়োজন**.
+- **Status:** BUILT, UNTESTED.
