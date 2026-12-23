@@ -32,3 +32,13 @@ This ID has its own registered Three.js apparatus branch in `experiment-lab.js`;
 This is a simplified virtual model. It does not represent instrument calibration, measurement uncertainty, environmental variation, or a supervised practical. Verify the exact practical wording and syllabus alignment with the current NCTB/board instructions and the teacher's practical notebook before treating it as an official exam practical.
 
 **Implementation status:** source module routed; browser/camera behavior not tested.
+
+## Action-gated six-step workflow
+1. Grab and lift the virtual load.
+2. Start the stopwatch.
+3. Move the load to a second height.
+4. Stop the stopwatch.
+5. Calculate P = mgh/t using the selected mass, vertical displacement and elapsed time.
+6. Record the power reading.
+
+Units: kg, m, s, W. This is a conceptual model and must not be used to assess personal physical ability.
