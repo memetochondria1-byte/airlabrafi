@@ -451,8 +451,8 @@ export function mountExperimentLab(item, workflowSpec=null) {
       }else if(experimentId.includes('resp')){
         const particles=p.energy||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.15)found.push(o);});return found;})();
         const dt=Number(document.querySelector('#dt')?.value||1.5),time=Number(document.querySelector('#t')?.value||10);const speed=.25+dt/Math.max(1,time);
-        particles.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;o.position.x=o.userData.baseX+Math.sin(phase*speed+i)*.08;});
-        (p.atp||[]).forEach((o,i)=>{o.scale.setScalar(.85+.15*(.5+.5*Math.sin(phase*1.5+i)));});
+         const active=experimentId!=='ssc-b-resp'||!!scene.userData.respirationActive;particles.forEach((o,i)=>{if(o.userData.baseX===undefined)o.userData.baseX=o.position.x;o.position.x=o.userData.baseX+Math.sin(phase*speed+i)*.08;o.visible=active;});
+         (p.atp||[]).forEach((o,i)=>{o.scale.setScalar(.85+.15*(.5+.5*Math.sin(phase*1.5+i)));o.visible=active;});
       }else if(experimentId.includes('crystal')){
         const solubility=Number(document.querySelector('#solubility')?.value||36),solute=Number(document.querySelector('#solute')?.value||45);
         const saturation=THREE.MathUtils.clamp(solute/Math.max(1,solubility),.5,1.8);
