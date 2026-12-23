@@ -1,31 +1,11 @@
-# ধানবীজ সংরক্ষণে আর্দ্রতার প্রভাব (Moisture and paddy seed storage)
-
+# ধানবীজ সংরক্ষণে আর্দ্রতার প্রভাব
 - **Catalogue ID:** `ssc-a-storage`
-- **Curriculum label:** SSC 2026 board practical
-- **Learning aim:** Explore the relationship represented by this model and interpret its calculated output.
-- **Model relation:** `Illustrative storage-risk index`
-
-## Virtual apparatus
-
-This experiment has a dedicated ID-specific Three.js apparatus branch in `experiment-lab.js` and a pinned entry route in `labs/ssc-a-storage.js`. Virtual model only; not a physical lab procedure.
-
-## Parameters
-
-- আর্দ্রতা / Moisture: 5–25 %; initial 12
-- সময় / Time: 1–180 days; initial 30
-
-## Student workflow
-
-1. Inspect the apparatus; rotate by pointer/touch drag and select visible components where supported. Optional hand tracking uses pinch/drag.
-2. Change at least one parameter and observe how the model and live result respond.
-3. Record the reading in the observation table, then repeat with a different setting to compare.
-
-## Output and reset
-
-The lab displays a live result/unit and records parameter values with the output. Reset restores initial values and model state; clear removes observation rows.
-
-## Model limitations
-
-The simulation is simplified and does not model real measurement uncertainty or instrument calibration. Confirm the exact practical title and syllabus status against current NCTB/board guidance and the teacher's practical notebook. Activity-bank labels are not official named practicals.
-
-**Implementation status:** routed in source; browser and camera not tested.
+- **Aim:** Explore how moisture and storage duration affect an illustrative seed-storage risk index.
+- **Apparatus:** Paddy-seed markers, three storage bins, lids, ventilation component and moisture markers.
+- **Actions:** Move seed markers; position a lid; vary moisture; position the ventilation part; vary storage duration.
+- **Model relation:** Illustrative risk index (=min(100,max(0,5(M-8)+0.12D))), where M is moisture percentage and D is days.
+- **Readings / units:** Moisture in %; time in days; risk index is dimensionless.
+- **Result:** The index changes with moisture and time. It is not a real-world safety or storage guarantee.
+- **Reset / cleanup:** Restore moisture=12%, days=30; shared engine disposes scene and camera on exit.
+- **Limitations:** Does not prescribe safe moisture thresholds, drying methods or storage practices. Exact board procedure: **যাচাই প্রয়োজন**.
+- **Status:** BUILT, UNTESTED.
