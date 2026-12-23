@@ -114,6 +114,7 @@ export function mount(item){
       }else{
         window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message:'ফ্লাস্কটি একটু টেনে ঘুরিয়ে মিশ্রণ করুন।'}}));
       }
+    update();
     }
   }
   const engine=createLabEngine({host,scene,camera,renderer,onGesture:act,onReset:reset});
