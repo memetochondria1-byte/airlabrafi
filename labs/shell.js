@@ -9,6 +9,7 @@ export function mountLabShell({item,level,subject,translate=(a)=>a}){
   const tutorial=root.querySelector(".faraday-tutorial-strip");
   const host=root.querySelector("#lab3d");
   if(!stage||!info||!host)throw new Error("Required lab shell regions are missing");
+  if(controls&&!info.contains(controls)){controls.classList.add('plab-controls-nested');info.append(controls);}
   const wash=document.createElement("div");wash.className="plab-camera-wash";wash.setAttribute("aria-hidden","true");root.prepend(wash);
   const ambient=document.createElement("div");ambient.className="plab-ambient";ambient.setAttribute("aria-hidden","true");root.prepend(ambient);
   const top=root.querySelector(".faraday-experiment-topbar");
