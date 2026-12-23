@@ -276,6 +276,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
     window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:5,title:'পাঠ নথিভুক্ত করুন',bn:'সব apparatus action সম্পন্ন। এখন observation table-এ পাঠ যোগ করুন।',en:'All apparatus actions are complete. Record the observation.',next:'ফলাফল দেখুন',nextEn:'Review the observation table',recordEnabled:true,toast:'যন্ত্রের action সম্পন্ন হয়েছে। পাঠ নথিভুক্ত করুন।'}}));
   };
   const progressGuided=()=>{
+    const completed=guidedSteps[guidedIndex];if(completed?.type==='drag'&&completed.onAction)completed.onAction({apparatus,scene,item});
     guidedIndex++;guidedTarget=null;guidedStart=null;guidedMoved=0;
     if(guidedIndex>=guidedSteps.length){finishGuided();return;}
     emitGuided(guidedIndex,false,'সঠিক action শনাক্ত হয়েছে।');
@@ -426,7 +427,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
         const particles=p.bubbles||(()=>{const found=[];model.traverse(o=>{if(o.geometry?.type==='SphereGeometry'&&(o.geometry.parameters?.radius||1)<.09)found.push(o);});return found;})();\n        if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted){particles.forEach(o=>o.visible=false);}
         const amount=Number(document.querySelector('#n')?.value||document.querySelector('#glucose')?.value||20),acid=Number(document.querySelector('#a')?.value||25);
         const rate=.12+Math.min(1,Math.min(amount,acid)/60)*.65;
-        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.visible=i<Math.max(2,Math.round(Math.min(amount,acid)/6));});\n        if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted)particles.forEach(o=>o.visible=false);
+        particles.forEach((o,i)=>{if(o.userData.baseY===undefined)o.userData.baseY=o.position.y;const offset=(phase*rate+i*.19)%1.1;o.position.y=o.userData.baseY+offset;o.visible=i<Math.max(2,Math.round(Math.min(amount,acid)/6));});if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted)particles.forEach(o=>o.visible=false);\n        if(experimentId==='ssc-c-gas'&&!scene.userData.gasStarted)particles.forEach(o=>o.visible=false);
       }else if(experimentId==='ssc-b-cell'){
         const selected=Number(document.querySelector('#cell')?.value||0);
         if(p.cell){p.cell.material.color.setHex(selected===0?0x55b77c:0x548edb);p.cell.scale.set(1.35,selected===0?.78:.65,.58);}
