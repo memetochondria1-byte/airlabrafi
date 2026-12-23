@@ -1,31 +1,11 @@
-# সাইলেজ সংরক্ষণ ধারণা (Silage preservation concept)
-
+# সাইলেজ সংরক্ষণ ধারণা
 - **Catalogue ID:** `ssc-a-silage`
-- **Curriculum label:** SSC 2026 board practical
-- **Learning aim:** Explore the model and interpret its calculated output.
-- **Model relation:** `Conceptual preservation index`
-
-## Virtual apparatus
-
-Dedicated ID-specific Three.js apparatus branch: `experiment-lab.js`. Dedicated route: `labs/ssc-a-silage.js`. Virtual learning model only; not a real-world procedure.
-
-## Parameters
-
-- আর্দ্রতা / Moisture: 30–80 %; initial 60
-- বায়ু-সংস্পর্শ সূচক / Air-exposure index: 0–100 %; initial 20
-
-## Student workflow
-
-1. Inspect and rotate the apparatus with pointer/touch; select visible components where supported. Optional hand tracking uses pinch/drag.
-2. Change a parameter and compare the 3D response with the live result.
-3. Add a reading to the observation table and repeat with another setting.
-
-## Output and reset
-
-Live output and units appear beside the model. Observation rows store parameter values and result. Reset restores the initial state; clear removes rows.
-
-## Model limitations
-
-This is a simplified learning simulation, not a supervised practical. It does not establish real-world safety, calibration, or measurement accuracy. Confirm exact syllabus wording and official practical status with current NCTB/board instructions and the teacher's notebook.
-
-**Implementation status:** source routed; browser/camera not tested.
+- **Aim:** Explore conceptually how moisture and air exposure relate to a simplified preservation index.
+- **Apparatus:** Silo cutaway, biomass layers, top seal and conceptual gas markers.
+- **Actions:** Move a biomass layer; position the seal; vary air exposure; move a gas marker; vary moisture.
+- **Model relation:** Illustrative preservation index (=max(0,100-1.2|M-65|-0.7A)), where M is moisture index and A is air-exposure index.
+- **Readings / units:** Moisture and air-exposure indices in %; output is a dimensionless illustrative index.
+- **Result:** The model index decreases as air exposure increases and as moisture moves away from the model's reference value.
+- **Reset / cleanup:** Restore moisture=60 and air exposure=20; shared engine disposes scene and camera on exit.
+- **Limitations:** Conceptual preservation model only; no real preparation, fermentation or handling instructions. Exact board practical requirements: **যাচাই প্রয়োজন**.
+- **Status:** BUILT, UNTESTED.
