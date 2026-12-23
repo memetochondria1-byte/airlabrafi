@@ -964,7 +964,7 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 - Routed catalogue experiments through the shared shell in `portal.js`; `faraday.html` remains unchanged.
 - Engine now maps mirrored hand landmarks through the same `object-fit: cover` crop as the video stage and mirrors camera state to the shell header. Existing tilt baseline, twist wrapping and camera toggle fixes were retained.
 - Browser/camera tests were not run. Do not interpret **BUILT, UNTESTED** as pointer-verified.
-- Next lab ID: `ssc-b-resp`.
+- Next lab ID: `ssc-hm-trig`.
 
 
 ## Canonical status ledger — 23 December 2026
@@ -1017,3 +1017,12 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Refreshed portal/module cache URLs. `faraday.html` remains unchanged.
 - **Testing:** no browser or camera tests were run. These five remain **BUILT, UNTESTED**.
 - **Next lab ID:** `ssc-hm-trig`.
+
+
+### Batch 3 review corrections
+
+- Respiration energy/ATP markers remain hidden until the student starts the model; animated parts preserve their position during a hand or pointer drag.
+- Triangle vertices, function handles and logarithm point/projection drags are connected back to the corresponding mathematical controls.
+- Conductivity ions and photosynthesis oxygen markers preserve student-drag positions instead of being overwritten by their animation loop.
+- Batch 2 routes now import the refreshed shared engine cache. These are source-level corrections only; browser tests remain outstanding.
+- **Resume at:** `ssc-hm-trig`.
