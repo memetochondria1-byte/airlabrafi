@@ -31,3 +31,13 @@ This ID has its own registered Three.js apparatus branch in `experiment-lab.js`;
 This is a simplified virtual model. It does not represent instrument calibration, measurement uncertainty, environmental variation, or a supervised practical. Verify the exact practical wording and syllabus alignment with the current NCTB/board instructions and the teacher's practical notebook before treating it as an official exam practical.
 
 **Implementation status:** source module routed; browser/camera behavior not tested.
+
+## Action-gated six-step workflow
+1. Drag the cart to the start marker.
+2. Start the virtual stopwatch.
+3. Drag the cart down the inclined track to the finish.
+4. Stop the stopwatch; elapsed time is captured.
+5. Calculate average speed from measured distance and elapsed time.
+6. Record the reading in the observation table.
+
+Relation: average speed = total distance / elapsed time (m/s). This is a virtual motion model, not a real-world timing procedure.
