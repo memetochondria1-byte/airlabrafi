@@ -306,7 +306,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
       if(value.isObject3D&&value.position){
         if(seen.has(value))return;
         let hasMesh=false;value.traverse?.(node=>{if(node.isMesh&&node.visible)hasMesh=true;});
-        if(hasMesh){seen.add(value);found.push({target:path,label:path.split('.').pop()});}
+        if(hasMesh){seen.add(value);const segments=path.split('.'),last=segments[segments.length-1];found.push({target:path,label:/^\\d+$/.test(last)?segments[segments.length-2]:last});}
         return;
       }
       if(typeof value==='object'&&!value.isVector3&&!value.isColor)Object.entries(value).forEach(([key,entry])=>visit(entry,path?path+'.'+key:key));
