@@ -1,5 +1,5 @@
 /* SSC seed identification: six distinct botanical/agricultural sample models. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-a-seed";
 const workflow={steps:[
 {type:"drag",target:"seeds.0",title:"প্রথম নমুনা শনাক্ত",bn:"প্রথম seed sample-টি ধরে পর্যবেক্ষণ স্থানে সরান।",en:"Move the first seed sample into the observation area."},
