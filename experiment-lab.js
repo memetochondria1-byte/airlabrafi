@@ -715,7 +715,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
               if(gesture)gesture.textContent='TWO HANDS · MOVE APART / TOGETHER TO ZOOM';
             }
           }else{delete scene.userData.handZoomStart;delete scene.userData.handZoomBase;}
-          if(gesture&&!(hands.length>=2&&!pinch))gesture.textContent=pinch?(handGuidedTarget?'PINCH · DRAGGING PART':'PINCH · MOVE CLOSER TO THE HIGHLIGHT'):(spread?'OPEN HAND · ROTATE THE MODEL':'HAND TRACKED · PINCH TO GRAB');
+          if(gesture&&!(bothOpen&&!pinch))gesture.textContent=pinch?(handGuidedTarget?'PINCH · DRAGGING PART':'PINCH · MOVE CLOSER TO THE HIGHLIGHT'):(spread?'OPEN HAND · ROTATE THE MODEL':'HAND TRACKED · PINCH TO GRAB');
         }else{
           pointer.set((point.x/Math.max(1,w))*2-1,-(point.y/Math.max(1,h))*2+1);
           raycaster.setFromCamera(pointer,camera);
