@@ -647,7 +647,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
       if(hands.length){
         const hand=hands[0],thumb=hand[4],index=hand[8],palm=hand[9];
         const pinch=Math.hypot(thumb.x-index.x,thumb.y-index.y)<.075;
-        const spread=Math.hypot(hand[8].x-hand[5].x,hand[8].y-hand[5].y)>.12;
+        const spread=[8,12,16,20].every((tip,i)=>hand[tip].y<hand[[6,10,14,18][i]].y-.01);
         const vw=video.videoWidth||host.clientWidth,vh=video.videoHeight||host.clientHeight,w=host.clientWidth,h=host.clientHeight,scale=Math.max(w/vw,h/vh),rw=vw*scale,rh=vh*scale,cropX=(rw-w)/2,cropY=(rh-h)/2;
         const point={x:(1-index.x)*rw-cropX,y:index.y*rh-cropY};
         handCtx.clearRect(0,0,handCursor.width,handCursor.height);handCtx.save();handCtx.strokeStyle=pinch?'#f0b982':'#86f0d4';handCtx.fillStyle=pinch?'rgba(240,185,130,.16)':'rgba(134,240,212,.12)';handCtx.lineWidth=2;handCtx.shadowColor=handCtx.strokeStyle;handCtx.shadowBlur=14;handCtx.beginPath();handCtx.arc(point.x,point.y,pinch?18:13,0,Math.PI*2);handCtx.fill();handCtx.stroke();handCtx.restore();
@@ -714,21 +714,45 @@ export function mountExperimentLab(item, workflowSpec=null) {
             }
           }else{delete scene.userData.handZoomStart;delete scene.userData.handZoomBase;}
           if(gesture&&!(hands.length>=2&&!pinch))gesture.textContent=pinch?(handGuidedTarget?'PINCH · DRAGGING PART':'PINCH · MOVE CLOSER TO THE HIGHLIGHT'):(spread?'OPEN HAND · ROTATE THE MODEL':'HAND TRACKED · PINCH TO GRAB');
-        }else if(hands.length>=2){
-          const p1=hands[0][9],p2=hands[1][9],span=Math.hypot(p1.x-p2.x,p1.y-p2.y);
-          group.scale.setScalar(THREE.MathUtils.clamp(.8+span*1.35,.85,1.65));
-          if(gesture)gesture.textContent='TWO HANDS · MOVE APART TO ZOOM';
-        }else if(pinch){
-          const target=apparatus?.object||group;
-          const x=(palm.x-.5)*-5.2,y=(.5-palm.y)*2.8;
-          target.position.x=THREE.MathUtils.lerp(target.position.x,THREE.MathUtils.clamp(x,-2.2,2.2),.32);
-          target.position.y=THREE.MathUtils.lerp(target.position.y,THREE.MathUtils.clamp(y,-.7,1.6),.32);
-          if(gesture)gesture.textContent='PINCH & MOVE · GRAB THE LAB OBJECT';
-        }else if(spread){
-          group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,(palm.x-.5)*2.8,.22);
-          group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,(.5-palm.y)*1.4,.22);
-          if(gesture)gesture.textContent='OPEN HAND · ROTATE 3D EXPERIMENT';
-        }else if(gesture)gesture.textContent='HAND TRACKED · PINCH, OPEN PALM OR USE TWO HANDS';
+        }else{
+          pointer.set((point.x/Math.max(1,w))*2-1,-(point.y/Math.max(1,h))*2+1);
+          raycaster.setFromCamera(pointer,camera);
+          if(hands.length>=2&&spread){
+            const p1=hands[0][9],p2=hands[1][9],span=Math.hypot(p1.x-p2.x,p1.y-p2.y);
+            if(!scene.userData.handZoomStart){scene.userData.handZoomStart=span;scene.userData.handZoomBase=group.scale.x||1;}
+            group.scale.setScalar(THREE.MathUtils.clamp(scene.userData.handZoomBase*(span/Math.max(.001,scene.userData.handZoomStart)),.72,1.75));
+            if(gesture)gesture.textContent='TWO HANDS · MOVE APART / TOGETHER TO ZOOM';
+          }else if(pinch&&!handPinchPrev){
+            handLastPoint=point;handMoved=0;handGuidedTarget=null;handDragCompletesStep=false;
+            const hit=raycaster.intersectObject(group,true).find(h=>h.object?.isMesh&&h.object.visible!==false&&h.object.userData?.handDraggable!==false);
+            if(hit){
+              handGuidedTarget=hit.object;handGuidedTarget.getWorldPosition(handWorldTarget);
+              const normal=camera.getWorldDirection(new THREE.Vector3());
+              handDragPlane.setFromNormalAndCoplanarPoint(normal,handWorldTarget);
+              if(raycaster.ray.intersectPlane(handDragPlane,handDragPoint))handDragOffset.copy(handWorldTarget).sub(handDragPoint);
+              else handDragOffset.set(0,0,0);
+            }
+            if(gesture)gesture.textContent=handGuidedTarget?'PINCH · OBJECT GRABBED':'PINCH · MOVE OVER AN OBJECT';
+          }else if(pinch&&handPinchPrev&&handGuidedTarget){
+            if(raycaster.ray.intersectPlane(handDragPlane,handDragPoint)){
+              handWorldTarget.copy(handDragPoint).add(handDragOffset);
+              if(handGuidedTarget.parent){handGuidedTarget.parent.updateWorldMatrix(true,false);handGuidedTarget.parent.worldToLocal(handWorldTarget);}
+              handGuidedTarget.position.copy(handWorldTarget);
+            }
+            handLastPoint=point;
+            if(gesture)gesture.textContent='PINCH · DRAG TO MOVE · RELEASE TO PLACE';
+          }else if(!pinch&&handPinchPrev&&handGuidedTarget){
+            handGuidedTarget=null;handLastPoint=null;handDragCompletesStep=false;
+            if(gesture)gesture.textContent='OBJECT PLACED';
+          }else if(spread){
+            group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,(palm.x-.5)*2.8,.12);
+            group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,(.5-palm.y)*1.4,.12);
+            if(gesture)gesture.textContent='OPEN PALM · ROTATE 3D EXPERIMENT';
+          }else{
+            delete scene.userData.handZoomStart;delete scene.userData.handZoomBase;
+            if(gesture)gesture.textContent='HAND TRACKED · PINCH TO GRAB';
+          }
+        }
         handPinchPrev=pinch;
         if(state)state.textContent='CAMERA LIVE · HANDS '+hands.length+' · ON-DEVICE TRACKING';
       }else{handCtx.clearRect(0,0,handCursor.width,handCursor.height);handPinchPrev=false;handGuidedTarget=null;handLastPoint=null;if(gesture)gesture.textContent='SHOW YOUR HAND TO THE CAMERA';}
