@@ -40,6 +40,7 @@ export function mount(item) {
   camera.lookAt(0, -.08, 0);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   configureLabRenderer(renderer, host);
+  renderer.domElement.classList.add('lab3d-renderer');
   host.appendChild(renderer.domElement);
   const materials = createLabMaterials(0x70cdb2);
   const studio = createLabStudio(scene, renderer, host, 0x70cdb2);
@@ -347,7 +348,7 @@ export function mount(item) {
           if (measured.length === 3) finishMeasurement();
         }
       }
-      if (id === 'rod' && rodTravel > 2.15) stirComplete();
+      if (id === 'rod' && step === 2 && rodTravel > 2.15) stirComplete();
       if (id === 'beaker' && positionOverJar(held) && Math.abs(held.rotation.z) > .52) pourWater();
       lastPointer = { x: event.x, y: event.y };
       return;
