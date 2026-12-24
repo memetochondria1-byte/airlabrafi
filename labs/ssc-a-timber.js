@@ -1,5 +1,5 @@
 /* SSC round-timber volume model: cylindrical log, cross-section, measuring tape and rings. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-a-timber";
 const workflow={steps:[
 {type:"drag",target:"log",title:"গোল কাঠের নমুনা ধরুন",bn:"গোল কাঠের log-টি ধরে মাপার স্থানে সরান।",en:"Move the round timber log into the measuring area."},
