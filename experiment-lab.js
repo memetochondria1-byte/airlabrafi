@@ -329,6 +329,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
   const toastGuided=message=>window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message}}));
   const emitGuided=(index,recordEnabled=false,message='')=>{
     const step=guidedSteps[Math.min(index,guidedSteps.length-1)]||{};
+    if(step.type==='drag'){const activeTarget=resolvePart(step.target);if(activeTarget)glowGuided(activeTarget,true);}
     window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:index,title:step.title,bn:step.bn,en:step.en,next:guidedSteps[index+1]?.title||'পাঠ নথিভুক্ত করুন',nextEn:guidedSteps[index+1]?.en||'Record the reading',total:guidedSteps.length+1,recordEnabled,toast:message}}));
   };
   const finishGuided=()=>{
@@ -340,7 +341,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
     window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:guidedSteps.length,total:guidedSteps.length+1,title:'পাঠ নথিভুক্ত করুন',bn:'সব apparatus action সম্পন্ন। এখন observation table-এ পাঠ যোগ করুন।',en:'All apparatus actions are complete. Record the observation.',next:'ফলাফল দেখুন',nextEn:'Review the observation table',recordEnabled:true,toast:'যন্ত্রের action সম্পন্ন হয়েছে। পাঠ নথিভুক্ত করুন।'}}));
   };
   const progressGuided=()=>{
-    const completed=guidedSteps[guidedIndex];if(completed?.type==='drag'&&completed.onAction)completed.onAction({apparatus,scene,item});
+    const completed=guidedSteps[guidedIndex];if(completed?.type==='drag'&&completed.onAction)completed.onAction({apparatus,scene,item});if(completed?.type==='drag')glowGuided(resolvePart(completed.target),false);
     guidedIndex++;guidedTarget=null;guidedStart=null;guidedMoved=0;
     if(guidedIndex>=guidedSteps.length){finishGuided();return;}
     emitGuided(guidedIndex,false,'সঠিক action শনাক্ত হয়েছে।');
