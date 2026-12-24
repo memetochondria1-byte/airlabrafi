@@ -1,5 +1,5 @@
 /* SSC paddy-seed storage model: grains, bin lid, ventilation and moisture. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-a-storage";
 const workflow={steps:[
 {type:"drag",target:"grains.0",title:"ধানবীজের নমুনা সরান",bn:"ধানবীজের একটি নমুনা storage bin-এর দিকে সরান।",en:"Move a paddy-seed sample toward the storage bin."},
