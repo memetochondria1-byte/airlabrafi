@@ -1,11 +1,12 @@
-# পুকুরে সার ও চুনের পরিমাণ ক্যালকুলেটর
+# পুকুরের ক্ষেত্রফল ও কাল্পনিক ইনপুট মডেল
 - **Catalogue ID:** `ssc-a-lime`
-- **Aim:** Calculate an illustrative total mass from a user-selected pond area and application-rate input.
-- **Apparatus:** Pond-area model, measuring jar, lime sample and fertilizer sample markers.
-- **Actions:** Move the jar; identify the lime marker; change area; move the fertilizer marker; change the illustrative rate.
-- **Formula:** (M=A	imes R), converted from g to kg by dividing by 1000.
-- **Readings / units:** Area in m², selected rate in g/m², result in kg (illustrative).
-- **Result:** A user-input calculation only; it does not determine a suitable real-world treatment rate.
-- **Reset / cleanup:** Restore area=1000 m² and rate=20 g/m²; shared engine disposes scene and camera on exit.
-- **Safety / limitation:** Not instructions for applying chemicals or lime to a real pond. Board details: **যাচাই প্রয়োজন**.
-- **Status:** BUILT, UNTESTED.
+- **Aim:** Practise area mapping and unit conversion with a user-entered illustrative rate.
+- **Dedicated 3D scene:** Pond cross-section, sloped banks, animated water plane, ripples, reeds, survey grid, boundary stake, transparent area tile, measuring cylinder, separate lime/fertilizer sample jars and inspection trays, plus an input-rate dial.
+- **Action sequence:** Move the survey stake to the opposite boundary; place the area tile on the grid; move the lime sample to its own inspection tray; move the fertilizer sample to its separate tray; drag the dial to choose a fictional input value; record the result.
+- **Interaction:** Local hand tracking with pinch-drag and mouse/touch pointer fallback.
+- **Formula:** Illustrative mass (kg) = pond area (m²) × user-entered rate (g/m²) ÷ 1000.
+- **Live readings:** Area (m²), selected illustrative input (g/m²), calculated mass (kg).
+- **Result:** A unit-conversion exercise only. The model does not calculate or recommend a real treatment rate.
+- **Reset / cleanup:** Restores stake, area tile, sample jars and dial; stops camera and disposes scene resources on exit.
+- **Safety:** No real-world application sequence or treatment recommendation is provided. The rate is an arbitrary student-selected input; do not use the output to apply lime, fertilizer or other substances to a pond.
+- **Status:** **BUILT, UNTESTED**. No browser, pointer, mobile or camera verification is claimed.
