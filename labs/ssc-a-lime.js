@@ -8,7 +8,7 @@ export function mount(item){
  const host=document.querySelector('#lab3d');if(!host)throw new Error('3D lab stage not found');host.innerHTML='';
  const scene=new THREE.Scene();scene.background=null;
  const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(.1,2.8,10.4);camera.lookAt(0,-.2,0);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});configureLabRenderer(renderer,host);host.append(renderer.domElement);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});configureLabRenderer(renderer,host);renderer.domElement.classList.add('lab3d-renderer');host.append(renderer.domElement);
  const studio=createLabStudio(scene,renderer,host,0x67b9c4),m=createLabMaterials(0x67b9c4);
  const add=(geo,mat,x,y,z,parent=scene)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;};
  const mat=(color,roughness=.5,metalness=.04)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
