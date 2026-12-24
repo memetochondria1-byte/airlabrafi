@@ -1,5 +1,5 @@
-import { THREE, configureLabRenderer, createLabMaterials, createLabStudio, createBanglaLabel } from './visuals.js?v=20261224-3';
-import { createLabEngine } from './engine.js?v=20261224-3';
+import { THREE, configureLabRenderer, createLabMaterials, createLabStudio, createBanglaLabel } from './visuals.js?v=20261224-7';
+import { createLabEngine } from './engine.js?v=20261224-7';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const emit=(step,title,bn,en,next,nextEn,toast,recordEnabled=false)=>window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step,title,bn,en,next,nextEn,toast,recordEnabled}}));
 const toast=message=>window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message}}));
