@@ -1,5 +1,5 @@
 /* SSC conductivity comparison: ions, electrodes, circuit and indicator bulb. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-c-conduct";
 const workflow={steps:[
 {type:"drag",target:"ions.0",title:"আয়ন শনাক্ত করুন",bn:"দ্রবণের ভেতরের একটি আয়নকে চিহ্নিত electrode-এর দিকে সরান।",en:"Move a dissolved ion toward the marked electrode.",error:"দ্রবণের আয়নটিই ধরুন; bulb বা wire নয়।",onAction:({apparatus})=>{const ion=apparatus.parts.ions[0];if(ion)ion.userData.baseX=ion.position.x;}},
