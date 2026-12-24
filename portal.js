@@ -12,7 +12,7 @@ const tr=(bn,en)=>lang==="bn"?bn:en;
 function chapterInfo(s){
  const info=window.ProtivaCurriculum?.[level]?.[s[0]];
  if(info&&Array.isArray(info.items))return info;
- return {items:Array.isArray(s[6])?s[6]:[],term:"TOPIC",statusBn:"বিষয়ভিত্তিক টপিক সূচি · পূর্ণ সিলেবাস অডিট বাকি",statusEn:"Topic index only · full syllabus audit pending"};
+ return {items:[],term:"TOPIC",statusBn:"এই স্তরের নির্ভরযোগ্য অধ্যায় তালিকা এখনো যুক্ত হয়নি; যাচাই ছাড়া কোনো topic দেখানো হচ্ছে না।",statusEn:"A verified chapter list for this level has not been added; no unverified topics are shown."};
 }
 function chapters(s){const items=chapterInfo(s).items;return Array.isArray(items)?items.slice():[];}
 // Defensive chapter-list fallback keeps subject cards and search renderable when a curriculum entry is absent.
@@ -178,25 +178,61 @@ function setupPractical(configs){
  if(list.length>1)$("#practical-choice").onchange=draw;
  draw();$("#reset-sim").onclick=draw;
 }
-// Explicit chapter-to-catalogue mapping. Unmapped chapters never receive a subject-generic simulation.
+// Explicit chapter-to-experiment mapping. A chapter only displays experiments
+// that directly match its own curriculum topic; no subject-wide fallback is allowed.
 const chapterExperimentMap = {
-  HSC: {
-    chemistry: {
-      7: "hsc-c-acid" // ২য় পত্র · পরিমাণগত রসায়ন → acid-base titration model
-    }
+ SSC: {
+  physics: {
+   0:["ssc-p-measure"], 1:["ssc-p-speed"], 3:["ssc-p-power"]
+  },
+  chemistry: {
+   1:["ssc-c-crystal"], 4:["ssc-c-conduct"], 5:["ssc-c-molar","ssc-c-hydrate"], 6:["ssc-c-gas"]
+  },
+  biology: {
+   1:["ssc-b-cell"], 3:["ssc-b-photo","ssc-b-resp"], 10:["ssc-b-flower"]
+  },
+  highermath: {
+   0:["ssc-hm-function"], 3:["ssc-hm-triangle"], 7:["ssc-hm-trig"],
+   8:["ssc-hm-log"], 13:["ssc-hm-prob"]
   }
+ },
+ HSC: {
+  physics: {
+   0:["hsc-p-vernier","hsc-p-screw","hsc-p-spherometer"],
+   6:["hsc-p-young","hsc-p-spring"], 7:["hsc-p-pendulum"],
+   12:["hsc-p-ohm","hsc-p-meterbridge","hsc-p-pot"],
+   15:["hsc-p-lens"], 19:["hsc-p-diode","hsc-p-logic"]
+  },
+  chemistry: {
+   1:["hsc-c-cation","hsc-c-anion","hsc-c-flame","hsc-c-crystal"],
+   3:["hsc-c-calorimetry","hsc-c-redox"],
+   6:["hsc-c-functional"],
+   7:["hsc-c-standard","hsc-c-acid","hsc-c-oxalic"]
+  },
+  biology: {
+   0:["hsc-b-mitosis"], 3:["hsc-b-specimens"], 4:["hsc-b-ts"],
+   5:["hsc-b-photo"], 6:["hsc-b-flower"], 8:["hsc-b-animal","hsc-b-skeleton"],
+   9:["hsc-b-mouthparts"], 10:["hsc-b-histology"], 12:["hsc-b-anaerobic"]
+  }
+ }
 };
+function chapterExperiments(index){
+ const ids=chapterExperimentMap[level]?.[selected?.[0]]?.[index]||[];
+ const entries=experimentEntries();
+ return ids.map(id=>entries.find(item=>item.id===id)).filter(Boolean);
+}
 function openChapter(i){
  const c=chapters(selected)[i];
  document.querySelectorAll(".chapter-item").forEach((b,n)=>b.classList.toggle("active",n===i));
- const experimentId=chapterExperimentMap[level]?.[selected?.[0]]?.[i];
- const entries=experimentEntries();
- const match=experimentId?entries.findIndex(x=>x.id===experimentId):-1;
- if(match>=0){openExperiment(match);return;}
- const related=entries.slice(0,4);
+ const mapped=chapterExperiments(i);
  $("#activity-empty").classList.add("hidden");$("#activity-view").classList.remove("hidden");
- $("#activity-view").innerHTML='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[1].toUpperCase()+' · CHAPTER '+(i+1)+'</span><h3>'+c+'</h3><p>'+tr("এই অধ্যায়ের ল্যাব এখনো তৈরি হয়নি","The lab for this chapter has not been built yet.")+'</p></div><span class="tag">'+tr("ল্যাব অনুপস্থিত","LAB NOT BUILT")+'</span></div><div class="experiment-safety">'+tr("এই অধ্যায়ের জন্য নির্দিষ্ট apparatus, ধাপ ও যাচাইকৃত ফলাফল তৈরি না হওয়া পর্যন্ত কোনো সম্পর্কহীন simulation দেখানো হবে না।","No unrelated simulation is shown until this chapter has its own apparatus, steps and verified results.")+'</div>'+(related.length?'<h4>'+tr("সম্পর্কিত বিদ্যমান ল্যাব","Related available labs")+'</h4><div class="experiment-grid">'+related.map(x=>'<button class="experiment-card" data-related-id="'+x.id+'"><span class="experiment-meta">'+x.paper+'</span><h4>'+tr(x.nameBn,x.nameEn)+'</h4><span class="experiment-open">'+tr("ল্যাব খুলুন","Open lab")+' ↗</span></button>').join("")+'</div>':'<p>'+tr("এই বিষয়ের কোনো ল্যাব ক্যাটালগে নেই।","There are no labs in this subject catalogue yet.")+'</p>');
- $("#activity-view").querySelectorAll("[data-related-id]").forEach(b=>b.onclick=()=>{const n=experimentEntries().findIndex(x=>x.id===b.dataset.relatedId);if(n>=0)openExperiment(n);});
+ const header='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[1].toUpperCase()+' · '+chapterSingular(selected)+' '+(i+1)+'</span><h3>'+c+'</h3><p>'+chapterStatus(selected)+'</p></div><span class="tag">'+(mapped.length?mapped.length+' '+tr("টি নির্দিষ্ট activity","matched activities"):tr("ল্যাব তৈরি হয়নি","LAB NOT BUILT"))+'</span></div>';
+ if(!mapped.length){
+  $("#activity-view").innerHTML=header+'<div class="experiment-safety">'+tr("এই অধ্যায়ের সঙ্গে সরাসরি মেলে এমন interactive lab এখনো তৈরি হয়নি। অন্য অধ্যায়ের topic বা experiment এখানে দেখানো হবে না।","A dedicated interactive lab for this chapter has not been built yet. Topics and experiments from other chapters will not be shown here.")+'</div>';
+  return;
+ }
+ $("#activity-view").innerHTML=header+'<div class="experiment-grid">'+mapped.map(x=>'<button class="experiment-card" data-chapter-exp="'+x.id+'"><span class="experiment-meta">'+x.paper+'</span><h4>'+tr(x.nameBn,x.nameEn)+'</h4><span class="experiment-open">'+tr("নিজস্ব ল্যাব খুলুন","Open dedicated lab")+' ↗</span></button>').join("")+'</div>';
+ $("#activity-view").querySelectorAll("[data-chapter-exp]").forEach(b=>b.onclick=()=>{const n=experimentEntries().findIndex(x=>x.id===b.dataset.chapterExp);if(n>=0)openExperiment(n);});
 }
 $("#language").onclick=()=>{lang=lang==="bn"?"en":"bn";document.documentElement.lang=lang;$("#language").textContent=lang==="bn"?"EN":"বাংলা";document.querySelectorAll("[data-bn][data-en]").forEach(e=>e.innerHTML=e.dataset[lang]);render();if(selected)openSubject(selected[0]);};
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));render();if(selected)openSubject(selected[0]);});
