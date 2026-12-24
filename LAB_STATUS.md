@@ -1119,3 +1119,7 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Existing parser/cache fixes were already present on this branch when reread: duplicate second declarations use distinct identifiers while preserving `parts` property keys; the specialty-agriculture closing brace is present; `ifif(` is absent; and `slowPhone` is declared in `createLabStudio`. Those fixes were not rewritten.
 - Bumped the portal entry and dynamic module token to `20261224-7`, and refreshed all legacy `experiment-lab.js` imports found in the routed wrappers.
 - **Testing:** source reviewed only. No Node syntax check, browser rendering, pointer/touch test, webcam permission test, MediaPipe runtime test, or live hand gesture test was run. The lab is **BUILT, UNTESTED** pending user camera verification.
+
+
+- Final source review: soil stage instructions hide the generic tutorial strip and its Next control; the active grabbable object remains highlighted. The initial ruler/measurement marker are hidden until sedimentation finishes. The inert permission-button listener was removed; camera activation remains owned by the shared engine and shell.
+- Final shared cache token: `20261224-7` in the HTML entry, portal, routed lab modules, and legacy builder imports.
