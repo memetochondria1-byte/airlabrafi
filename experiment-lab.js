@@ -306,7 +306,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
       if(value.isObject3D&&value.position){
         if(seen.has(value))return;
         let hasMesh=false;value.traverse?.(node=>{if(node.isMesh&&node.visible)hasMesh=true;});
-        if(hasMesh){seen.add(value);const segments=path.split('.'),last=segments[segments.length-1];found.push({target:path,label:/^\\d+$/.test(last)?segments[segments.length-2]:last});}
+        if(hasMesh){seen.add(value);const segments=path.split('.'),last=segments[segments.length-1];found.push({target:path,label:/^\d+$/.test(last)?segments[segments.length-2]:last});}
         return;
       }
       if(typeof value==='object'&&!value.isVector3&&!value.isColor)Object.entries(value).forEach(([key,entry])=>visit(entry,path?path+'.'+key:key));
@@ -319,8 +319,8 @@ export function mountExperimentLab(item, workflowSpec=null) {
   const partNames={cart:['কার্ট','cart'],slider:['স্লাইডার','sliding control'],sample:['নমুনা','sample'],load:['ভার','load'],crystal:['স্ফটিক','crystal'],cells:['কোষ','cell'],flask:['ফ্লাস্ক','flask'],beaker:['বিকার','beaker'],reagent:['বিকারক নমুনা','reagent sample'],collectorBeaker:['গ্যাস সংগ্রাহক','gas collector'],lens:['লেন্স','lens'],marker:['মার্কার','marker'],ruler:['স্কেল','ruler'],rod:['দণ্ড','rod'],seed:['বীজ','seed'],fish:['মাছের নমুনা','fish sample'],plant:['উদ্ভিদ নমুনা','plant specimen'],screw:['স্ক্রু','screw'],thimble:['থিম্বল','thimble'],balance:['তুলাযন্ত্র','balance']};
   const fallbackWorkflow={steps:fallbackParts.map((part,i)=>{
     const label=partNames[part.label]||[part.label.replace(/[A-Z]/g,m=>' '+m.toLowerCase()).replace(/[-_]/g,' '),part.label.replace(/[A-Z]/g,m=>' '+m.toLowerCase()).replace(/[-_]/g,' ')];
-    const side=i%2===0?'ডানদিকে':'বামদিকে',direction=i%2===0?'to the right':'to the left';
-    return{type:'drag',target:part.target,title:label[0]+' ধরুন',bn:'হাইলাইট হওয়া '+label[0]+' অংশে pinch করে ধরুন, তারপর '+side+' টেনে ছেড়ে দিন। মাউস বা টাচেও একইভাবে drag করতে পারবেন।',en:'Pinch and drag the highlighted '+label[1]+' '+direction+', then release. Mouse and touch drag work too.',error:'হাইলাইট করা '+label[0]+' অংশটিই ধরুন।'};
+    const direction='নির্দেশিত জায়গায়';
+    return{type:'drag',target:part.target,title:label[0]+' ধরুন',bn:'হাইলাইট হওয়া '+label[0]+' অংশে pinch করে ধরুন, তারপর সামান্য সরিয়ে ছেড়ে দিন। মাউস বা টাচেও একইভাবে drag করতে পারবেন।',en:'Pinch and drag the highlighted '+label[1]+' a short distance, then release. Mouse and touch drag work too.',error:'হাইলাইট করা '+label[0]+' অংশটিই ধরুন।'};
   })};
   const guidedSteps=(workflowSpec?.steps?.length?workflowSpec.steps:(experimentId==='hsc-b-mitosis'?mitosisWorkflow.steps:fallbackWorkflow.steps));
   let guidedIndex=0,guidedTarget=null,guidedStart=null,guidedMoved=0,guidedDone=false;
