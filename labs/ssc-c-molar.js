@@ -1,5 +1,5 @@
 /* SSC molar-mass model: powder sample, balance, measuring cylinder and flask. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-c-molar";
 const workflow={steps:[
 {type:"drag",target:"powder",title:"দ্রবের নমুনা ধরুন",bn:"ভার্চুয়াল দ্রবের নমুনাটি balance-এর পাত্রের দিকে সরান।",en:"Move the virtual solute sample onto the balance pan."},
