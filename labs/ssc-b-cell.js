@@ -1,5 +1,5 @@
 /* SSC plant/animal cell comparison: labelled organelles and cell boundaries. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-b-cell";
 const workflow={steps:[
 {type:"drag",target:"cellWall",title:"কোষপ্রাচীর শনাক্ত করুন",bn:"উদ্ভিদকোষের বাইরের cell wall-টি ধরে আলাদা করে দেখুন।",en:"Grab the outer cell wall of the plant-cell model."},
