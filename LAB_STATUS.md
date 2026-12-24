@@ -1063,3 +1063,11 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Corrected hand-palm tilt and twist signals to use separate palm/forearm axes, wrapped incremental angle deltas, and fresh pinch baselines.
 - Corrected camera toggling with a single stable click handler, in-flight startup protection, cancellation-safe stream cleanup, and shell-visible camera/reset/status control IDs. Removed the duplicate titration camera/reset click bindings.
 - Refreshed shell and engine cache versions. No browser or camera test was run; status remains **BUILT, UNTESTED**.
+
+
+## 24 December 2026 — visual foundation and titration showcase
+
+- Added `labs/visuals.js`: shared physically based glass, polished metal, liquids, rounded apparatus geometry, Bangla apparatus labels, RoomEnvironment reflections, ACES tone mapping, sRGB output, soft shadow lighting, responsive pixel ratio and reusable celebration particles.
+- Rebuilt the `hsc-c-acid` showcase scene with a precision burette and graduated scale, machined stand/clamp/stopcock, conical flask, meniscus, flowing liquid stream, bubbles, labelled apparatus and endpoint celebration.
+- The titration workflow retains six action-gated steps, live delivered-volume and mole-ratio readings, endpoint/result feedback, hand/pointer/touch controls and reset.
+- Updated module and stylesheet cache tokens. No browser, camera or visual test was run; `hsc-c-acid` is **BUILT, UNTESTED**.

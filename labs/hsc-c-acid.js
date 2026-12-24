@@ -1,5 +1,5 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createLabEngine} from './engine.js?v=20261224-1';
+import { THREE, configureLabRenderer, createLabMaterials, createLabStudio, roundedApparatusBox, createBanglaLabel, addGlowParticles, updateGlowParticles } from './visuals.js?v=20261224-2';
+import {createLabEngine} from './engine.js?v=20261224-2';
 
 const material=(color,metalness=.3,roughness=.34,transparent=false,opacity=1)=>new THREE.MeshStandardMaterial({color,metalness,roughness,transparent,opacity});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -8,33 +8,51 @@ export function mount(item){
   const host=document.querySelector('#lab3d');if(!host)throw new Error('3D lab stage not found');
   host.innerHTML='';
   const scene=new THREE.Scene();scene.background=null;
-  const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,1.2,8.6);camera.lookAt(0,.25,0);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setClearColor(0x071719,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setSize(host.clientWidth,host.clientHeight);host.append(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xd7fff2,0x14272a,2.1));
-  const key=new THREE.DirectionalLight(0xffe2bd,2.4);key.position.set(-3,5,6);scene.add(key);
-  const rim=new THREE.PointLight(0x54d9b4,18,12);rim.position.set(3,2,3);scene.add(rim);
-  const steel=material(0xaebfbd,.86,.2),dark=material(0x1b292c,.55,.3),glass=new THREE.MeshPhysicalMaterial({color:0x9ce5df,metalness:.05,roughness:.08,transmission:.72,transparent:true,opacity:.28,thickness:.25}),copper=material(0xc98251,.86,.22),acid=material(0x62b6d8,.12,.22,true,.72),base=material(0x1b3434,.3,.5),indicator=material(0x6dba88,.1,.2,true,.72),endpointIndicator=material(0xf0c86a,.12,.18,true,.82),overshotIndicator=material(0xd77d91,.12,.2,true,.78);
-  const add=(geo,mat,x,y,z,parent=scene)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m;};
-  // Dedicated titration stand, burette, stopcock, delivery tip, conical flask and meniscus.
-  add(new THREE.BoxGeometry(4.9,.16,1.25),base,0,-1.35,0);
-  add(new THREE.CylinderGeometry(.055,.055,3.1,24),steel,-1.72,.15,0);
-  add(new THREE.BoxGeometry(.9,.1,.12),steel,-1.25,1.45,0);
-  const burette=add(new THREE.CylinderGeometry(.105,.105,2.35,48,1,true),glass,-.95,.1,0);
-  add(new THREE.CylinderGeometry(.082,.082,1.55,32),acid,-.95,-.25,.005);
-  const scale=add(new THREE.CylinderGeometry(.112,.112,2.35,48,1,true),steel,-.95,.1,0);scale.material=material(0xd7eee5,.4,.35,true,.23);
-  for(let i=0;i<=20;i++)add(new THREE.BoxGeometry(i%5===0?.19:.09,.012,.018),steel,-1.08+(i%5===0?-.04:0),1.18-i*.108,.09);
+  const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,1.15,8.9);camera.lookAt(0,.2,0);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+  configureLabRenderer(renderer,host);host.append(renderer.domElement);
+  const studio=createLabStudio(scene,renderer,host,0xc17bd6);
+  const mats=createLabMaterials(0x9473d1);
+  const steel=mats.polishedSteel,dark=mats.darkSteel,glass=mats.glass,copper=mats.copper;
+  const acid=mats.liquid,base=mats.bench,indicator=mats.liquid;
+  const endpointIndicator=mats.liquidEndpoint,overshotIndicator=mats.liquidOvershot;
+  const add=(geo,mat,x,y,z,parent=scene)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
+  // Precision glass burette with graduated scale, a machined stand and a conical flask.
+  const standFoot=roundedApparatusBox(1.55,.16,.58,dark,.07);standFoot.position.set(-1.72,-1.25,0);scene.add(standFoot);
+  const rod=add(new THREE.CylinderGeometry(.052,.052,3.15,32),steel,-1.72,.12,0);
+  const clamp=roundedApparatusBox(.78,.13,.18,steel,.055);clamp.position.set(-1.25,1.4,0);scene.add(clamp);
+  const clampJaw=roundedApparatusBox(.18,.36,.19,copper,.045);clampJaw.position.set(-1.05,.25,0);scene.add(clampJaw);
+  const burette=add(new THREE.CylinderGeometry(.105,.105,2.35,64,1,true),glass,-.95,.1,0);
+  const buretteRim=add(new THREE.TorusGeometry(.105,.018,12,64),mats.glassEdge,-.95,1.275,0);buretteRim.rotation.x=Math.PI/2;
+  const buretteBottom=add(new THREE.TorusGeometry(.105,.014,12,64),mats.glassEdge,-.95,-1.075,0);buretteBottom.rotation.x=Math.PI/2;
+  const fluid=add(new THREE.CylinderGeometry(.082,.082,1.52,48),acid,-.95,-.26,.004);
+  const scale=add(new THREE.CylinderGeometry(.113,.113,2.35,64,1,true),mats.glassEdge,-.95,.1,0);scale.material=scale.material.clone();scale.material.transparent=true;scale.material.opacity=.18;scale.material.side=THREE.DoubleSide;
+  for(let i=0;i<=20;i++){
+    const tick=roundedApparatusBox(i%5===0?.18:.09,.014,.018,steel,.006);
+    tick.position.set(-1.08+(i%5===0?-.04:0),1.18-i*.108,.105);scene.add(tick);
+  }
   const tap=new THREE.Group();tap.position.set(-.95,-1.18,0);scene.add(tap);
-  add(new THREE.BoxGeometry(.48,.12,.13),copper,0,0,0,tap);add(new THREE.CylinderGeometry(.055,.055,.32,24),steel,0,-.18,0,tap);
-  const tip=add(new THREE.ConeGeometry(.055,.28,24),steel,-.95,-1.43,0);
+  const tapBody=roundedApparatusBox(.5,.13,.16,copper,.055);tap.add(tapBody);
+  const tapStem=add(new THREE.CylinderGeometry(.05,.05,.3,32),steel,0,-.19,0,tap);
+  const tapHandle=roundedApparatusBox(.42,.08,.11,mats.accent,.035);tapHandle.position.set(.05,.1,.02);tap.add(tapHandle);
+  const tip=add(new THREE.ConeGeometry(.045,.3,32),steel,-.95,-1.42,0);tip.rotation.z=Math.PI;
   const flask=new THREE.Group();flask.position.set(.15,-.63,0);scene.add(flask);
-  add(new THREE.CylinderGeometry(.32,.55,.62,48,1,true),glass,0,-.23,0,flask);
-  add(new THREE.CylinderGeometry(.12,.12,.55,32),glass,0,.34,0,flask);
-  add(new THREE.TorusGeometry(.12,.025,12,48),steel,0,.62,0,flask);
-  const liquid=add(new THREE.CylinderGeometry(.36,.48,.25,48),indicator,0,-.42,0,flask);
-  const drop=add(new THREE.SphereGeometry(.045,20,16),acid,-.95,-1.64,0);drop.visible=false;
-  const glow=add(new THREE.TorusGeometry(.28,.018,12,64),material(0x72e7ca,.2,.25,true,.7),-.95,-1.18,.02);glow.rotation.x=Math.PI/2;
+  const flaskBody=add(new THREE.CylinderGeometry(.31,.52,.62,64,1,true),glass,0,-.23,0,flask);
+  flaskBody.scale.x=1.08;
+  add(new THREE.CylinderGeometry(.12,.12,.55,40,1,true),glass,0,.34,0,flask);
+  add(new THREE.TorusGeometry(.12,.024,16,64),mats.glassEdge,0,.62,0,flask);
+  const flaskBase=add(new THREE.CylinderGeometry(.48,.48,.045,64),mats.glassEdge,0,-.55,0,flask);
+  const liquid=add(new THREE.CylinderGeometry(.36,.48,.25,64),indicator,0,-.42,0,flask);
+  const meniscus=add(new THREE.TorusGeometry(.38,.012,12,64),endpointIndicator,0,-.29,0,flask);meniscus.rotation.x=Math.PI/2;
+  const drop=add(new THREE.SphereGeometry(.042,24,18),acid,-.95,-1.64,0);drop.visible=false;
+  const stream=add(new THREE.CylinderGeometry(.018,.03,1,16),acid,-.95,-1.56,0);stream.visible=false;
+  const glow=add(new THREE.TorusGeometry(.28,.018,12,64),mats.accent,-.95,-1.18,.03);glow.rotation.x=Math.PI/2;
+  const labelBurette=createBanglaLabel('বিউরেট · আয়তনের পাঠ',{accent:'#c99ce8'});labelBurette.position.set(-2.65,.95,.35);labelBurette.scale.set(1.55,.36,1);scene.add(labelBurette);
+  const labelFlask=createBanglaLabel('কনিক্যাল ফ্লাস্ক',{accent:'#eaa4c8'});labelFlask.position.set(1.42,-.12,.4);labelFlask.scale.set(1.42,.34,1);scene.add(labelFlask);
+  const labelTap=createBanglaLabel('স্টপকক',{accent:'#d7b4ee'});labelTap.position.set(-1.9,-1.0,.5);labelTap.scale.set(.92,.24,1);scene.add(labelTap);
+  const bubbles=Array.from({length:10},(_,i)=>{const b=add(new THREE.SphereGeometry(.018+(i%3)*.006,12,10),mats.liquidEndpoint,.15+(Math.random()-.5)*.48,-.42+Math.random()*.18,.12+(Math.random()-.5)*.2,flask);b.visible=false;return b;});
   const ray=new THREE.Raycaster(),v=new THREE.Vector2();
-  const state={open:false,volume:0,step:0,complete:false,observations:[],tapIdentified:false,flaskGrab:false,dragStart:null,dragDistance:0,recorded:false};
+  const state={open:false,volume:0,step:0,complete:false,observations:[],tapIdentified:false,flaskGrab:false,dragStart:null,dragDistance:0,recorded:false,celebration:null};
   const steps=[
     ['বিউরেট শনাক্ত করুন','বিউরেটের স্টপকক অংশে click বা pinch করুন।','Identify the burette stopcock.'],
     ['স্টপকক খুলুন','স্টপককে দ্বিতীয়বার click বা pinch করে প্রবাহ চালু করুন।','Turn the stopcock to begin delivery.'],
@@ -66,7 +84,7 @@ export function mount(item){
   }
   function reset(){
     state.open=false;state.volume=0;state.step=0;state.complete=false;state.recorded=false;state.tapIdentified=false;state.flaskGrab=false;state.dragStart=null;state.dragDistance=0;
-    liquid.material=indicator;liquid.scale.y=1;liquid.position.y=-.42;tap.rotation.z=0;flask.rotation.set(0,0,0);drop.visible=false;
+    liquid.material=indicator;liquid.scale.y=1;liquid.position.y=-.42;tap.rotation.z=0;flask.rotation.set(0,0,0);drop.visible=false;stream.visible=false;bubbles.forEach(b=>b.visible=false);if(state.celebration){scene.remove(state.celebration);state.celebration.geometry.dispose();state.celebration.material.dispose();state.celebration=null;}
     emitStep(0,steps[0][0],steps[0][1],steps[0][2],steps[1][0],steps[1][2],'পরীক্ষা নতুন করে শুরু হয়েছে।',false);
     const observe=document.querySelector('#lab-step-observe'),adjust=document.querySelector('#lab-step-adjust'),record=document.querySelector('#lab-record-reading');
     observe?.classList.add('plab-internal-step');adjust?.classList.add('plab-internal-step');if(record)record.disabled=true;
@@ -83,10 +101,10 @@ export function mount(item){
         state.tapIdentified=true;
         emitStep(1,steps[1][0],steps[1][1],steps[1][2],steps[2][0],steps[2][2],'স্টপকক শনাক্ত হয়েছে। এবার এটি খুলুন।');
       }else if(onTap&&state.step===1&&!state.open){
-        state.open=true;tap.rotation.z=-.38;
+        state.open=true;tap.rotation.z=-.38;stream.visible=true;
         emitStep(2,steps[2][0],steps[2][1],steps[2][2],steps[3][0],steps[3][2],'দ্রবণ প্রবাহ শুরু হয়েছে।');
       }else if(onTap&&state.step===2&&state.volume>=9.68&&state.volume<=10.32){
-        state.open=false;tap.rotation.z=0;state.complete=true;
+        state.open=false;tap.rotation.z=0;state.complete=true;stream.visible=false;
         emitStep(3,steps[3][0],steps[3][1],steps[3][2],steps[4][0],steps[4][2],'সমতুল্যতার কাছাকাছি পাঠে প্রবাহ বন্ধ হয়েছে।');
       }else if(onTap&&state.step===2&&state.volume<9.68){
         window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message:'আরও দ্রবণ দিন; এখনো সমতুল্যতার কাছাকাছি পৌঁছায়নি।'}}));
@@ -127,19 +145,26 @@ export function mount(item){
   const recordClick=()=>{if(state.step!==4)return;state.recorded=true;emitStep(5,'পাঠ নথিভুক্ত হয়েছে','পর্যবেক্ষণ সারণিতে আয়তন ও মোল অনুপাত যোগ হয়েছে।','The observation has been recorded.','পরীক্ষা সম্পন্ন','Experiment complete','ফলাফল সারণিতে যোগ হয়েছে।',true);update();};
   recordButton?.addEventListener('click',recordClick);
   resetSimButton?.addEventListener('click',reset);
-  let previous=performance.now(),raf=0;
+  let previous=performance.now(),raf=0,celebrated=false;
   function frame(now){if(engine){const dt=Math.min(.05,(now-previous)/1000);previous=now;
-    if(state.open){state.volume=Math.min(20,state.volume+dt*.85);drop.visible=true;drop.position.y=-1.5+Math.sin(now*.014)*.07;
+    if(state.open){
+      state.volume=Math.min(20,state.volume+dt*.72);drop.visible=true;stream.visible=true;
+      const progress=Math.min(1,state.volume/10);
+      drop.position.y=-1.47+Math.sin(now*.014)*.035;
+      stream.scale.y=Math.max(.02,progress*1.02);stream.position.y=-1.43-stream.scale.y*.48;
       const endpoint=Math.abs(state.volume-10)<.32;
       liquid.material=endpoint?endpointIndicator:state.volume>10?overshotIndicator:indicator;
       liquid.scale.y=1+state.volume*.012;liquid.position.y=-.42+(state.volume*.0015);
-      state.complete=endpoint;if(endpoint)state.step=2;
-      update();
-    }else drop.visible=false;
+      bubbles.forEach((b,i)=>{b.visible=state.volume>0.8;b.position.y=-.38+((now*.00035+i*.13)%0.62);b.position.x=.15+Math.sin(now*.001+i)*.16;});
+      state.complete=endpoint;update();
+    }else{drop.visible=false;stream.visible=false;if(state.volume>0)bubbles.forEach(b=>b.visible=true);}
+    if(state.complete&&!celebrated){celebrated=true;state.celebration=addGlowParticles(scene,new THREE.Vector3(.15,.15,.25),0xe9b5d6,32);}
+    if(state.celebration)updateGlowParticles(state.celebration);
+    tapHandle.rotation.z=state.open?Math.sin(now*.004)*.025:0;
     renderer.render(scene,camera);raf=requestAnimationFrame(frame);
   }}
   const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();renderer.setSize(w,h);};const ro=new ResizeObserver(resize);ro.observe(host);
   frame(previous);
   const originalDispose=engine.dispose;
-  return{dispose(){cancelAnimationFrame(raf);ro.disconnect();recordButton?.removeEventListener('click',recordClick);resetSimButton?.removeEventListener('click',reset);panel.remove();originalDispose();},reset};
+  return{dispose(){cancelAnimationFrame(raf);ro.disconnect();recordButton?.removeEventListener('click',recordClick);resetSimButton?.removeEventListener('click',reset);panel.remove();[labelBurette,labelFlask,labelTap].forEach(x=>x.userData.dispose?.());studio.dispose();originalDispose();},reset};
 }
