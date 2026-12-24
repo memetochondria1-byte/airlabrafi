@@ -1,5 +1,5 @@
 /* SSC crystallization model: seed placement, cooling and growth observation. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-c-crystal";
 const workflow={
  steps:[
