@@ -1,5 +1,5 @@
 /* SSC logarithm explorer: logarithmic curve, selected point and base comparison. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-hm-log";
 const workflow={steps:[
 {type:"drag",target:"point",title:"লগ বিন্দু ধরুন",bn:"নির্বাচিত সংখ্যার log point-টি ধরে সরান।",en:"Move the point representing the selected logarithm input.",onAction:({apparatus})=>{const el=document.querySelector("#x"),px=apparatus.parts.point.position.x;el.value=String(Math.max(1,Math.min(10000,Math.round(Math.pow(10,(px+1)/.3)))));el.dispatchEvent(new Event("input",{bubbles:true}));}},
