@@ -1,5 +1,5 @@
 /* SSC probability simulation: sample tokens, outcome bins and a binomial distribution. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261223-7';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
 const EXPERIMENT_ID="ssc-hm-prob";
 const workflow={steps:[
 {type:"drag",target:"tokens.0",title:"প্রথম নমুনা ফল সরান",bn:"একটি sample token tray থেকে outcome area-তে সরান।",en:"Move one sample token from the tray into the outcome area."},
