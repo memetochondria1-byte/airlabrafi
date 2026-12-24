@@ -648,6 +648,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
         const hand=hands[0],thumb=hand[4],index=hand[8],palm=hand[9];
         const pinch=Math.hypot(thumb.x-index.x,thumb.y-index.y)<.075;
         const spread=[8,12,16,20].every((tip,i)=>hand[tip].y<hand[[6,10,14,18][i]].y-.01);
+        const secondHand=hands[1],bothOpen=hands.length>1&&spread&&[8,12,16,20].every((tip,i)=>secondHand[tip].y<secondHand[[6,10,14,18][i]].y-.01);
         const vw=video.videoWidth||host.clientWidth,vh=video.videoHeight||host.clientHeight,w=host.clientWidth,h=host.clientHeight,scale=Math.max(w/vw,h/vh),rw=vw*scale,rh=vh*scale,cropX=(rw-w)/2,cropY=(rh-h)/2;
         const point={x:(1-index.x)*rw-cropX,y:index.y*rh-cropY};
         handCtx.clearRect(0,0,handCursor.width,handCursor.height);handCtx.save();handCtx.strokeStyle=pinch?'#f0b982':'#86f0d4';handCtx.fillStyle=pinch?'rgba(240,185,130,.16)':'rgba(134,240,212,.12)';handCtx.lineWidth=2;handCtx.shadowColor=handCtx.strokeStyle;handCtx.shadowBlur=14;handCtx.beginPath();handCtx.arc(point.x,point.y,pinch?18:13,0,Math.PI*2);handCtx.fill();handCtx.stroke();handCtx.restore();
@@ -695,6 +696,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
             }
             handMoved+=Math.hypot(dx,dy);handLastPoint=point;
           }else if(!pinch&&handPinchPrev&&handGuidedTarget){
+            if(handDragCompletesStep)glowGuided(handGuidedTarget,false);
             if(handMoved>14&&handDragCompletesStep)progressGuided();
             else if(handMoved<=14)toastGuided('বস্তুটি একটু সরিয়ে তারপর হাত ছেড়ে দিন।');
             handGuidedTarget=null;handLastPoint=null;handDragCompletesStep=false;
@@ -703,8 +705,8 @@ export function mountExperimentLab(item, workflowSpec=null) {
             group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,(palm.x-.5)*2.8,.12);
             group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,(.5-palm.y)*1.4,.12);
           }
-          if(hands.length>=2&&!pinch){
-            const second=hands[1],secondOpen=[8,12,16,20].every((tip,i)=>second[tip].y<second[[6,10,14,18][i]].y-.01);
+          if(bothOpen&&!pinch){
+            const second=hands[1],secondOpen=true;
             if(secondOpen){
               const a=hands[0][9],b=second[9],span=Math.hypot(a.x-b.x,a.y-b.y);
               if(!scene.userData.handZoomStart){scene.userData.handZoomStart=span;scene.userData.handZoomBase=group.scale.x||1;}
@@ -717,7 +719,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
         }else{
           pointer.set((point.x/Math.max(1,w))*2-1,-(point.y/Math.max(1,h))*2+1);
           raycaster.setFromCamera(pointer,camera);
-          if(hands.length>=2&&spread){
+          if(bothOpen){
             const p1=hands[0][9],p2=hands[1][9],span=Math.hypot(p1.x-p2.x,p1.y-p2.y);
             if(!scene.userData.handZoomStart){scene.userData.handZoomStart=span;scene.userData.handZoomBase=group.scale.x||1;}
             group.scale.setScalar(THREE.MathUtils.clamp(scene.userData.handZoomBase*(span/Math.max(.001,scene.userData.handZoomStart)),.72,1.75));
@@ -755,7 +757,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
         }
         handPinchPrev=pinch;
         if(state)state.textContent='CAMERA LIVE · HANDS '+hands.length+' · ON-DEVICE TRACKING';
-      }else{handCtx.clearRect(0,0,handCursor.width,handCursor.height);handPinchPrev=false;handGuidedTarget=null;handLastPoint=null;if(gesture)gesture.textContent='SHOW YOUR HAND TO THE CAMERA';}
+      }else{handCtx.clearRect(0,0,handCursor.width,handCursor.height);handPinchPrev=false;if(handGuidedTarget&&handDragCompletesStep)glowGuided(handGuidedTarget,false);handGuidedTarget=null;handLastPoint=null;handDragCompletesStep=false;delete scene.userData.handZoomStart;delete scene.userData.handZoomBase;if(gesture)gesture.textContent='SHOW YOUR HAND TO THE CAMERA';}
     }
     renderer.render(scene,camera);
   }
