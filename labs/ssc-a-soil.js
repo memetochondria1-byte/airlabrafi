@@ -166,9 +166,11 @@ export function mount(item) {
   const rulerMark = new THREE.Mesh(new THREE.BoxGeometry(.2, .035, .025), new THREE.MeshBasicMaterial({ color: 0xd65f56 }));
   rulerMark.position.set(0, -.84, .08);
   ruler.add(rulerMark);
+  ruler.visible = false;
   scene.add(ruler);
 
   const marker = new THREE.Group();
+  marker.visible = false;
   marker.userData.draggableId = 'marker';
   marker.position.set(2.1, -.84, .42);
   const markerDot = new THREE.Mesh(new THREE.SphereGeometry(.085, 24, 20), new THREE.MeshStandardMaterial({ color: 0xf1b66e, emissive: 0x5c3210, emissiveIntensity: .45 }));
@@ -192,6 +194,7 @@ export function mount(item) {
   const setHint = text => { const el = root.querySelector('#soil-measure-hint'); if (el) el.textContent = text; };
   const setStep = (index, detail = {}) => {
     step = index;
+    Object.entries(dragTargets).forEach(([id, obj]) => obj.traverse(child => { if (child.material?.emissive) child.material.emissive.setHex(allowed(id) ? 0x174b3b : 0x000000); }));
     window.dispatchEvent(new CustomEvent('protiva:lab-step', { detail: { step: index, ...detail } }));
     const status = root.querySelector('#plab-gesture-status');
     if (status && detail.status) status.textContent = detail.status;
@@ -217,7 +220,7 @@ export function mount(item) {
     return null;
   }
   function allowed(id) {
-    return (step === 0 && id === 'soil') || (step === 1 && id === 'beaker') || (step === 2 && id === 'rod') || (step === 4 && ((id === 'ruler' && !rulerPlaced) || (id === 'marker' && rulerPlaced));
+    return (step === 0 && id === 'soil') || (step === 1 && id === 'beaker') || (step === 2 && id === 'rod') || (step === 4 && ((id === 'ruler' && !rulerPlaced) || (id === 'marker' && rulerPlaced)));
   }
   function positionOverJar(object) {
     return Math.abs(object.position.x - .15) < .72 && Math.abs(object.position.y - .05) < 1.35;
