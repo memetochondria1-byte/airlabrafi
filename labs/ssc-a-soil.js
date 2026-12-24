@@ -14,6 +14,8 @@ export function mount(item) {
   const info = root.querySelector('.faraday-experiment-info');
   const controls = root.querySelector('.faraday-experiment-controls');
   if (controls) controls.hidden = true;
+  const genericTutorial = root.querySelector('.faraday-tutorial-strip');
+  if (genericTutorial) genericTutorial.hidden = true;
   const formula = root.querySelector('#formula');
   const explanation = root.querySelector('#explanation');
   const result = root.querySelector('#result');
@@ -315,7 +317,7 @@ export function mount(item) {
     if (event.type === 'hover') {
       hovering = hitTarget(event.x, event.y);
       Object.values(dragTargets).forEach(obj => {
-        const active = obj === hovering || obj === held;
+        const active = allowed(obj.userData.draggableId) || obj === hovering || obj === held;
         obj.traverse(child => {
           if (child.material?.emissive) child.material.emissive.setHex(active ? 0x174b3b : 0x000000);
         });
@@ -363,6 +365,7 @@ export function mount(item) {
       else if (released.userData.draggableId === 'ruler' && step === 4 && Math.abs(released.position.x - .95) < .95) {
         rulerPlaced = true;
         ruler.position.set(1.35, -.05, .25);
+        marker.position.set(2.1, -.84, .42);
         marker.visible = true;
         toast('রুলার স্থাপন হয়েছে। এবার তিনটি সীমানা মাপুন।');
         status('DRAG THE RED MARKER TO EACH LAYER BOUNDARY');
