@@ -1,5 +1,5 @@
 /* SSC pond model: fish, plankton, water clarity and natural-food indicators. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-a-pond";
 const workflow={steps:[
 {type:"drag",target:"fish.0",title:"মাছের নমুনা সরান",bn:"পুকুরের একটি মাছের marker ধরে অন্য স্থানে সরান।",en:"Move one fish marker to a different area of the pond.",onAction:({apparatus})=>{const f=apparatus.parts.fish[0];if(f)f.userData.baseX=f.position.x;}},
