@@ -1,5 +1,5 @@
 /* SSC supplementary-feed ratio model: ingredient samples, scoop, bowl and pellets. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261223-7';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
 const EXPERIMENT_ID="ssc-a-feed";
 const workflow={steps:[
 {type:"drag",target:"ingredients.0",title:"উপাদানের নমুনা ধরুন",bn:"মিশ্রণের একটি কাল্পনিক উপাদান scoop-এর দিকে সরান।",en:"Move one hypothetical ingredient toward the scoop."},
