@@ -22,21 +22,21 @@ export function mount(item){
   const rod=add(new THREE.CylinderGeometry(.052,.052,3.15,32),steel,-1.72,.12,0);
   const clamp=roundedApparatusBox(.78,.13,.18,steel,.055);clamp.position.set(-1.25,1.4,0);scene.add(clamp);
   const clampJaw=roundedApparatusBox(.18,.36,.19,copper,.045);clampJaw.position.set(-1.05,.25,0);scene.add(clampJaw);
-  const burette=add(new THREE.CylinderGeometry(.105,.105,2.35,64,1,true),glass,-.95,.1,0);
-  const buretteRim=add(new THREE.TorusGeometry(.105,.018,12,64),mats.glassEdge,-.95,1.275,0);buretteRim.rotation.x=Math.PI/2;
-  const buretteBottom=add(new THREE.TorusGeometry(.105,.014,12,64),mats.glassEdge,-.95,-1.075,0);buretteBottom.rotation.x=Math.PI/2;
-  const fluid=add(new THREE.CylinderGeometry(.082,.082,1.52,48),acid,-.95,-.26,.004);
-  const scale=add(new THREE.CylinderGeometry(.113,.113,2.35,64,1,true),mats.glassEdge,-.95,.1,0);scale.material=scale.material.clone();scale.material.transparent=true;scale.material.opacity=.18;scale.material.side=THREE.DoubleSide;
+  const burette=add(new THREE.CylinderGeometry(.105,.105,1.4,64,1,true),glass,-.95,.5,0);
+  const buretteRim=add(new THREE.TorusGeometry(.105,.018,12,64),mats.glassEdge,-.95,1.2,0);buretteRim.rotation.x=Math.PI/2;
+  const buretteBottom=add(new THREE.TorusGeometry(.105,.014,12,64),mats.glassEdge,-.95,-.2,0);buretteBottom.rotation.x=Math.PI/2;
+  const fluid=add(new THREE.CylinderGeometry(.082,.082,.92,48),acid,-.95,.48,.004);
+  const scale=add(new THREE.CylinderGeometry(.113,.113,1.4,64,1,true),mats.glassEdge,-.95,.5,0);scale.material=scale.material.clone();scale.material.transparent=true;scale.material.opacity=.18;scale.material.side=THREE.DoubleSide;
   for(let i=0;i<=20;i++){
     const tick=roundedApparatusBox(i%5===0?.18:.09,.014,.018,steel,.006);
-    tick.position.set(-1.08+(i%5===0?-.04:0),1.18-i*.108,.105);scene.add(tick);
+    tick.position.set(-1.08+(i%5===0?-.04:0),1.16-i*.066,.105);scene.add(tick);
   }
-  const tap=new THREE.Group();tap.position.set(-.95,-1.18,0);scene.add(tap);
+  const tap=new THREE.Group();tap.position.set(-.95,-.3,0);scene.add(tap);
   const tapBody=roundedApparatusBox(.5,.13,.16,copper,.055);tap.add(tapBody);
   const tapStem=add(new THREE.CylinderGeometry(.05,.05,.3,32),steel,0,-.19,0,tap);
   const tapHandle=roundedApparatusBox(.42,.08,.11,mats.accent,.035);tapHandle.position.set(.05,.1,.02);tap.add(tapHandle);
-  const tip=add(new THREE.ConeGeometry(.045,.3,32),steel,-.95,-1.42,0);tip.rotation.z=Math.PI;
-  const flask=new THREE.Group();flask.position.set(.15,-.63,0);scene.add(flask);
+  const tip=add(new THREE.ConeGeometry(.045,.3,32),steel,-.95,-.55,0);tip.rotation.z=Math.PI;
+  const flask=new THREE.Group();flask.position.set(.15,-.9,0);flask.scale.setScalar(.6);scene.add(flask);
   const flaskBody=add(new THREE.CylinderGeometry(.31,.52,.62,64,1,true),glass,0,-.23,0,flask);
   flaskBody.scale.x=1.08;
   add(new THREE.CylinderGeometry(.12,.12,.55,40,1,true),glass,0,.34,0,flask);
@@ -44,12 +44,12 @@ export function mount(item){
   const flaskBase=add(new THREE.CylinderGeometry(.48,.48,.045,64),mats.glassEdge,0,-.55,0,flask);
   const liquid=add(new THREE.CylinderGeometry(.36,.48,.25,64),indicator,0,-.42,0,flask);
   const meniscus=add(new THREE.TorusGeometry(.38,.012,12,64),endpointIndicator,0,-.29,0,flask);meniscus.rotation.x=Math.PI/2;
-  const drop=add(new THREE.SphereGeometry(.042,24,18),acid,-.95,-1.64,0);drop.visible=false;
-  const stream=add(new THREE.CylinderGeometry(.018,.03,1,16),acid,-.95,-1.56,0);stream.visible=false;
-  const glow=add(new THREE.TorusGeometry(.28,.018,12,64),mats.accent,-.95,-1.18,.03);glow.rotation.x=Math.PI/2;
+  const drop=add(new THREE.SphereGeometry(.042,24,18),acid,-.95,-.5,0);drop.visible=false;
+  const stream=add(new THREE.CylinderGeometry(.018,.03,1,16),acid,-.95,-.54,0);stream.visible=false;
+  const glow=add(new THREE.TorusGeometry(.28,.018,12,64),mats.accent,-.95,-.3,.03);glow.rotation.x=Math.PI/2;
   const labelBurette=createBanglaLabel('বিউরেট · আয়তনের পাঠ',{accent:'#c99ce8'});labelBurette.position.set(-2.65,.95,.35);labelBurette.scale.set(1.55,.36,1);scene.add(labelBurette);
-  const labelFlask=createBanglaLabel('কনিক্যাল ফ্লাস্ক',{accent:'#eaa4c8'});labelFlask.position.set(1.42,-.12,.4);labelFlask.scale.set(1.42,.34,1);scene.add(labelFlask);
-  const labelTap=createBanglaLabel('স্টপকক',{accent:'#d7b4ee'});labelTap.position.set(-1.9,-1.0,.5);labelTap.scale.set(.92,.24,1);scene.add(labelTap);
+  const labelFlask=createBanglaLabel('কনিক্যাল ফ্লাস্ক',{accent:'#eaa4c8'});labelFlask.position.set(1.35,-.65,.4);labelFlask.scale.set(1.42,.34,1);scene.add(labelFlask);
+  const labelTap=createBanglaLabel('স্টপকক',{accent:'#d7b4ee'});labelTap.position.set(-1.9,-.15,.5);labelTap.scale.set(.92,.24,1);scene.add(labelTap);
   const bubbles=Array.from({length:10},(_,i)=>{const b=add(new THREE.SphereGeometry(.018+(i%3)*.006,12,10),mats.liquidEndpoint,.15+(Math.random()-.5)*.48,-.42+Math.random()*.18,.12+(Math.random()-.5)*.2,flask);b.visible=false;return b;});
   const ray=new THREE.Raycaster(),v=new THREE.Vector2();
   const state={open:false,volume:0,step:0,complete:false,observations:[],tapIdentified:false,flaskGrab:false,dragStart:null,dragDistance:0,recorded:false,celebration:null};
@@ -103,12 +103,12 @@ export function mount(item){
       }else if(onTap&&state.step===1&&!state.open){
         state.open=true;tap.rotation.z=-.38;stream.visible=true;
         emitStep(2,steps[2][0],steps[2][1],steps[2][2],steps[3][0],steps[3][2],'দ্রবণ প্রবাহ শুরু হয়েছে।');
-      }else if(onTap&&state.step===2&&state.volume>=9.68&&state.volume<=10.32){
+      }else if(onTap&&state.step===2&&state.volume>=9.55&&state.volume<=10.45){
         state.open=false;tap.rotation.z=0;state.complete=true;stream.visible=false;
         emitStep(3,steps[3][0],steps[3][1],steps[3][2],steps[4][0],steps[4][2],'সমতুল্যতার কাছাকাছি পাঠে প্রবাহ বন্ধ হয়েছে।');
       }else if(onTap&&state.step===2&&state.volume<9.68){
         window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message:'আরও দ্রবণ দিন; এখনো সমতুল্যতার কাছাকাছি পৌঁছায়নি।'}}));
-      }else if(onTap&&state.step===2&&state.volume>10.32){
+      }else if(onTap&&state.step===2&&state.volume>10.45){
         window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message:'সমতুল্যতা অতিক্রম হয়েছে। Retry দিয়ে আবার শুরু করুন।'}}));
       }else if(onFlask&&state.step===3){
         state.flaskGrab=true;state.dragStart={x:g.x,y:g.y};state.dragDistance=0;
@@ -148,11 +148,11 @@ export function mount(item){
   let previous=performance.now(),raf=0,celebrated=false;
   function frame(now){if(engine){const dt=Math.min(.05,(now-previous)/1000);previous=now;
     if(state.open){
-      state.volume=Math.min(20,state.volume+dt*.72);drop.visible=true;stream.visible=true;
+      state.volume=Math.min(20,state.volume+dt*.28);drop.visible=true;stream.visible=true;
       const progress=Math.min(1,state.volume/10);
-      drop.position.y=-1.47+Math.sin(now*.014)*.035;
-      stream.scale.y=Math.max(.02,progress*1.02);stream.position.y=-1.43-stream.scale.y*.48;
-      const endpoint=Math.abs(state.volume-10)<.32;
+      drop.position.y=-.5+Math.sin(now*.014)*.02;
+      stream.scale.y=Math.max(.03,progress*.13);stream.position.y=-.54-stream.scale.y*.48;
+      const endpoint=Math.abs(state.volume-10)<.45;
       liquid.material=endpoint?endpointIndicator:state.volume>10?overshotIndicator:indicator;
       liquid.scale.y=1+state.volume*.012;liquid.position.y=-.42+(state.volume*.0015);
       bubbles.forEach((b,i)=>{b.visible=state.volume>0.8;b.position.y=-.38+((now*.00035+i*.13)%0.62);b.position.x=.15+Math.sin(now*.001+i)*.16;});
