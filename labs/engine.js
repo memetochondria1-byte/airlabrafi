@@ -1,7 +1,7 @@
 /* Shared hand + pointer interaction layer for Protiva LABS.
    Camera frames stay local. Experiment modules own their physics and actions. */
 export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onReset=()=>{}}){
-  let disposed=false,stream=null,tracker=null,raf=0,lastVideoTime=-1;
+  let disposed=false,stream=null,tracker=null,raf=0,lastVideoTime=-1,tracking=false;
   let cameraState='off',cameraTask=null,cameraGeneration=0;
   let pinch=false,lastPinch=false,lastReset=0,smoothed=null;
   let lastTwistAngle=null,lastTiltAngle=null;
