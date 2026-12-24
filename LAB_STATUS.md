@@ -1090,3 +1090,10 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Replaced repeated block-local `const g` declarations in the shared legacy apparatus builder with a single function-scoped `var g` declaration pattern, avoiding lexical redeclaration collisions in the builder's long conditional apparatus chain.
 - Bumped the soil module's `experiment-lab.js` import URL and the portal's dynamic lab-module cache token to `20261224-4`.
 - **Testing:** code-level patch only; no browser execution or visual verification available. User should hard-refresh the preview and reopen the soil practical to confirm the parser error is gone.
+
+
+## 24 December 2026 — Follow-up: force-load latest portal and soil module
+
+- User reports the same parser error. Console identifies the still-loaded entry script as `portal.js?v=20261223-8`, although the branch source had already been updated. This proves the browser was entering through a stale portal asset URL, so the earlier cache refresh was incomplete at the HTML entry point.
+- Updated the `index.html` portal script URL to `20261224-5`, and aligned the dynamic lab import and soil module's legacy-builder import to the same fresh cache generation.
+- **Testing:** no browser runtime test. User should reopen the branch preview and hard-refresh; confirm the console now shows `portal.js?v=20261224-5` rather than `20261223-8`.
