@@ -46,7 +46,7 @@ export function mountLabShell({item,level,subject,translate=(a)=>a}){
     cameraControl.click();hidePermission();
   });
   const cameraStatus=root.querySelector("#lab3d-status");
-  if(cameraStatus){const observer=new MutationObserver(()=>{const text=cameraStatus.textContent||"";root.classList.toggle("plab-camera-live",/LIVE|TRACKED/i.test(text));const status=root.querySelector("#plab-gesture-status");if(status)status.textContent=text;});observer.observe(cameraStatus,{childList:true,subtree:true,characterData:true});root._plabObserver=observer;}
+  if(cameraStatus){const observer=new MutationObserver(()=>{const text=cameraStatus.textContent||"";root.classList.toggle("plab-camera-live",/LIVE|TRACKED/i.test(text));const status=root.querySelector("#plab-gesture-status");/* Keep camera status separate from experiment guidance. */});observer.observe(cameraStatus,{childList:true,subtree:true,characterData:true});root._plabObserver=observer;}
   const steps=[
     ["যন্ত্রাংশ শনাক্ত করুন","যন্ত্রের নির্দিষ্ট অংশে ক্লিক বা pinch করে কাজ শুরু করুন।","Identify the apparatus part"],
     ["নিয়ন্ত্রণ অংশ ধরুন","চিহ্নিত নিয়ন্ত্রণ অংশটি pinch করে ধরুন বা ক্লিক করুন।","Grab the highlighted control"],
@@ -57,13 +57,13 @@ export function mountLabShell({item,level,subject,translate=(a)=>a}){
   ];
   function setStep(index,custom={}){
     const i=Math.max(0,Math.min(5,index)),s=steps[i];
-    root.querySelector("#plab-step-count").innerHTML='ধাপ '+(i+1)+' <small>/ ৬</small>';
+    root.querySelector("#plab-step-count").innerHTML='ধাপ '+(i+1)+' <small>/ '+Number(custom.total||6)+'</small>';
     root.querySelector("#plab-step-title").textContent=custom.title||s[0];
     root.querySelector("#plab-step-bn").textContent=custom.bn||s[1];
     root.querySelector("#plab-step-en").textContent=custom.en||s[2];
     root.querySelector("#plab-next-title").textContent=custom.next||steps[Math.min(5,i+1)][0];
     root.querySelector("#plab-next-en").textContent=custom.nextEn||steps[Math.min(5,i+1)][2];
-    root.querySelectorAll(".plab-progress i").forEach((el,n)=>el.classList.toggle("done",n<=i));
+    root.querySelectorAll(".plab-progress i").forEach((el,n)=>{el.hidden=n>=Number(custom.total||6);el.classList.toggle("done",n<=i);});
   }
   const recordAction=root.querySelector("#plab-record-action");
   recordAction.addEventListener("click",()=>{root.querySelector("#lab-record-reading")?.click();root.querySelector(".lab-observation")?.classList.add("plab-observation-open");showToast("পাঠ পর্যবেক্ষণ সারণিতে যোগ হয়েছে।");});
