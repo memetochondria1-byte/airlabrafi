@@ -2,7 +2,7 @@ name: Deploy Faraday Lab to GitHub Pages
 
 on:
   push:
-    branches: [main, audit/remove-generic-chapter-fallback]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
