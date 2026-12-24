@@ -1055,3 +1055,11 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Refreshed portal cache and shared-engine module URLs. `faraday.html` remains unchanged.
 - **Testing:** no browser, pointer, mobile-width or camera tests were run. These five remain **BUILT, UNTESTED**.
 - **Next lab ID:** `ssc-a-broiler`.
+
+
+## 24 December 2026 — titration shell and interaction-engine correction
+
+- `hsc-c-acid` remains **BUILT, UNTESTED** and now presents its live volume, mole ratio and endpoint status inside the shared Faraday information rail; the shell owns the six-step tutorial and observation drawer.
+- Corrected hand-palm tilt and twist signals to use separate palm/forearm axes, wrapped incremental angle deltas, and fresh pinch baselines.
+- Corrected camera toggling with a single stable click handler, in-flight startup protection, cancellation-safe stream cleanup, and shell-visible camera/reset/status control IDs. Removed the duplicate titration camera/reset click bindings.
+- Refreshed shell and engine cache versions. No browser or camera test was run; status remains **BUILT, UNTESTED**.

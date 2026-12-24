@@ -39,7 +39,12 @@ export function mountLabShell({item,level,subject,translate=(a)=>a}){
   const showPermission=()=>permission.classList.remove("hidden");
   const hidePermission=()=>permission.classList.add("hidden");
   permission.querySelector("#plab-continue-mouse").addEventListener("click",hidePermission);
-  permission.querySelector("#plab-enable-camera").addEventListener("click",()=>{root.querySelector("#lab3d-camera")?.click();hidePermission();});
+  permission.querySelector("#plab-enable-camera").addEventListener("click",()=>{
+    const cameraControl=root.querySelector("#lab3d-camera");
+    if(!cameraControl){showToast("Camera control is not ready. Continue with mouse/touch or reload the lab.");return;}
+    if(cameraControl.disabled){showToast("Camera is starting…");return;}
+    cameraControl.click();hidePermission();
+  });
   const cameraStatus=root.querySelector("#lab3d-status");
   if(cameraStatus){const observer=new MutationObserver(()=>{const text=cameraStatus.textContent||"";root.classList.toggle("plab-camera-live",/LIVE|TRACKED/i.test(text));const status=root.querySelector("#plab-gesture-status");if(status)status.textContent=text;});observer.observe(cameraStatus,{childList:true,subtree:true,characterData:true});root._plabObserver=observer;}
   const steps=[

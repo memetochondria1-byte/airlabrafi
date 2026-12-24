@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createLabEngine} from './engine.js?v=20261223-2';
+import {createLabEngine} from './engine.js?v=20261224-1';
 
 const material=(color,metalness=.3,roughness=.34,transparent=false,opacity=1)=>new THREE.MeshStandardMaterial({color,metalness,roughness,transparent,opacity});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -43,16 +43,18 @@ export function mount(item){
     ['ফ্লাস্ক ঘুরিয়ে মিশ্রণ করুন','ফ্লাস্কটি ধরে সামান্য টেনে ঘুরিয়ে মিশ্রণ করুন।','Grab and swirl the flask to mix the contents.'],
     ['পাঠ নথিভুক্ত করুন','Record reading চাপুন এবং পর্যবেক্ষণ সারণি দেখুন।','Record the final reading in the observation table.']
   ];
-  const panel=document.createElement('div');panel.innerHTML='<div style="position:absolute;left:16px;bottom:16px;z-index:6;max-width:310px;padding:13px 15px;border:1px solid #315b52;border-radius:12px;background:#071d1de8;color:#e8fff5;font:12px Hind Siliguri, sans-serif"><b id="titration-step">ধাপ ১ · যন্ত্রাংশ শনাক্ত করুন</b><p id="titration-instruction" style="margin:7px 0;color:#a9cfc0">বিউরেট, স্টপকক ও কনিক্যাল ফ্লাস্কের অবস্থান লক্ষ্য করুন।</p><small id="titration-state">স্টপকক বন্ধ · ০.০০ mL</small></div><div style="position:absolute;right:16px;bottom:16px;z-index:6;width:210px;padding:13px;border:1px solid #315b52;border-radius:12px;background:#071d1de8;color:#e8fff5;font:11px monospace"><b>OBSERVATION</b><p>Delivered volume: <strong id="titration-volume">0.00 mL</strong></p><p>Ideal endpoint: 10.00 mL</p><p>Mole ratio: <strong id="titration-ratio">0.00</strong></p><p id="titration-result">Awaiting student action</p></div>';
-  host.append(panel);
+  const panel=document.createElement('section');
+  panel.className='titration-live-panel';
+  panel.setAttribute('aria-live','polite');
+  panel.innerHTML='<div class="titration-panel-heading"><span>QUANTITATIVE TITRATION</span><b>LIVE MODEL</b></div><div class="titration-readings"><div><small>DELIVERED VOLUME</small><strong id="titration-volume">0.00 mL</strong></div><div><small>MOLE RATIO</small><strong id="titration-ratio">0.000</strong></div></div><div class="titration-endpoint"><span>IDEAL ENDPOINT</span><b>10.00 mL</b></div><p id="titration-state">স্টপকক বন্ধ · ০.০০ mL</p><p id="titration-result">ছাত্রের action-এর অপেক্ষায়</p>';
+  const infoPanel=document.querySelector('.faraday-experiment-info');
+  (infoPanel||host).append(panel);
   const $=s=>panel.querySelector(s);
   function emitStep(step,title,bn,en,next,nextEn,toast,recordEnabled=false){
     state.step=step;
     window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step,title,bn,en,next,nextEn,toast,recordEnabled}}));
   }
   function update(){
-    $('titration-step').textContent='ধাপ '+(state.step+1)+' / ৬ · '+steps[state.step][0];
-    $('titration-instruction').textContent=steps[state.step][1];
     $('titration-volume').textContent=state.volume.toFixed(2)+' mL';
     const ratio=state.volume/10;$('titration-ratio').textContent=ratio.toFixed(3);
     $('titration-state').textContent=(state.open?'স্টপকক খোলা':'স্টপকক বন্ধ')+' · '+state.volume.toFixed(2)+' mL';
@@ -120,11 +122,11 @@ export function mount(item){
   const engine=createLabEngine({host,scene,camera,renderer,onGesture:act,onReset:reset});
   document.querySelector('#lab-step-observe')?.classList.add('plab-internal-step');
   document.querySelector('#lab-step-adjust')?.classList.add('plab-internal-step');
-  document.querySelector('#lab-record-reading')?.addEventListener('click',()=>{if(state.step!==4)return;state.recorded=true;emitStep(5,'পাঠ নথিভুক্ত হয়েছে','পর্যবেক্ষণ সারণিতে আয়তন ও মোল অনুপাত যোগ হয়েছে।','The observation has been recorded.','পরীক্ষা সম্পন্ন','Experiment complete','ফলাফল সারণিতে যোগ হয়েছে।',true);update();});
-  document.querySelector('#reset-sim')?.addEventListener('click',reset);
-  const cameraControl=document.querySelector('#lab3d-camera'),resetControl=document.querySelector('#lab3d-reset');
-  cameraControl?.addEventListener('click',()=>engine.toggleCamera());
-  resetControl?.addEventListener('click',reset);
+  const resetSimButton=document.querySelector('#reset-sim');
+  const recordButton=document.querySelector('#lab-record-reading');
+  const recordClick=()=>{if(state.step!==4)return;state.recorded=true;emitStep(5,'পাঠ নথিভুক্ত হয়েছে','পর্যবেক্ষণ সারণিতে আয়তন ও মোল অনুপাত যোগ হয়েছে।','The observation has been recorded.','পরীক্ষা সম্পন্ন','Experiment complete','ফলাফল সারণিতে যোগ হয়েছে।',true);update();};
+  recordButton?.addEventListener('click',recordClick);
+  resetSimButton?.addEventListener('click',reset);
   let previous=performance.now(),raf=0;
   function frame(now){if(engine){const dt=Math.min(.05,(now-previous)/1000);previous=now;
     if(state.open){state.volume=Math.min(20,state.volume+dt*.85);drop.visible=true;drop.position.y=-1.5+Math.sin(now*.014)*.07;
@@ -139,5 +141,5 @@ export function mount(item){
   const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();renderer.setSize(w,h);};const ro=new ResizeObserver(resize);ro.observe(host);
   frame(previous);
   const originalDispose=engine.dispose;
-  return{dispose(){cancelAnimationFrame(raf);ro.disconnect();panel.remove();resetControl?.removeEventListener('click',reset);originalDispose();},reset};
+  return{dispose(){cancelAnimationFrame(raf);ro.disconnect();recordButton?.removeEventListener('click',recordClick);resetSimButton?.removeEventListener('click',reset);panel.remove();originalDispose();},reset};
 }

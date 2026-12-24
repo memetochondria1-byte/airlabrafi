@@ -62,3 +62,18 @@
 .protiva-lab-shell .plab-step-card.tutorial-off .plab-step-main{display:none}
 
 @media(max-width:620px){.protiva-lab-shell .faraday-experiment-topbar .experiment-back{font-size:0!important;padding:0!important;width:20px!important;overflow:hidden}.protiva-lab-shell .faraday-experiment-topbar .experiment-back::after{content:"←";font-size:17px}.protiva-lab-shell #plab-observation-toggle{font-size:0!important;width:32px!important;min-width:32px!important;padding:7px!important}.protiva-lab-shell #plab-observation-toggle::after{content:"▤";font-size:14px}.protiva-lab-shell .plab-step-foot>span:last-of-type{display:none}.protiva-lab-shell .plab-step-buttons button{padding:6px 7px;font-size:8px}}
+
+
+/* Titration live readings sit inside the Faraday information rail, not over the 3D stage. */
+.protiva-lab-shell .titration-live-panel{margin-top:16px;padding:13px 14px;border:1px solid rgba(114,226,202,.18);border-radius:11px;background:rgba(114,226,202,.045);color:#eaf8f2}
+.protiva-lab-shell .titration-panel-heading,.protiva-lab-shell .titration-endpoint{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.protiva-lab-shell .titration-panel-heading{font:8px "DM Mono",monospace;letter-spacing:1px;color:#91b2a8}
+.protiva-lab-shell .titration-panel-heading b{font-weight:500;color:#72e2ca}
+.protiva-lab-shell .titration-readings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.protiva-lab-shell .titration-readings>div{min-width:0}
+.protiva-lab-shell .titration-readings small,.protiva-lab-shell .titration-endpoint span{display:block;font:7px "DM Mono",monospace;letter-spacing:.7px;color:#8ea9a0}
+.protiva-lab-shell .titration-readings strong{display:block;margin-top:4px;font:500 17px "DM Mono",monospace;color:#eaf8f2;white-space:nowrap}
+.protiva-lab-shell .titration-endpoint{padding-top:9px;border-top:1px solid rgba(182,226,215,.13)}
+.protiva-lab-shell .titration-endpoint b{font:11px "DM Mono",monospace;color:#f0c86a}
+.protiva-lab-shell .titration-live-panel p{margin:9px 0 0;font:10px "Hind Siliguri",sans-serif;line-height:1.5;color:#a9cfc0}
+@media(max-width:620px){.protiva-lab-shell .titration-live-panel{margin-top:12px;padding:10px 11px}.protiva-lab-shell .titration-readings strong{font-size:15px}}
