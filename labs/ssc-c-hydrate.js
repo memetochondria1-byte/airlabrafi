@@ -1,5 +1,5 @@
 /* SSC water-of-crystallization model: hydrate crystal, dish and conceptual vapor. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-c-hydrate";
 const workflow={steps:[
 {type:"drag",target:"crystal",title:"হাইড্রেট স্ফটিক ধরুন",bn:"স্ফটিকের মডেলটি পর্যবেক্ষণের পাত্রের দিকে সরান।",en:"Move the hydrate crystal model toward the observation dish."},
