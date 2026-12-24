@@ -399,7 +399,6 @@ export function mount(item) {
 
   const engine = createLabEngine({ host, scene, camera, renderer, onGesture, onReset: reset });
   root.querySelector('#reset-sim')?.addEventListener('click', reset);
-  root.querySelector('#plab-enable-camera')?.addEventListener('click', () => {});
   const resize = () => {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
     camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
