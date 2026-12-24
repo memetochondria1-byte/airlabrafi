@@ -34,6 +34,7 @@ export function createLabMaterials(accent = 0x8c72e8) {
 }
 
 export function createLabStudio(scene, renderer, host, accent = 0x8c72e8) {
+  const slowPhone = matchMedia('(max-width: 700px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const room = new RoomEnvironment();
