@@ -1108,3 +1108,14 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - In `labs/visuals.js`, defined `slowPhone` inside `createLabStudio`, where it is returned.
 - Cache-busted `index.html` portal entry, portal shell/dynamic lab imports, and legacy `experiment-lab.js` imports in wrappers that reference the shared engine to `20261224-6`.
 - **Validation limitation:** GitHub file reads and source-level checks confirmed the requested edits and cache strings. No Node runtime or local checkout was available in this session, so `node --input-type=module --check` was not run on the JavaScript files. No browser/3D/camera test was run; syntax/runtime success is not claimed.
+
+
+## 24 December 2026 — Camera-operated soil sedimentation lab
+
+- `ssc-a-soil` now has its own Three.js scene and uses the shared `createLabEngine` hand-camera pipeline from `labs/engine.js`, following the Faraday interaction pattern in `app.js`: local MediaPipe tracking, smoothed index-finger cursor, pinch press/move/release, highlighted grabbable objects, and pointer/touch drag fallback.
+- Five action-gated stages: drop the mixed-soil sample into the jar; move the water beaker over the jar and tilt it to pour; stir by moving the rod through the jar; wait five seconds for settling; place the ruler and move its marker to the sand, silt, and clay boundaries.
+- Layer thicknesses are derived from the three measured boundary heights; each layer's percentage is calculated from its measured thickness divided by total measured height.
+- There is no Next button or skip slider in the soil lab. Each stage advances from the corresponding physical interaction or the timed settling process.
+- Existing parser/cache fixes were already present on this branch when reread: duplicate second declarations use distinct identifiers while preserving `parts` property keys; the specialty-agriculture closing brace is present; `ifif(` is absent; and `slowPhone` is declared in `createLabStudio`. Those fixes were not rewritten.
+- Bumped the portal entry and dynamic module token to `20261224-7`, and refreshed all legacy `experiment-lab.js` imports found in the routed wrappers.
+- **Testing:** source reviewed only. No Node syntax check, browser rendering, pointer/touch test, webcam permission test, MediaPipe runtime test, or live hand gesture test was run. The lab is **BUILT, UNTESTED** pending user camera verification.
