@@ -130,7 +130,7 @@ export function mount(item){
        if(sampleGroup.position.x>-.48&&sampleGroup.position.x<.28&&sampleGroup.position.y>-.42&&sampleGroup.position.y<.12){samplePlaced=true;step=1;status('SAMPLE POSITIONED BETWEEN JAWS');emit(step,'নমুনা সঠিকভাবে বসেছে।');}
        else status('PLACE THE SAMPLE BETWEEN THE JAWS');
      }else if(active==='jaw'&&step===1){
-       if(carriage.position.x<.55&&carriage.position.x>.25){jawClosed=true;step=2;status('JAWS TOUCH THE SAMPLE · READY TO LOCK');emit(step,'Jaw position captured.');}
+       if(carriage.position.x<.42&&carriage.position.x>.3){jawClosed=true;step=2;status('JAWS TOUCH THE SAMPLE · READY TO LOCK');emit(step,'Jaw position captured.');}
        else status('MOVE THE JAW UNTIL IT MEETS THE SAMPLE');
      }else if(active==='lock'&&step===2){
        if(locked){step=3;status('CALIPER LOCKED');emit(step,'Lock secured.');}
@@ -154,5 +154,5 @@ export function mount(item){
  const animate=()=>{if(disposed)return;raf=requestAnimationFrame(animate);lensGlow.material.emissiveIntensity=.24+Math.sin(performance.now()*.002)*.12;renderer.render(scene,camera);};
  emit(0,'Pinch to begin');status('PINCH TO GRAB THE GOLD SAMPLE');
  animate();
- return{dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();engine.dispose();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});renderer.domElement.remove();}};
+ return{dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();engine.dispose();renderer.domElement.remove();}};
 }
