@@ -1,11 +1,12 @@
-# ব্রয়লার খাদ্যের অনুপাত গণনা
+# ব্রয়লার খাদ্যের অনুপাত মডেল
 - **Catalogue ID:** `ssc-a-broiler`
-- **Aim:** Calculate the mass of a selected component in a hypothetical granular-feed mixture.
-- **Apparatus:** Broiler-house scene, bird markers, feed portions, feeder and waterer.
-- **Actions:** Move a bird marker; move a feed portion; change component share; position the feeder; change total mixture mass.
-- **Formula:** Component mass (=M_{	ext{total}}	imes(	ext{share}/100)).
-- **Readings / units:** Total and component mass in kg; share in %.
-- **Result:** Theoretical component mass for the selected mixture only.
-- **Reset / cleanup:** Restore total=10 kg and share=20%; shared engine disposes scene and camera on exit.
-- **Limitations:** Not a complete poultry nutrition formulation or animal-care guide. Board task details: **যাচাই প্রয়োজন**.
-- **Status:** BUILT, UNTESTED.
+- **Aim:** Explore percentage-to-mass calculations using a fictional granular-mixture model.
+- **Dedicated 3D scene:** Poultry-house floor and rails, individually modelled broiler specimens, feeder trough, pellet samples, scoop, inspection pad, percentage track and sliding balance weight.
+- **Action sequence:** Move a bird specimen to the inspection pad; move the scoop to the feeder; drag the share selector; position the feeder on its marked pad; slide the mass weight to choose total mixture mass; record the result.
+- **Interaction:** Local hand tracking with pinch-drag and mouse/touch pointer fallback.
+- **Formula:** Component mass = total illustrative mixture mass × selected share ÷ 100.
+- **Live readings:** Selected share (%), hypothetical total mass (kg), calculated component mass (kg).
+- **Result:** A percentage calculation only. It does not recommend feed ingredients, nutrient ratios, animal-care practice or a real poultry ration.
+- **Reset / cleanup:** Restores every bird, scoop, feeder, share selector and mass weight; stops camera and disposes scene resources on exit.
+- **Safety / curriculum note:** All feed values are fictional classroom inputs. Not a real animal-feed formulation guide. Confirm the exact practical scope against the school-issued syllabus.
+- **Status:** **BUILT, UNTESTED**. No browser, pointer, mobile or camera verification is claimed.
