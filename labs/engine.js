@@ -14,17 +14,18 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   const ctx=cursor.getContext('2d');
   const bar=document.createElement('div');bar.className='lab-engine-controls';
   Object.assign(bar.style,{position:'absolute',top:'12px',right:'12px',zIndex:'8',display:'flex',gap:'7px',flexWrap:'wrap'});
-  const status=document.createElement('span');status.id='lab3d-status';status.textContent='CAMERA OFF · MOUSE/TOUCH READY';
-  Object.assign(status.style,{padding:'8px 10px',borderRadius:'9px',background:'rgba(5,20,22,.86)',color:'#bcebdc',font:'10px monospace'});
-  const cameraButton=document.createElement('button');cameraButton.id='lab3d-camera';cameraButton.type='button';cameraButton.textContent='Enable hand tracking';
-  const resetButton=document.createElement('button');resetButton.id='lab3d-reset';resetButton.type='button';resetButton.textContent='Reset lab';
-  for(const b of [cameraButton,resetButton])Object.assign(b.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});
-  bar.append(status,cameraButton,resetButton);host.style.position='relative';host.append(video,cursor,bar);
-  const setStatus=s=>{
-    status.textContent=s;
-    const external=host.closest('.protiva-lab-shell')?.querySelector('#lab3d-status');
-    if(external&&external!==status)external.textContent=s;
-  };
+  const shellRoot=host.closest('.faraday-experiment-shell');
+  const externalStatus=shellRoot?.querySelector('.faraday-experiment-topbar #lab3d-status');
+  const externalCamera=shellRoot?.querySelector('.faraday-experiment-topbar #lab3d-camera');
+  const externalReset=shellRoot?.querySelector('.faraday-experiment-topbar #lab3d-reset');
+  const status=externalStatus||document.createElement('span');
+  if(!externalStatus){status.id='lab3d-status';status.textContent='CAMERA OFF · MOUSE/TOUCH READY';Object.assign(status.style,{padding:'8px 10px',borderRadius:'9px',background:'rgba(5,20,22,.86)',color:'#bcebdc',font:'10px monospace'});bar.append(status);}
+  const cameraButton=externalCamera||document.createElement('button');
+  if(!externalCamera){cameraButton.type='button';cameraButton.textContent='Enable hand tracking';Object.assign(cameraButton.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});bar.append(cameraButton);}
+  const resetButton=externalReset||document.createElement('button');
+  if(!externalReset){resetButton.type='button';resetButton.textContent='Reset lab';Object.assign(resetButton.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});bar.append(resetButton);}
+  host.style.position='relative';host.append(video,cursor,bar);
+  const setStatus=s=>{status.textContent=s;};
   const wrapAngle=a=>{while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;return a;};
   function pointFromLandmarks(lm){
     const w=host.clientWidth||640,h=host.clientHeight||420,vw=video.videoWidth||w,vh=video.videoHeight||h;

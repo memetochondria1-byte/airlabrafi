@@ -83,7 +83,7 @@ export function mount(item){
     if(explanation)explanation.textContent='CₐVₐ = CᵦVᵦ · আদর্শ ০.১০ mol/L একযোজী acid/base model; endpoint volume ১০.০০ mL।';
   }
   function reset(){
-    state.open=false;state.volume=0;state.step=0;state.complete=false;state.recorded=false;state.tapIdentified=false;state.flaskGrab=false;state.dragStart=null;state.dragDistance=0;
+    state.open=false;state.volume=0;state.step=0;state.complete=false;state.recorded=false;celebrated=false;state.tapIdentified=false;state.flaskGrab=false;state.dragStart=null;state.dragDistance=0;
     liquid.material=indicator;liquid.scale.y=1;liquid.position.y=-.42;tap.rotation.z=0;flask.rotation.set(0,0,0);drop.visible=false;stream.visible=false;bubbles.forEach(b=>b.visible=false);if(state.celebration){scene.remove(state.celebration);state.celebration.geometry.dispose();state.celebration.material.dispose();state.celebration=null;}
     emitStep(0,steps[0][0],steps[0][1],steps[0][2],steps[1][0],steps[1][2],'পরীক্ষা নতুন করে শুরু হয়েছে।',false);
     const observe=document.querySelector('#lab-step-observe'),adjust=document.querySelector('#lab-step-adjust'),record=document.querySelector('#lab-record-reading');
