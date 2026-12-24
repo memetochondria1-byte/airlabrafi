@@ -277,7 +277,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
   camera.position.set(center.x+distance*.10,center.y+distance*.17,center.z+distance);camera.lookAt(center);
   const initialCameraPosition=camera.position.clone();
   const grid=new THREE.GridHelper(12,24,0x24564e,0x173c39);grid.position.y=-1.55;scene.add(grid);
-  let raf=0,disposed=false,lastVideo=-1,tracker=null,stream=null,tracking=false,handPinchPrev=false,handGuidedTarget=null,handLastPoint=null,handMoved=0,handDragPlane=new THREE.Plane(),handDragOffset=new THREE.Vector3(),handDragPoint=new THREE.Vector3(),handWorldTarget=new THREE.Vector3();
+  let raf=0,disposed=false,lastVideo=-1,tracker=null,stream=null,tracking=false,handPinchPrev=false,handGuidedTarget=null,handLastPoint=null,handMoved=0,handDragPlane=new THREE.Plane(),handDragOffset=new THREE.Vector3(),handDragPoint=new THREE.Vector3(),handWorldTarget=new THREE.Vector3(),handDragCompletesStep=false;
   const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);
   const handCursor=document.createElement('canvas');handCursor.className='lab3d-hand-cursor';handCursor.width=host.clientWidth||640;handCursor.height=host.clientHeight||420;host.appendChild(handCursor);const handCtx=handCursor.getContext('2d');
   const state=$('#lab3d-status');const gesture=$('#lab3d-gesture');
@@ -667,13 +667,19 @@ export function mountExperimentLab(item, workflowSpec=null) {
               const projectedRadius=THREE.MathUtils.clamp(sphere.radius*h/Math.max(cameraDistance,.1)*1.2,72,150);
               const nearTarget=Math.hypot(point.x-sx,point.y-sy)<projectedRadius;
               if(hits.some(hit=>inside(target,hit.object))||nearTarget){
-                handGuidedTarget=target;glowGuided(target,true);
+                handGuidedTarget=target;handDragCompletesStep=true;glowGuided(target,true);
+              }else toastGuided(step.error||'হাইলাইট করা অংশের কাছে হাত নিয়ে pinch করুন।');
+            }else{
+              const hits=raycaster.intersectObject(group,true);
+              const hit=hits.find(h=>h.object?.isMesh&&h.object.visible!==false&&h.object.userData?.handDraggable!==false);
+              if(hit){
+                handGuidedTarget=hit.object;handDragCompletesStep=false;
                 handGuidedTarget.getWorldPosition(handWorldTarget);
                 const normal=camera.getWorldDirection(new THREE.Vector3());
                 handDragPlane.setFromNormalAndCoplanarPoint(normal,handWorldTarget);
                 if(raycaster.ray.intersectPlane(handDragPlane,handDragPoint))handDragOffset.copy(handWorldTarget).sub(handDragPoint);
                 else handDragOffset.set(0,0,0);
-              }else toastGuided(step.error||'হাইলাইট করা অংশের কাছে হাত নিয়ে pinch করুন।');
+              }else toastGuided('কোনো ধরার মতো বস্তু পাওয়া যায়নি। বস্তুর কাছে pinch করুন।');
             }
           }else if(pinch&&handPinchPrev&&handGuidedTarget&&handLastPoint){
             const dx=point.x-handLastPoint.x,dy=point.y-handLastPoint.y;
@@ -684,8 +690,9 @@ export function mountExperimentLab(item, workflowSpec=null) {
             }
             handMoved+=Math.hypot(dx,dy);handLastPoint=point;
           }else if(!pinch&&handPinchPrev&&handGuidedTarget){
-            if(handMoved>14)progressGuided();else toastGuided('অংশটি একটু বেশি সরান, তারপর হাত ছেড়ে দিন।');
-            handGuidedTarget=null;handLastPoint=null;
+            if(handMoved>14&&handDragCompletesStep)progressGuided();
+            else if(handMoved<=14)toastGuided('বস্তুটি একটু সরিয়ে তারপর হাত ছেড়ে দিন।');
+            handGuidedTarget=null;handLastPoint=null;handDragCompletesStep=false;
           }
           if(!pinch&&spread){
             group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,(palm.x-.5)*2.8,.12);
