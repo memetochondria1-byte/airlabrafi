@@ -1,10 +1,14 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-/* Shared hand + pointer interaction layer for Protiva LABS.
-   Camera frames stay local. The host module owns experiment-specific physics. */
+/* Shared camera + hand interaction layer for custom Protiva LABS.
+   Camera frames are processed locally. Every mounted lab gets pinch-drag,
+   open-palm rotation and two-hand camera zoom without experiment-specific code. */
 export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onReset=()=>{}}){
   let disposed=false,stream=null,tracker=null,raf=0,lastVideoTime=-1,tracking=false;
-  let pinch=false,lastPinch=false,lastReset=0,smoothed=null,previousAngle=null,grabAngle=null,grabTilt=null;
+  let pinch=false,lastPinch=false,lastReset=0,smoothed=null,previousAngle=null,grabTilt=null;
+  let dragTarget=null,dragPlane=new THREE.Plane(),dragOffset=new THREE.Vector3(),dragPoint=new THREE.Vector3();
+  let previousOpenPoint=null,lastHandSpan=null,zoomDistance=null;
+  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),cameraTarget=new THREE.Vector3();
   const video=document.createElement('video');
   video.autoplay=true;video.playsInline=true;video.muted=true;
   Object.assign(video.style,{position:'absolute',right:'16px',top:'58px',width:'clamp(110px,18%,170px)',aspectRatio:'4/3',objectFit:'cover',transform:'scaleX(-1)',borderRadius:'12px',border:'1px solid rgba(126,231,202,.5)',opacity:'0',zIndex:'5',background:'#102629'});
@@ -12,7 +16,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   Object.assign(cursor.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'7'});
   const ctx=cursor.getContext('2d');
   const bar=document.createElement('div');bar.className='lab-engine-controls';
-  Object.assign(bar.style,{position:'absolute',top:'12px',right:'12px',zIndex:'8',display:'flex',gap:'7px',flexWrap:'wrap'});
+  Object.assign(bar.style,{position:'absolute',top:'12px',right:'12px',zIndex:'8',display:'flex',gap:'7px',flexWrap:'wrap',alignItems:'center'});
   const status=document.createElement('span');status.textContent='CAMERA OFF · MOUSE/TOUCH READY';
   Object.assign(status.style,{padding:'8px 10px',borderRadius:'9px',background:'rgba(5,20,22,.86)',color:'#bcebdc',font:'10px monospace'});
   const cameraButton=document.createElement('button');cameraButton.type='button';cameraButton.textContent='Enable hand tracking';
@@ -33,28 +37,87 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     ctx.beginPath();ctx.moveTo(p.x-25,p.y);ctx.lineTo(p.x-8,p.y);ctx.moveTo(p.x+8,p.y);ctx.lineTo(p.x+25,p.y);ctx.moveTo(p.x,p.y-25);ctx.lineTo(p.x,p.y-8);ctx.moveTo(p.x,p.y+8);ctx.lineTo(p.x,p.y+25);ctx.stroke();ctx.restore();
   }
   function openHand(lm){return [8,12,16,20].every((tip,i)=>lm[tip].y<lm[[6,10,14,18][i]].y-.01);}
+  function setRayFromPoint(p){
+    pointer.set((p.x/Math.max(1,host.clientWidth))*2-1,-(p.y/Math.max(1,host.clientHeight))*2+1);
+    raycaster.setFromCamera(pointer,camera);
+  }
+  function findDraggable(p){
+    setRayFromPoint(p);
+    const hits=raycaster.intersectObjects(scene.children,true);
+    for(const hit of hits){
+      let node=hit.object,blocked=false,allowed=false;
+      for(let parent=node;parent&&parent!==scene;parent=parent.parent){
+        if(parent.userData?.handDraggable===false){blocked=true;break;}
+        if(parent.userData?.handDraggable===true){node=parent;allowed=true;break;}
+      }
+      if(allowed&&!blocked&&node!==scene&&node.visible!==false&&node.position)return node;
+    }
+    return null;
+  }
+  function beginDrag(p){
+    dragTarget=findDraggable(p);if(!dragTarget)return;
+    dragTarget.updateWorldMatrix(true,false);
+    const world=new THREE.Vector3();dragTarget.getWorldPosition(world);
+    dragPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),world);
+    setRayFromPoint(p);
+    if(raycaster.ray.intersectPlane(dragPlane,dragPoint))dragOffset.copy(world).sub(dragPoint);
+    else dragOffset.set(0,0,0);
+  }
+  function moveDrag(p){
+    if(!dragTarget)return;
+    setRayFromPoint(p);
+    if(!raycaster.ray.intersectPlane(dragPlane,dragPoint))return;
+    const world=dragPoint.clone().add(dragOffset);
+    if(dragTarget.parent){dragTarget.parent.updateWorldMatrix(true,false);dragTarget.parent.worldToLocal(world);}
+    dragTarget.position.copy(world);
+  }
+  function endDrag(){dragTarget=null;previousOpenPoint=null;}
+  function zoomCamera(span){
+    if(lastHandSpan!==null&&zoomDistance!==null){
+      const ratio=span/Math.max(.001,lastHandSpan);
+      const next=THREE.MathUtils.clamp(zoomDistance/ratio,3.2,18);
+      const direction=camera.position.clone().sub(cameraTarget).normalize();
+      camera.position.copy(cameraTarget).addScaledVector(direction,next);
+      camera.lookAt(cameraTarget);
+    }
+    lastHandSpan=span;zoomDistance=camera.position.distanceTo(cameraTarget);
+  }
   function handleHands(hands){
     const now=performance.now();
-    if(!hands.length){drawCursor(null,false);if(lastPinch){onGesture({type:'release'});lastPinch=false;}return;}
+    if(!hands.length){
+      drawCursor(null,false);if(lastPinch){onGesture({type:'release',source:'hand'});endDrag();lastPinch=false;}
+      previousOpenPoint=null;lastHandSpan=null;zoomDistance=null;return;
+    }
     const lm=hands[0],p=pointFromLandmarks(lm),d=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y);
     pinch=lastPinch?(d<.068):(d<.045);drawCursor(p,pinch);
-    if(pinch&&!lastPinch)onGesture({type:'press',...p,source:'hand'});
-    onGesture({type:'hover',...p,source:'hand'});if(pinch)onGesture({type:'move',...p,source:'hand'});
-    if(!pinch&&lastPinch){onGesture({type:'release',...p,source:'hand'});grabAngle=null;grabTilt=null;previousAngle=null;}
+    if(pinch&&!lastPinch){onGesture({type:'press',...p,source:'hand'});beginDrag(p);}
+    onGesture({type:'hover',...p,source:'hand'});
+    if(pinch&&lastPinch){onGesture({type:'move',...p,source:'hand'});moveDrag(p);}
+    if(!pinch&&lastPinch){onGesture({type:'release',...p,source:'hand'});endDrag();grabTilt=null;previousAngle=null;}
     const angle=Math.atan2(lm[8].y-lm[0].y,lm[8].x-lm[0].x);
     const palmTilt=Math.atan2(lm[9].y-lm[0].y,lm[9].x-lm[0].x);
-    if(pinch&&!lastPinch){grabAngle=angle;grabTilt=palmTilt;previousAngle=angle;}
+    if(pinch&&!lastPinch){grabTilt=palmTilt;previousAngle=angle;}
     if(pinch&&previousAngle!==null){let delta=angle-previousAngle;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;if(Math.abs(delta)>.16)onGesture({type:'twist',delta,...p,source:'hand'});}
     previousAngle=angle;
     if(pinch&&grabTilt!==null){let tiltDelta=palmTilt-grabTilt;while(tiltDelta>Math.PI)tiltDelta-=Math.PI*2;while(tiltDelta< -Math.PI)tiltDelta+=Math.PI*2;if(Math.abs(tiltDelta)>.28)onGesture({type:'tilt',angle:palmTilt,delta:tiltDelta,...p,source:'hand'});}
-    if(hands.length>1&&openHand(hands[0])&&openHand(hands[1])&&now-lastReset>1800){lastReset=now;onReset();setStatus('TWO OPEN HANDS · RESET');}
-    else setStatus(pinch?'HAND PINCH · GRABBED':'HAND TRACKED · PINCH TO INTERACT');
+    const bothOpen=hands.length>1&&openHand(hands[0])&&openHand(hands[1]);
+    if(bothOpen){
+      const a=hands[0][9],b=hands[1][9],span=Math.hypot(a.x-b.x,a.y-b.y);
+      zoomCamera(span);setStatus('TWO HANDS · MOVE APART / TOGETHER TO ZOOM');
+    }else{
+      lastHandSpan=null;zoomDistance=null;
+      const isOpen=openHand(lm)&&!pinch;
+      if(isOpen){
+        if(previousOpenPoint){const dx=p.x-previousOpenPoint.x,dy=p.y-previousOpenPoint.y;scene.rotation.y+=dx/Math.max(1,host.clientWidth)*2.8;scene.rotation.x=THREE.MathUtils.clamp(scene.rotation.x+dy/Math.max(1,host.clientHeight)*2,-.8,.8);}
+        previousOpenPoint=p;setStatus('OPEN PALM · ROTATE 3D MODEL');
+      }else{previousOpenPoint=null;setStatus(pinch?(dragTarget?'PINCH · OBJECT GRABBED':'PINCH · NO OBJECT UNDER HAND'):'HAND TRACKED · PINCH TO GRAB');}
+    }
     lastPinch=pinch;
   }
   async function stopCamera(){
     tracking=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
     if(tracker){tracker.close();tracker=null;}video.pause();video.srcObject=null;video.style.opacity='0';
-    cameraButton.textContent='Enable hand tracking';setStatus('CAMERA OFF · MOUSE/TOUCH READY');
+    endDrag();cameraButton.textContent='Enable hand tracking';setStatus('CAMERA OFF · MOUSE/TOUCH READY');
   }
   async function startCamera(){
     cameraButton.disabled=true;setStatus('REQUESTING CAMERA PERMISSION…');
@@ -75,10 +138,10 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     finally{cameraButton.disabled=false;}
   }
   function pointerPosition(e){const r=renderer.domElement.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
-  let pointerDown=false;
-  const down=e=>{pointerDown=true;renderer.domElement.setPointerCapture?.(e.pointerId);onGesture({type:'press',...pointerPosition(e),source:'pointer'});};
-  const move=e=>{const p=pointerPosition(e);onGesture({type:'hover',...p,source:'pointer'});if(pointerDown)onGesture({type:'move',...p,source:'pointer'});};
-  const up=e=>{if(pointerDown)onGesture({type:'release',...pointerPosition(e),source:'pointer'});pointerDown=false;};
+  let pointerDown=false,pointerDrag=null;
+  const down=e=>{pointerDown=true;renderer.domElement.setPointerCapture?.(e.pointerId);const p=pointerPosition(e);onGesture({type:'press',...p,source:'pointer'});pointerDrag=findDraggable(p);if(pointerDrag){dragTarget=pointerDrag;dragTarget.updateWorldMatrix(true,false);const world=new THREE.Vector3();dragTarget.getWorldPosition(world);dragPlane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),world);setRayFromPoint(p);if(raycaster.ray.intersectPlane(dragPlane,dragPoint))dragOffset.copy(world).sub(dragPoint);}};
+  const move=e=>{const p=pointerPosition(e);onGesture({type:'hover',...p,source:'pointer'});if(pointerDown){onGesture({type:'move',...p,source:'pointer'});moveDrag(p);}};
+  const up=e=>{if(pointerDown)onGesture({type:'release',...pointerPosition(e),source:'pointer'});pointerDown=false;pointerDrag=null;endDrag();};
   renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',up);
   cameraButton.addEventListener('click',()=>tracking?stopCamera():startCamera());resetButton.addEventListener('click',onReset);
   const resize=()=>{cursor.width=Math.max(1,host.clientWidth);cursor.height=Math.max(1,host.clientHeight);};const ro=new ResizeObserver(resize);ro.observe(host);

@@ -150,7 +150,7 @@ function openExperiment(index){
  const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
  $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
  updateTutorial();
-  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261224-16")
+  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261224-17")
     .then(m=>m.mount(item));
   labLoad.catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }

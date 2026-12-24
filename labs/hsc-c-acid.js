@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createLabEngine} from './engine.js?v=20261222-12';
+import {createLabEngine} from './engine.js?v=20261224-17';
 
 const material=(color,metalness=.3,roughness=.34,transparent=false,opacity=1)=>new THREE.MeshStandardMaterial({color,metalness,roughness,transparent,opacity});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -24,9 +24,11 @@ export function mount(item){
   const scale=add(new THREE.CylinderGeometry(.112,.112,2.35,48,1,true),steel,-.95,.1,0);scale.material=material(0xd7eee5,.4,.35,true,.23);
   for(let i=0;i<=20;i++)add(new THREE.BoxGeometry(i%5===0?.19:.09,.012,.018),steel,-1.08+(i%5===0?-.04:0),1.18-i*.108,.09);
   const tap=new THREE.Group();tap.position.set(-.95,-1.18,0);scene.add(tap);
+  tap.userData.handDraggable=true;
   add(new THREE.BoxGeometry(.48,.12,.13),copper,0,0,0,tap);add(new THREE.CylinderGeometry(.055,.055,.32,24),steel,0,-.18,0,tap);
   const tip=add(new THREE.ConeGeometry(.055,.28,24),steel,-.95,-1.43,0);
   const flask=new THREE.Group();flask.position.set(.15,-.63,0);scene.add(flask);
+  flask.userData.handDraggable=true;
   add(new THREE.CylinderGeometry(.32,.55,.62,48,1,true),glass,0,-.23,0,flask);
   add(new THREE.CylinderGeometry(.12,.12,.55,32),glass,0,.34,0,flask);
   add(new THREE.TorusGeometry(.12,.025,12,48),steel,0,.62,0,flask);
