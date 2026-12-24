@@ -691,7 +691,17 @@ export function mountExperimentLab(item, workflowSpec=null) {
             group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,(palm.x-.5)*2.8,.12);
             group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,(.5-palm.y)*1.4,.12);
           }
-          if(gesture)gesture.textContent=pinch?(handGuidedTarget?'PINCH · DRAGGING PART':'PINCH · MOVE CLOSER TO THE HIGHLIGHT'):(spread?'OPEN HAND · ROTATE THE MODEL':'HAND TRACKED · PINCH TO GRAB');
+          if(hands.length>=2&&!pinch){
+            const second=hands[1],secondOpen=[8,12,16,20].every((tip,i)=>second[tip].y<second[[6,10,14,18][i]].y-.01);
+            if(secondOpen){
+              const a=hands[0][9],b=second[9],span=Math.hypot(a.x-b.x,a.y-b.y);
+              if(!scene.userData.handZoomStart){scene.userData.handZoomStart=span;scene.userData.handZoomBase=group.scale.x||1;}
+              const scale=THREE.MathUtils.clamp(scene.userData.handZoomBase*(span/Math.max(.001,scene.userData.handZoomStart)),.72,1.75);
+              group.scale.setScalar(scale);
+              if(gesture)gesture.textContent='TWO HANDS · MOVE APART / TOGETHER TO ZOOM';
+            }
+          }else{delete scene.userData.handZoomStart;delete scene.userData.handZoomBase;}
+          if(gesture&&!(hands.length>=2&&!pinch))gesture.textContent=pinch?(handGuidedTarget?'PINCH · DRAGGING PART':'PINCH · MOVE CLOSER TO THE HIGHLIGHT'):(spread?'OPEN HAND · ROTATE THE MODEL':'HAND TRACKED · PINCH TO GRAB');
         }else if(hands.length>=2){
           const p1=hands[0][9],p2=hands[1][9],span=Math.hypot(p1.x-p2.x,p1.y-p2.y);
           group.scale.setScalar(THREE.MathUtils.clamp(.8+span*1.35,.85,1.65));
