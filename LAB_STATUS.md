@@ -5,7 +5,8 @@
 - The two remaining IDs are SSC Home Science entries. They remain in the data but are not exposed by the current six-card portal.
 - General Mathematics currently has zero experiment entries. HSC Higher Mathematics and HSC Agriculture also have no experiment entries in this catalogue.
 - Among the 59 entries visible through the six subject cards: 29 BUILT, UNTESTED and 30 NOT STARTED. The two hidden Home Science entries are also NOT STARTED.
-- Pointer verified: 0. Fully verified: 0. No browser, camera, touch, or end-to-end test was performed in this audit. Built means source implementation exists; it does not mean confirmed working.
+- Dedicated Faraday-style labs under this work order: 1 BUILT, UNTESTED (SSC Physics slide calipers); 60 NOT STARTED.
+- Pointer verified: 0. Fully verified: 0. No browser, camera, touch, or end-to-end test was performed. Built means source implementation exists; it does not mean confirmed working.
 - This branch is available as a preview. The official GitHub Pages publishing branch (main) has not been changed.
 
 ---
@@ -27,7 +28,7 @@ Audit branch: `audit/remove-generic-chapter-fallback`
 ### SSC
 
 #### পদার্থবিজ্ঞান (`physics`)
-- 01. ভৌত রাশি এবং তাদের পরিমাপ — **MISSING:** dedicated lab not built
+- 01. ভৌত রাশি এবং তাদের পরিমাপ — **BUILT, UNTESTED:** dedicated slide-calipers lab; camera/mouse/touch verification pending
 - 02. গতি — **MISSING:** dedicated lab not built
 - 03. বল — **MISSING:** dedicated lab not built
 - 04. কাজ, ক্ষমতা ও শক্তি — **MISSING:** dedicated lab not built
