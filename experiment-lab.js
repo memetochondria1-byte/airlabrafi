@@ -298,14 +298,38 @@ export function mountExperimentLab(item, workflowSpec=null) {
       {type:'drag',target:'cells.3',title:'টেলোফেজ শনাক্ত করুন',bn:'চতুর্থ কোষটি সরান। দুই নতুন নিউক্লিয়াস ও cell plate তৈরি হচ্ছে—এটি টেলোফেজ।',en:'Move the fourth cell. Two daughter nuclei and a cell plate indicate telophase.',error:'টেলোফেজের চতুর্থ কোষটি ধরুন.'}
     ]
   };
-  const guidedSteps=(workflowSpec?.steps||(experimentId==='hsc-b-mitosis'?mitosisWorkflow.steps:[]));
+  const discoverGuidedParts=()=>{
+    const found=[],seen=new Set();
+    const visit=(value,path)=>{
+      if(!value)return;
+      if(Array.isArray(value)){value.forEach((entry,i)=>visit(entry,path+'.'+i));return;}
+      if(value.isObject3D&&value.position){
+        if(seen.has(value))return;
+        let hasMesh=false;value.traverse?.(node=>{if(node.isMesh&&node.visible)hasMesh=true;});
+        if(hasMesh){seen.add(value);found.push({target:path,label:path.split('.').pop()});}
+        return;
+      }
+      if(typeof value==='object'&&!value.isVector3&&!value.isColor)Object.entries(value).forEach(([key,entry])=>visit(entry,path?path+'.'+key:key));
+    };
+    Object.entries(apparatus.parts||{}).forEach(([key,value])=>visit(value,key));
+    if(!found.length&&apparatus.object?.isObject3D)found.push({target:'__main',label:'apparatus'});
+    return found.slice(0,4);
+  };
+  const fallbackParts=discoverGuidedParts();
+  const partNames={cart:['কার্ট','cart'],slider:['স্লাইডার','sliding control'],sample:['নমুনা','sample'],load:['ভার','load'],crystal:['স্ফটিক','crystal'],cells:['কোষ','cell'],flask:['ফ্লাস্ক','flask'],beaker:['বিকার','beaker'],reagent:['বিকারক নমুনা','reagent sample'],collectorBeaker:['গ্যাস সংগ্রাহক','gas collector'],lens:['লেন্স','lens'],marker:['মার্কার','marker'],ruler:['স্কেল','ruler'],rod:['দণ্ড','rod'],seed:['বীজ','seed'],fish:['মাছের নমুনা','fish sample'],plant:['উদ্ভিদ নমুনা','plant specimen'],screw:['স্ক্রু','screw'],thimble:['থিম্বল','thimble'],balance:['তুলাযন্ত্র','balance']};
+  const fallbackWorkflow={steps:fallbackParts.map((part,i)=>{
+    const label=partNames[part.label]||[part.label.replace(/[A-Z]/g,m=>' '+m.toLowerCase()).replace(/[-_]/g,' '),part.label.replace(/[A-Z]/g,m=>' '+m.toLowerCase()).replace(/[-_]/g,' ')];
+    const side=i%2===0?'ডানদিকে':'বামদিকে',direction=i%2===0?'to the right':'to the left';
+    return{type:'drag',target:part.target,title:label[0]+' ধরুন',bn:'হাইলাইট হওয়া '+label[0]+' অংশে pinch করে ধরুন, তারপর '+side+' টেনে ছেড়ে দিন। মাউস বা টাচেও একইভাবে drag করতে পারবেন।',en:'Pinch and drag the highlighted '+label[1]+' '+direction+', then release. Mouse and touch drag work too.',error:'হাইলাইট করা '+label[0]+' অংশটিই ধরুন।'};
+  })};
+  const guidedSteps=(workflowSpec?.steps?.length?workflowSpec.steps:(experimentId==='hsc-b-mitosis'?mitosisWorkflow.steps:fallbackWorkflow.steps));
   let guidedIndex=0,guidedTarget=null,guidedStart=null,guidedMoved=0,guidedDone=false;
-  const resolvePart=key=>key.split('.').reduce((value,part)=>Array.isArray(value)?value[Number(part)]:value?.[part],apparatus.parts||{});
+  const resolvePart=key=>key==='__main'?apparatus.object:key.split('.').reduce((value,part)=>Array.isArray(value)?value[Number(part)]:value?.[part],apparatus.parts||{});
   const inside=(root,node)=>{for(let n=node;n;n=n.parent)if(n===root)return true;return false;};
   const toastGuided=message=>window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message}}));
   const emitGuided=(index,recordEnabled=false,message='')=>{
     const step=guidedSteps[Math.min(index,guidedSteps.length-1)]||{};
-    window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:index,title:step.title,bn:step.bn,en:step.en,next:guidedSteps[index+1]?.title||'পাঠ নথিভুক্ত করুন',nextEn:guidedSteps[index+1]?.en||'Record the reading',recordEnabled,toast:message}}));
+    window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:index,title:step.title,bn:step.bn,en:step.en,next:guidedSteps[index+1]?.title||'পাঠ নথিভুক্ত করুন',nextEn:guidedSteps[index+1]?.en||'Record the reading',total:guidedSteps.length+1,recordEnabled,toast:message}}));
   };
   const finishGuided=()=>{
     guidedDone=true;
@@ -313,7 +337,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
     document.querySelector('#lab-step-observe')?.click();
     document.querySelector('#controls')?.dispatchEvent(new Event('input',{bubbles:true}));
     document.querySelector('#lab-step-adjust')?.click();
-    window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:5,title:'পাঠ নথিভুক্ত করুন',bn:'সব apparatus action সম্পন্ন। এখন observation table-এ পাঠ যোগ করুন।',en:'All apparatus actions are complete. Record the observation.',next:'ফলাফল দেখুন',nextEn:'Review the observation table',recordEnabled:true,toast:'যন্ত্রের action সম্পন্ন হয়েছে। পাঠ নথিভুক্ত করুন।'}}));
+    window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:guidedSteps.length,total:guidedSteps.length+1,title:'পাঠ নথিভুক্ত করুন',bn:'সব apparatus action সম্পন্ন। এখন observation table-এ পাঠ যোগ করুন।',en:'All apparatus actions are complete. Record the observation.',next:'ফলাফল দেখুন',nextEn:'Review the observation table',recordEnabled:true,toast:'যন্ত্রের action সম্পন্ন হয়েছে। পাঠ নথিভুক্ত করুন।'}}));
   };
   const progressGuided=()=>{
     const completed=guidedSteps[guidedIndex];if(completed?.type==='drag'&&completed.onAction)completed.onAction({apparatus,scene,item});
