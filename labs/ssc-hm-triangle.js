@@ -1,5 +1,5 @@
 /* SSC triangle explorer: three vertices, side constraints and Heron's area. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261223-7';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
 const EXPERIMENT_ID="ssc-hm-triangle";
 const syncSides=({apparatus})=>{const v=apparatus.parts.vertices,a0=document.querySelector("#a"),b0=document.querySelector("#b"),c0=document.querySelector("#c");if(!v||v.length<3)return;const scale=2.5/Math.max(Number(a0.value),Number(b0.value),Number(c0.value));const d=(u,w)=>u.position.distanceTo(w.position)/scale;for(const [el,value] of [[a0,d(v[0],v[1])],[b0,d(v[1],v[2])],[c0,d(v[2],v[0])]]){el.value=String(Math.max(Number(el.min),Math.min(Number(el.max),Math.round(value*2)/2)));el.dispatchEvent(new Event("input",{bubbles:true}));}};
 const workflow={steps:[
