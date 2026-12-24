@@ -1,5 +1,5 @@
 /* SSC photosynthesis model: lamp, leaf, light rays and oxygen markers. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-b-photo";
 const workflow={steps:[
 {type:"drag",target:"lamp",title:"আলোর উৎস ধরুন",bn:"ভার্চুয়াল lamp-টি পাতার দিকে সরান।",en:"Move the virtual lamp toward the leaf."},
