@@ -45,12 +45,12 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     setRayFromPoint(p);
     const hits=raycaster.intersectObjects(scene.children,true);
     for(const hit of hits){
-      let node=hit.object,blocked=false;
+      let node=hit.object,blocked=false,allowed=false;
       for(let parent=node;parent&&parent!==scene;parent=parent.parent){
         if(parent.userData?.handDraggable===false){blocked=true;break;}
-        if(parent.userData?.handDraggable===true){node=parent;break;}
+        if(parent.userData?.handDraggable===true){node=parent;allowed=true;break;}
       }
-      if(!blocked&&node!==scene&&node.visible!==false&&node.position)return node;
+      if(allowed&&!blocked&&node!==scene&&node.visible!==false&&node.position)return node;
     }
     return null;
   }
