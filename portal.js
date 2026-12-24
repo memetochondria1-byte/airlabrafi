@@ -1,18 +1,19 @@
+import {mountLabShell} from "./labs/shell.js?v=20261224-11";
 const $=s=>document.querySelector(s);
 const data=[
-["math","Science","📐","সাধারণ গণিত","General Mathematics","সংখ্যা, বীজগণিত, জ্যামিতি, পরিমিতি, ত্রিকোণমিতি ও পরিসংখ্যান",["বাস্তব সংখ্যা","সেট ও ফাংশন","বীজগাণিতিক রাশি","সূচক ও লগারিদম","সমীকরণ","রেখা, কোণ ও ত্রিভুজ","ব্যবহারিক জ্যামিতি","বৃত্ত","ত্রিকোণমিতি","দূরত্ব ও উচ্চতা","সসীম ধারা","সদৃশতা ও প্রতিসাম্য","ক্ষেত্রফল","পরিমিতি","পরিসংখ্যান"]],
-["highermath","Science","∑","উচ্চতর গণিত","Higher Mathematics","বীজগণিত, জ্যামিতি, ত্রিকোণমিতি, ভেক্টর, ক্যালকুলাস ও সম্ভাবনা",["সেট ও ফাংশন","বীজগণিত","জ্যামিতি","ত্রিকোণমিতি","সূচক ও লগারিদম","স্থানাঙ্ক জ্যামিতি","ভেক্টর","ঘন জ্যামিতি","ম্যাট্রিক্স ও নির্ণায়ক","সরলরেখা ও বৃত্ত","বিন্যাস ও সমাবেশ","ফাংশন ও লেখচিত্র","অন্তরীকরণ","যোগজীকরণ","স্থিতিবিদ্যা","সমতলে কণার গতি","সম্ভাবনা"]],
 ["physics","Science","⚛","পদার্থবিজ্ঞান","Physics","ভৌত রাশি, গতি, বল, শক্তি, চাপ, তাপ, তরঙ্গ, আলো, বিদ্যুৎ ও চৌম্বকত্ব",["ভৌত রাশি ও পরিমাপ","গতি","বল","কাজ, ক্ষমতা ও শক্তি","পদার্থের অবস্থা ও চাপ","তাপ","তরঙ্গ ও শব্দ","আলোর প্রতিফলন","আলোর প্রতিসরণ","স্থির ও চল বিদ্যুৎ","চৌম্বক ক্রিয়া","তড়িৎচৌম্বক আবেশ","আধুনিক পদার্থবিজ্ঞান","ভেক্টর","গতিবিদ্যা","নিউটনীয় বলবিদ্যা","মহাকর্ষ","পর্যাবৃত্ত গতি","তাপগতিবিদ্যা","জ্যামিতিক ও ভৌত আলোকবিজ্ঞান","সেমিকন্ডাক্টর"]],
 ["chemistry","Science","⚗","রসায়ন","Chemistry","পরমাণু, পর্যায় সারণি, বন্ধন, বিক্রিয়া, দ্রবণ, অম্ল-ক্ষার ও জৈব রসায়ন",["পদার্থের অবস্থা","পদার্থের গঠন","পর্যায় সারণি","রাসায়নিক বন্ধন","রাসায়নিক বিক্রিয়া","মোল ও গণনা","অম্ল, ক্ষারক ও লবণ","ধাতু ও অধাতু","পরিবেশ রসায়ন","গুণগত রসায়ন","জৈব রসায়ন","পরিমাণগত রসায়ন","তড়িৎ রসায়ন","অর্থনৈতিক রসায়ন"]],
-["biology","Science","🧬","জীববিজ্ঞান","Biology","কোষ, উদ্ভিদ, মানবদেহ, বংশগতি, বিবর্তন ও বাস্তুতন্ত্র",["জীবন পাঠ","জীবকোষ ও টিস্যু","কোষ বিভাজন","জীবনীশক্তি","খাদ্য ও পুষ্টি","জীবে পরিবহন","গ্যাসীয় বিনিময়","রেচন","চলন ও সমন্বয়","প্রজনন","বংশগতি ও বিবর্তন","অণুজীব","উদ্ভিদ শারীরতত্ত্ব","জীবপ্রযুক্তি","প্রাণীর বিভিন্নতা","মানবদেহের শারীরবৃত্ত","পরিবেশ ও সংরক্ষণ"]],
-["agri","Science","🌱","কৃষিশিক্ষা","Agriculture Studies","মাটি, বীজ, ফসল, সেচ, সার, মৎস্য ও প্রাণিসম্পদ",["কৃষি প্রযুক্তি","কৃষি উপকরণ","কৃষি ও জলবায়ু","ফসল উৎপাদন","বনায়ন","মৎস্য সম্পদ","পশুসম্পদ","মৃত্তিকা বিজ্ঞান","সেচ ও পানি ব্যবস্থাপনা","কৃষি অর্থনীতি"]],
+["biology","Science","🧬","জীববিজ্ঞান","Biology","কোষ, টিস্যু, উদ্ভিদ, প্রাণী, মানবদেহ, বংশগতি ও পরিবেশ",["কোষ ও এর গঠন","কোষ বিভাজন","অণুজীব","উদ্ভিদ শারীরতত্ত্ব","উদ্ভিদ প্রজনন","জীবের পরিবেশ ও বিস্তার","প্রাণীর পরিচিতি","মানব শারীরতত্ত্ব","জিনতত্ত্ব ও বিবর্তন"]],
+["agri","Science","🌱","কৃষিশিক্ষা","Agriculture Studies","মাটি, বীজ, ফসল, সার, সেচ, কৃষি প্রযুক্তি ও প্রাণিসম্পদ",["কৃষি ও আমাদের জীবন","কৃষি উপকরণ","মাটি ও পানি","কৃষি উৎপাদন","বীজ ও চারা","সার ও সেচ","ফসলের রোগবালাই ব্যবস্থাপনা","কৃষি ও জলবায়ু","মৎস্য ও প্রাণিসম্পদ"]],
+["highermath","Science","∑","উচ্চতর গণিত","Higher Mathematics","বীজগণিত, জ্যামিতি, ত্রিকোণমিতি, ভেক্টর, ক্যালকুলাস ও সম্ভাবনা",["সেট ও ফাংশন","বীজগণিত","জ্যামিতি","ত্রিকোণমিতি","সূচক ও লগারিদম","স্থানাঙ্ক জ্যামিতি","ভেক্টর","ঘন জ্যামিতি","ম্যাট্রিক্স ও নির্ণায়ক","সরলরেখা ও বৃত্ত","বিন্যাস ও সমাবেশ","ফাংশন ও লেখচিত্র","অন্তরীকরণ","যোগজীকরণ","স্থিতিবিদ্যা","সমতলে কণার গতি","সম্ভাবনা"]],
+["math","Science","📐","সাধারণ গণিত","General Mathematics","সংখ্যা, বীজগণিত, জ্যামিতি, পরিমিতি, ত্রিকোণমিতি ও পরিসংখ্যান",["বাস্তব সংখ্যা","সেট ও ফাংশন","বীজগাণিতিক রাশি","সূচক ও লগারিদম","সমীকরণ","রেখা, কোণ ও ত্রিভুজ","ব্যবহারিক জ্যামিতি","বৃত্ত","ত্রিকোণমিতি","দূরত্ব ও উচ্চতা","সসীম ধারা","সদৃশতা ও প্রতিসাম্য","ক্ষেত্রফল","পরিমিতি","পরিসংখ্যান"]],
 ];
-let level="SSC",group="All",lang="bn",selected=null;
+let level="SSC",lang="bn",selected=null;
 const tr=(bn,en)=>lang==="bn"?bn:en;
 function chapterInfo(s){
  const info=window.ProtivaCurriculum?.[level]?.[s[0]];
  if(info&&Array.isArray(info.items))return info;
- return {items:[],term:"TOPIC",statusBn:"এই স্তরের নির্ভরযোগ্য অধ্যায় তালিকা এখনো যুক্ত হয়নি; যাচাই ছাড়া কোনো topic দেখানো হচ্ছে না।",statusEn:"A verified chapter list for this level has not been added; no unverified topics are shown."};
+ return {items:Array.isArray(s[6])?s[6]:[],term:"TOPIC",statusBn:"বিষয়ভিত্তিক টপিক সূচি · পূর্ণ সিলেবাস অডিট বাকি",statusEn:"Topic index only · full syllabus audit pending"};
 }
 function chapters(s){const items=chapterInfo(s).items;return Array.isArray(items)?items.slice():[];}
 // Defensive chapter-list fallback keeps subject cards and search renderable when a curriculum entry is absent.
@@ -21,7 +22,7 @@ function chapterSingular(s){return chapterInfo(s).term==="CHAPTER"?"CHAPTER":"TO
 function chapterStatus(s){return tr(chapterInfo(s).statusBn,chapterInfo(s).statusEn);}
 function render(){
  const q=$("#search").value.toLowerCase().trim();
- const list=data.filter(s=>(group==="All"||s[1]===group)&&[s[3],s[4],s[5],...chapters(s)].join(" ").toLowerCase().includes(q));
+ const list=data.filter(s=>[s[3],s[4],s[5],...chapters(s)].join(" ").toLowerCase().includes(q));
  $("#subject-grid").innerHTML=list.map(s=>'<button class="subject-card" data-id="'+s[0]+'"><div class="subject-top"><span class="subject-icon">'+s[2]+'</span><span class="subject-count">'+chapters(s).length+' '+chapterPlural(s)+'</span></div><h3>'+tr(s[3],s[4])+'</h3><p>'+s[5]+'</p><span class="subject-arrow">↗</span></button>').join("");
  $("#empty").classList.toggle("hidden",list.length>0);
  document.querySelectorAll(".subject-card").forEach(b=>b.onclick=()=>openSubject(b.dataset.id));
@@ -53,7 +54,7 @@ function openExperiment(index){
   $("#activity-view").innerHTML=`<div class="faraday-experiment-shell">
     <header class="faraday-experiment-topbar">
       <button class="experiment-back" id="back-experiment-catalog">← ${tr("সব পরীক্ষণ","All experiments")}</button>
-      <div class="faraday-brand"><span class="faraday-brand-mark">P<span>·</span></span><span><b>PROTIVA LABS</b><small>INTERACTIVE SCIENCE EXPERIMENT</small></span></div>
+      <div class="faraday-brand"><img class="faraday-brand-logo" src="https://protiva.me/assets/protiva-logo-FbvQQtJy.png" alt="Protiva logo"><span><b>PROTIVA LABS</b><small>INTERACTIVE SCIENCE EXPERIMENT</small></span></div>
       <div class="faraday-experiment-name"><span class="faraday-live-dot"></span><span>${level} · ${selected[4]} · ${item.paper}</span></div>
       <div class="faraday-top-actions"><span class="faraday-camera-state" id="lab3d-status">CAMERA OFF</span><button id="lab3d-reset" type="button">↺ ${tr("রিসেট","Reset")}</button><button id="lab3d-camera" type="button">◎ ${tr("ক্যামেরা চালু","Enable camera")}</button></div>
     </header>
@@ -109,7 +110,8 @@ function openExperiment(index){
     </section>
     <svg aria-hidden="true" style="display:none"><path id="curve"></path><circle id="dot"></circle></svg>
   </div>`;
- $("#back-experiment-catalog").onclick=openExperimentCatalog;
+ const labShell=mountLabShell({item,level,subject:selected[4],translate:tr});
+ $("#back-experiment-catalog").onclick=()=>{labShell.dispose();openExperimentCatalog();};
  if(item.id!=="hsc-c-acid")setupPractical(item);else $("#controls").innerHTML="<p class=\"experiment-safety\">শুধু ভার্চুয়াল যন্ত্রে হাত/মাউসের action দিয়ে পাঠ নেওয়া হবে।</p>";
  let inspected=false,adjusted=false,readingCount=0,parameterChanged=false;const numericReadings=[];
  const stepFeedback=$("#lab-step-feedback");
@@ -148,7 +150,7 @@ function openExperiment(index){
  const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
  $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
  updateTutorial();
-  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261224-13")
+  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261224-16")
     .then(m=>m.mount(item));
   labLoad.catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
@@ -161,7 +163,7 @@ function setupPractical(configs){
   fields.innerHTML=cfg.controls.map(a=>'<div class="control"><label for="'+a[0]+'">'+tr(a[1],a[2])+' <output id="'+a[0]+'-out">'+a[6]+' '+a[7]+'</output></label><input id="'+a[0]+'" type="range" min="'+a[3]+'" max="'+a[4]+'" step="'+a[5]+'" value="'+a[6]+'"></div>').join("");
   function update(){
    const v={};
-   cfg.controls.forEach(a=>{v[a[0]]=+$("#"+a[0]).value;let shown=v[a[0]];if(a[0]==="cell")shown=shown===0?tr("উদ্ভিদকোষ","Plant cell"):tr("প্রাণীকোষ","Animal cell");if(a[0]==="compound")shown=shown===0?tr("আয়নিক","Ionic"):tr("সমযোজী","Covalent");$("#"+a[0]+"-out").textContent=shown+" "+a[7];});
+   cfg.controls.forEach(a=>{v[a[0]]=+$("#"+a[0]).value;let shown=v[a[0]];if(a[0]==="cell")shown=shown===0?tr("উদ্ভিদকোষ","Plant cell"):tr("প্রাণীকোষ","Animal cell");if(a[0]==="shape")shown=shown===0?tr("সিলিন্ডার","Cylinder"):tr("গোলক","Sphere");if(a[0]==="compound")shown=shown===0?tr("আয়নিক","Ionic"):tr("সমযোজী","Covalent");$("#"+a[0]+"-out").textContent=shown+" "+a[7];});
    const r=cfg.calc(v);
    $("#result").textContent=typeof r.result==="number"?r.result.toLocaleString(undefined,{maximumFractionDigits:3}):r.result;
    $("#unit").textContent=r.unit;$("#formula").textContent=r.formula||cfg.formula||"—";$("#explanation").textContent=tr(r.bn,r.en);
@@ -178,63 +180,27 @@ function setupPractical(configs){
  if(list.length>1)$("#practical-choice").onchange=draw;
  draw();$("#reset-sim").onclick=draw;
 }
-// Explicit chapter-to-experiment mapping. A chapter only displays experiments
-// that directly match its own curriculum topic; no subject-wide fallback is allowed.
+// Explicit chapter-to-catalogue mapping. Unmapped chapters never receive a subject-generic simulation.
 const chapterExperimentMap = {
- SSC: {
-  physics: {
-   0:["ssc-p-measure"], 1:["ssc-p-speed"], 3:["ssc-p-power"]
-  },
-  chemistry: {
-   1:["ssc-c-crystal"], 4:["ssc-c-conduct"], 5:["ssc-c-molar","ssc-c-hydrate"], 6:["ssc-c-gas"]
-  },
-  biology: {
-   1:["ssc-b-cell"], 3:["ssc-b-photo","ssc-b-resp"], 10:["ssc-b-flower"]
-  },
-  highermath: {
-   0:["ssc-hm-function"], 3:["ssc-hm-triangle"], 7:["ssc-hm-trig"],
-   8:["ssc-hm-log"], 13:["ssc-hm-prob"]
+  HSC: {
+    chemistry: {
+      7: "hsc-c-acid" // ২য় পত্র · পরিমাণগত রসায়ন → acid-base titration model
+    }
   }
- },
- HSC: {
-  physics: {
-   0:["hsc-p-vernier","hsc-p-screw","hsc-p-spherometer"],
-   6:["hsc-p-young","hsc-p-spring"], 7:["hsc-p-pendulum"],
-   12:["hsc-p-ohm","hsc-p-meterbridge","hsc-p-pot"],
-   15:["hsc-p-lens"], 19:["hsc-p-diode","hsc-p-logic"]
-  },
-  chemistry: {
-   1:["hsc-c-cation","hsc-c-anion","hsc-c-flame","hsc-c-crystal"],
-   3:["hsc-c-calorimetry","hsc-c-redox"],
-   6:["hsc-c-functional"],
-   7:["hsc-c-standard","hsc-c-acid","hsc-c-oxalic"]
-  },
-  biology: {
-   0:["hsc-b-mitosis"], 3:["hsc-b-specimens"], 4:["hsc-b-ts"],
-   5:["hsc-b-photo"], 6:["hsc-b-flower"], 8:["hsc-b-animal","hsc-b-skeleton"],
-   9:["hsc-b-mouthparts"], 10:["hsc-b-histology"], 12:["hsc-b-anaerobic"]
-  }
- }
 };
-function chapterExperiments(index){
- const ids=chapterExperimentMap[level]?.[selected?.[0]]?.[index]||[];
- const entries=experimentEntries();
- return ids.map(id=>entries.find(item=>item.id===id)).filter(Boolean);
-}
 function openChapter(i){
  const c=chapters(selected)[i];
  document.querySelectorAll(".chapter-item").forEach((b,n)=>b.classList.toggle("active",n===i));
- const mapped=chapterExperiments(i);
+ const experimentId=chapterExperimentMap[level]?.[selected?.[0]]?.[i];
+ const entries=experimentEntries();
+ const match=experimentId?entries.findIndex(x=>x.id===experimentId):-1;
+ if(match>=0){openExperiment(match);return;}
+ const related=entries.slice(0,4);
  $("#activity-empty").classList.add("hidden");$("#activity-view").classList.remove("hidden");
- const header='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[1].toUpperCase()+' · '+chapterSingular(selected)+' '+(i+1)+'</span><h3>'+c+'</h3><p>'+chapterStatus(selected)+'</p></div><span class="tag">'+(mapped.length?mapped.length+' '+tr("টি নির্দিষ্ট activity","matched activities"):tr("ল্যাব তৈরি হয়নি","LAB NOT BUILT"))+'</span></div>';
- if(!mapped.length){
-  $("#activity-view").innerHTML=header+'<div class="experiment-safety">'+tr("এই অধ্যায়ের সঙ্গে সরাসরি মেলে এমন interactive lab এখনো তৈরি হয়নি। অন্য অধ্যায়ের topic বা experiment এখানে দেখানো হবে না।","A dedicated interactive lab for this chapter has not been built yet. Topics and experiments from other chapters will not be shown here.")+'</div>';
-  return;
- }
- $("#activity-view").innerHTML=header+'<div class="experiment-grid">'+mapped.map(x=>'<button class="experiment-card" data-chapter-exp="'+x.id+'"><span class="experiment-meta">'+x.paper+'</span><h4>'+tr(x.nameBn,x.nameEn)+'</h4><span class="experiment-open">'+tr("নিজস্ব ল্যাব খুলুন","Open dedicated lab")+' ↗</span></button>').join("")+'</div>';
- $("#activity-view").querySelectorAll("[data-chapter-exp]").forEach(b=>b.onclick=()=>{const n=experimentEntries().findIndex(x=>x.id===b.dataset.chapterExp);if(n>=0)openExperiment(n);});
+ $("#activity-view").innerHTML='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[1].toUpperCase()+' · CHAPTER '+(i+1)+'</span><h3>'+c+'</h3><p>'+tr("এই অধ্যায়ের ল্যাব এখনো তৈরি হয়নি","The lab for this chapter has not been built yet.")+'</p></div><span class="tag">'+tr("ল্যাব অনুপস্থিত","LAB NOT BUILT")+'</span></div><div class="experiment-safety">'+tr("এই অধ্যায়ের জন্য নির্দিষ্ট apparatus, ধাপ ও যাচাইকৃত ফলাফল তৈরি না হওয়া পর্যন্ত কোনো সম্পর্কহীন simulation দেখানো হবে না।","No unrelated simulation is shown until this chapter has its own apparatus, steps and verified results.")+'</div>'+(related.length?'<h4>'+tr("সম্পর্কিত বিদ্যমান ল্যাব","Related available labs")+'</h4><div class="experiment-grid">'+related.map(x=>'<button class="experiment-card" data-related-id="'+x.id+'"><span class="experiment-meta">'+x.paper+'</span><h4>'+tr(x.nameBn,x.nameEn)+'</h4><span class="experiment-open">'+tr("ল্যাব খুলুন","Open lab")+' ↗</span></button>').join("")+'</div>':'<p>'+tr("এই বিষয়ের কোনো ল্যাব ক্যাটালগে নেই।","There are no labs in this subject catalogue yet.")+'</p>');
+ $("#activity-view").querySelectorAll("[data-related-id]").forEach(b=>b.onclick=()=>{const n=experimentEntries().findIndex(x=>x.id===b.dataset.relatedId);if(n>=0)openExperiment(n);});
 }
 $("#language").onclick=()=>{lang=lang==="bn"?"en":"bn";document.documentElement.lang=lang;$("#language").textContent=lang==="bn"?"EN":"বাংলা";document.querySelectorAll("[data-bn][data-en]").forEach(e=>e.innerHTML=e.dataset[lang]);render();if(selected)openSubject(selected[0]);};
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));render();if(selected)openSubject(selected[0]);});
-document.querySelectorAll(".group").forEach(b=>b.onclick=()=>{group=b.dataset.group;document.querySelectorAll(".group").forEach(x=>x.classList.toggle("active",x===b));render();});
+
 $("#search").oninput=render;$("#back").onclick=()=>{$("#workspace").classList.add("hidden");$("#explore").scrollIntoView({behavior:"smooth"});};render();
