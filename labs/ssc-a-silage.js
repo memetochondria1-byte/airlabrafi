@@ -1,5 +1,5 @@
 /* SSC silage preservation concept: silo cutaway, biomass layers, seal and gas markers. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261223-8';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
 const EXPERIMENT_ID="ssc-a-silage";
 const workflow={steps:[
 {type:"drag",target:"biomass.0",title:"জৈব পদার্থের স্তর ধরুন",bn:"silo-এর ভেতরের conceptual biomass layer-টি সরান।",en:"Move one conceptual biomass layer inside the silo."},
