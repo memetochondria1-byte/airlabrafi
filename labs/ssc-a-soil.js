@@ -1,5 +1,5 @@
 /* SSC soil model: distinguish sand, silt and clay samples over a soil profile. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-4';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-5';
 const EXPERIMENT_ID="ssc-a-soil";
 const workflow={steps:[
 {type:"drag",target:"samples.0",title:"বালুকণা শনাক্ত করুন",bn:"বালির নমুনা sieve-এর পাশে সরান।",en:"Move the sand sample beside the sieve."},
