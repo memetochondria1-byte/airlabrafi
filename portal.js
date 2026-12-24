@@ -1,4 +1,4 @@
-import {mountLabShell} from "./labs/shell.js?v=20261224-7";
+import {mountLabShell} from "./labs/shell.js?v=20261224-8";
 const $=s=>document.querySelector(s);
 const data=[
 ["physics","Science","⚛","পদার্থবিজ্ঞান","Physics","ভৌত রাশি, গতি, বল, শক্তি, চাপ, তাপ, তরঙ্গ, আলো, বিদ্যুৎ ও চৌম্বকত্ব",["ভৌত রাশি ও পরিমাপ","গতি","বল","কাজ, ক্ষমতা ও শক্তি","পদার্থের অবস্থা ও চাপ","তাপ","তরঙ্গ ও শব্দ","আলোর প্রতিফলন","আলোর প্রতিসরণ","স্থির ও চল বিদ্যুৎ","চৌম্বক ক্রিয়া","তড়িৎচৌম্বক আবেশ","আধুনিক পদার্থবিজ্ঞান","ভেক্টর","গতিবিদ্যা","নিউটনীয় বলবিদ্যা","মহাকর্ষ","পর্যাবৃত্ত গতি","তাপগতিবিদ্যা","জ্যামিতিক ও ভৌত আলোকবিজ্ঞান","সেমিকন্ডাক্টর"]],
@@ -71,7 +71,7 @@ function openExperiment(index){
   $("#activity-view").innerHTML=`<div class="faraday-experiment-shell">
     <header class="faraday-experiment-topbar">
       <button class="experiment-back" id="back-experiment-catalog">← ${tr("সব পরীক্ষণ","All experiments")}</button>
-      <div class="faraday-brand"><span class="faraday-brand-mark">P<span>·</span></span><span><b>PROTIVA LABS</b><small>INTERACTIVE SCIENCE EXPERIMENT</small></span></div>
+      <div class="faraday-brand"><img class="faraday-brand-logo" src="https://protiva.me/assets/protiva-logo-FbvQQtJy.png" alt="Protiva logo"><span><b>PROTIVA LABS</b><small>INTERACTIVE SCIENCE EXPERIMENT</small></span></div>
       <div class="faraday-experiment-name"><span class="faraday-live-dot"></span><span>${level} · ${selected[4]} · ${item.paper}</span></div>
       <div class="faraday-top-actions"><span class="faraday-camera-state" id="lab3d-status">CAMERA OFF</span><button id="lab3d-reset" type="button">↺ ${tr("রিসেট","Reset")}</button><button id="lab3d-camera" type="button">◎ ${tr("ক্যামেরা চালু","Enable camera")}</button></div>
     </header>
@@ -167,7 +167,7 @@ function openExperiment(index){
  const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
  $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
  updateTutorial();
-  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261224-7")
+  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261224-8")
     .then(m=>m.mount(item));
   labLoad.catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
