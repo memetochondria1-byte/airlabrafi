@@ -1,3 +1,15 @@
+# Current portal scope — 24 December 2026
+
+- The six subject cards exposed by the current portal are Physics, Chemistry, Biology, Agriculture Studies, Higher Mathematics and General Mathematics.
+- The experiment data contains 61 IDs in total. Of these, 59 belong to the six exposed subject cards: SSC Physics 3, SSC Chemistry 5, SSC Biology 4, SSC Higher Mathematics 5, SSC Agriculture 10, HSC Physics 12, HSC Chemistry 10 and HSC Biology 10.
+- The two remaining IDs are SSC Home Science entries. They remain in the data but are not exposed by the current six-card portal.
+- General Mathematics currently has zero experiment entries. HSC Higher Mathematics and HSC Agriculture also have no experiment entries in this catalogue.
+- Among the 59 entries visible through the six subject cards: 28 BUILT, UNTESTED and 31 NOT STARTED. The two hidden Home Science entries are also NOT STARTED.
+- Pointer verified: 0. Fully verified: 0. No browser, camera, touch, or end-to-end test was performed in this audit. Built means source implementation exists; it does not mean confirmed working.
+- This branch is available as a preview. The official GitHub Pages publishing branch (main) has not been changed.
+
+---
+
 # Protiva LABS — LAB_STATUS
 
 Audit snapshot: 22 December 2026  
