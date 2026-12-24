@@ -971,8 +971,8 @@ All items remain unchecked until their dedicated module passes browser mouse/tou
 
 This ledger supersedes older checklist wording above. A routed wrapper or an apparatus branch alone does not count as a completed lab.
 
-- **BUILT, UNTESTED (26):** `hsc-c-acid`, `ssc-p-measure`, `ssc-p-speed`, `ssc-p-power`, `ssc-c-gas`, `ssc-c-crystal`, `ssc-c-conduct`, `ssc-c-molar`, `ssc-c-hydrate`, `ssc-b-cell`, `ssc-b-photo`, `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`, `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`, `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`.
-- **NOT STARTED (35):** `ssc-a-broiler`, `ssc-a-lime`, `ssc-home-food`, `ssc-home-measure`, `hsc-p-vernier`, `hsc-p-screw`, `hsc-p-spherometer`, `hsc-p-pendulum`, `hsc-p-young`, `hsc-p-spring`, `hsc-p-ohm`, `hsc-p-meterbridge`, `hsc-p-pot`, `hsc-p-lens`, `hsc-p-diode`, `hsc-p-logic`, `hsc-c-cation`, `hsc-c-anion`, `hsc-c-flame`, `hsc-c-crystal`, `hsc-c-calorimetry`, `hsc-c-standard`, `hsc-c-redox`, `hsc-c-oxalic`, `hsc-c-functional`, `hsc-b-mitosis`, `hsc-b-ts`, `hsc-b-flower`, `hsc-b-anaerobic`, `hsc-b-photo`, `hsc-b-specimens`, `hsc-b-mouthparts`, `hsc-b-histology`, `hsc-b-animal`, `hsc-b-skeleton`.
+- **BUILT, UNTESTED (28):** `hsc-c-acid`, `ssc-p-measure`, `ssc-p-speed`, `ssc-p-power`, `ssc-c-gas`, `ssc-c-crystal`, `ssc-c-conduct`, `ssc-c-molar`, `ssc-c-hydrate`, `ssc-b-cell`, `ssc-b-photo`, `ssc-b-resp`, `ssc-b-flower`, `ssc-hm-triangle`, `ssc-hm-function`, `ssc-hm-log`, `ssc-hm-trig`, `ssc-hm-prob`, `ssc-a-soil`, `ssc-a-storage`, `ssc-a-feed`, `ssc-a-seed`, `ssc-a-pond`, `ssc-a-silage`, `ssc-a-medicinal`, `ssc-a-timber`, `ssc-a-broiler`, `ssc-a-lime`.
+- **NOT STARTED (33):** `ssc-home-food`, `ssc-home-measure`, `hsc-p-vernier`, `hsc-p-screw`, `hsc-p-spherometer`, `hsc-p-pendulum`, `hsc-p-young`, `hsc-p-spring`, `hsc-p-ohm`, `hsc-p-meterbridge`, `hsc-p-pot`, `hsc-p-lens`, `hsc-p-diode`, `hsc-p-logic`, `hsc-c-cation`, `hsc-c-anion`, `hsc-c-flame`, `hsc-c-crystal`, `hsc-c-calorimetry`, `hsc-c-standard`, `hsc-c-redox`, `hsc-c-oxalic`, `hsc-c-functional`, `hsc-b-mitosis`, `hsc-b-ts`, `hsc-b-flower`, `hsc-b-anaerobic`, `hsc-b-photo`, `hsc-b-specimens`, `hsc-b-mouthparts`, `hsc-b-histology`, `hsc-b-animal`, `hsc-b-skeleton`.
 - **POINTER VERIFIED: 0. FULLY VERIFIED: 0. BLOCKED: 0.** No browser tests were run in this connector-only pass.
 
 ### Batch 1 — five labs after titration
@@ -985,7 +985,7 @@ This ledger supersedes older checklist wording above. A routed wrapper or an app
 
 All five use the shared full-screen shell and accept pointer/touch drags or hand pinch-drag. Their five ordered apparatus actions gate the sixth Record reading action. Each remains **BUILT, UNTESTED** until a browser run is completed.
 
-**Next lab ID:** `ssc-a-broiler`.
+**Next lab ID:** `ssc-home-food`.
 
 
 ### Batch 1 implementation record
@@ -1071,3 +1071,14 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Rebuilt the `hsc-c-acid` showcase scene with a precision burette and graduated scale, machined stand/clamp/stopcock, conical flask, meniscus, flowing liquid stream, bubbles, labelled apparatus and endpoint celebration.
 - The titration workflow retains six action-gated steps, live delivered-volume and mole-ratio readings, endpoint/result feedback, hand/pointer/touch controls and reset.
 - Updated module and stylesheet cache tokens. No browser, camera or visual test was run; `hsc-c-acid` is **BUILT, UNTESTED**.
+
+
+## 24 December 2026 — Batch 6: two dedicated agriculture labs
+
+- **BUILT, UNTESTED:** `ssc-a-broiler`, `ssc-a-lime`.
+- Replaced the generic catalogue wrappers with two independent Three.js scenes. Broiler: individual bird specimens, poultry-house floor/rails, feeder trough, granular feed, scoop, inspection pad, percentage track and sliding mass balance. Pond: pond cross-section, banks, animated water/ripples, survey grid, boundary stake, transparent area tile, measuring cylinder, separate lime/fertilizer sample stations and illustrative-rate dial.
+- Each lab has five ordered, action-gated apparatus interactions followed by a separate Record reading action; Bangla guidance with English subtitles; live formula-driven readings; reset; pinch-drag hand tracking plus mouse/touch fallback.
+- Broiler calculation is explicitly a fictional percentage-to-mass exercise, not a feed formulation. Pond calculation uses only a student-selected illustrative input and does not recommend a real application rate or chemical treatment.
+- Added per-lab specification documents and refreshed the portal/module cache token to `20261224-3`.
+- **Testing:** no browser, pointer, responsive, mobile or camera test was run. Both labs remain **BUILT, UNTESTED**. Visual appearance and interaction still require user-side review.
+- **Next lab ID:** `ssc-home-food`.
