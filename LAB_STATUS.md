@@ -1082,3 +1082,11 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Added per-lab specification documents and refreshed the portal/module cache token to `20261224-3`.
 - **Testing:** no browser, pointer, responsive, mobile or camera test was run. Both labs remain **BUILT, UNTESTED**. Visual appearance and interaction still require user-side review.
 - **Next lab ID:** `ssc-home-food`.
+
+
+## 24 December 2026 — Follow-up: legacy builder declaration fix
+
+- User screenshot exposed a module parse failure in the SSC soil practical: `Identifier 'g' has already been declared`.
+- Replaced repeated block-local `const g` declarations in the shared legacy apparatus builder with a single function-scoped `var g` declaration pattern, avoiding lexical redeclaration collisions in the builder's long conditional apparatus chain.
+- Bumped the soil module's `experiment-lab.js` import URL and the portal's dynamic lab-module cache token to `20261224-4`.
+- **Testing:** code-level patch only; no browser execution or visual verification available. User should hard-refresh the preview and reopen the soil practical to confirm the parser error is gone.
