@@ -82,12 +82,12 @@ export function mount(item){
  label('VERNIER CALIPER · 0.1 mm LEAST COUNT',0,1.22,'#a8dcff');
  label('FIXED JAW',-1.2,.75,'#c7d8e6');label('MOVING JAW',1.0,.75,'#c7d8e6');
  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0);
- let step=0,active=null,dragOffset=new THREE.Vector3(),twistTotal=0,locked=false,reading=null,disposed=false,raf=0;
+ let step=0,active=null,dragOffset=new THREE.Vector3(),twistTotal=0,lastGestureX=0,locked=false,reading=null,disposed=false,raf=0;
  let samplePlaced=false,jawClosed=false,magnifierAligned=false;
  const picks=[sample,fixedJaw,carriage.children[0],lock,lens,rimRing,highlight];
  const worldPoint=(x,y)=>{pointer.set((x/Math.max(1,host.clientWidth))*2-1,-(y/Math.max(1,host.clientHeight))*2+1);raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();raycaster.ray.intersectPlane(plane,p);return p;};
  const hitAt=(x,y)=>{pointer.set((x/Math.max(1,host.clientWidth))*2-1,-(y/Math.max(1,host.clientHeight))*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(picks,true);return hits[0]?.object||null;};
- const owner=o=>{for(let n=o;n;n=n.parent){if(n===sampleGroup)return 'sample';if(n===carriage)return 'jaw';if(n===lock||n===lockCore)return 'lock';if(n===magnifier)return 'magnifier';}return o===sample?'sample':o===lock?'lock':o===lens||o===rimRing?'magnifier':null;};
+ const owner=o=>{for(let n=o;n;n=n.parent){if(n===sampleGroup)return 'sample';if(n===carriage)return 'jaw';if(n===lock||n===lockCore)return 'lock';if(n===magnifier)return 'magnifier';if(n===highlight)return 'readmark';}return o===sample?'sample':o===lock?'lock':o===lens||o===rimRing?'magnifier':null;};
  const emit=(index,message='')=>{const s=STEPS[Math.min(index,4)];window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:index,total:5,title:s.title,bn:s.bn,en:s.en,next:s.next,nextEn:s.nextEn,toast:message}}));};
  const toast=message=>window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message}}));
  const guidance=document.querySelector('#plab-gesture-status');
@@ -108,17 +108,19 @@ export function mount(item){
    if(disposed)return;
    if(g.type==='press'){
      const obj=hitAt(g.x,g.y),kind=obj?owner(obj):null;
-     const allowed=step===0?kind==='sample':step===1?kind==='jaw':step===2?kind==='lock':step===3?kind==='magnifier':step===4?kind==='magnifier':false;
+     const allowed=step===0?kind==='sample':step===1?kind==='jaw':step===2?kind==='lock':step===3?kind==='magnifier':step===4?kind==='readmark':false;
      if(!allowed){status('TARGET THE HIGHLIGHTED APPARATUS PART');return;}
      active=kind;const p=worldPoint(g.x,g.y);
      if(kind==='sample')dragOffset.copy(sampleGroup.position).sub(p);
      if(kind==='jaw')dragOffset.set(carriage.position.x-p.x,carriage.position.y-p.y,0);
-     if(kind==='magnifier')dragOffset.copy(magnifier.position).sub(p);
-     if(step===4&&magnifierAligned){showReading();step=5;status('EXPERIMENT COMPLETE · READING RECORDED');emit(4,'Experiment complete');}
+     if(kind==='magnifier')dragOffset.copy(magnifier.position).sub(p);lastGestureX=g.x||0;
+     if(step===4&&kind==='readmark'){showReading();step=5;status('EXPERIMENT COMPLETE · READING RECORDED');emit(4,'Experiment complete');}
+     
    }else if(g.type==='move'&&active){
      const p=worldPoint(g.x,g.y);
      if(active==='sample'&&step===0){sampleGroup.position.x=THREE.MathUtils.clamp(p.x+dragOffset.x,-1.9,-.05);sampleGroup.position.y=THREE.MathUtils.clamp(p.y+dragOffset.y,-.5,.15);}
      if(active==='jaw'&&step===1&&!locked){carriage.position.x=THREE.MathUtils.clamp(p.x+dragOffset.x,.25,1.25);}
+     if(active==='lock'&&step===2){twistTotal+=Math.abs((g.x||lastGestureX)-lastGestureX)*.018;lastGestureX=g.x||lastGestureX;if(twistTotal>.62){locked=true;status('LOCK SCREW SECURED');}}
      if(active==='magnifier'&&(step===3||step===4)){magnifier.position.x=THREE.MathUtils.clamp(p.x+dragOffset.x,-1.5,1.35);magnifier.position.y=THREE.MathUtils.clamp(p.y+dragOffset.y,-.15,1.05);}
    }else if(g.type==='twist'&&active==='lock'&&step===2){
      twistTotal+=Math.abs(g.delta||0);lock.rotation.x+=g.delta||0;
@@ -134,7 +136,7 @@ export function mount(item){
        if(locked){step=3;status('CALIPER LOCKED');emit(step,'Lock secured.');}
        else status('TWIST THE LOCK SCREW FURTHER');
      }else if(active==='magnifier'&&step===3){
-       if(Math.abs(magnifier.position.x-(-.35+Math.floor(mm())*.1))<.28&&magnifier.position.y<.55){magnifierAligned=true;step=4;status('MAGNIFIER ALIGNED · SELECT THE SCALE MARK');emit(step,'Magnifier aligned with the vernier scale.');}
+       if(Math.abs(magnifier.position.x-(-.35+Math.floor(mm())*.1))<.28&&magnifier.position.y<.55){magnifierAligned=true;highlight.visible=true;step=4;status('MAGNIFIER ALIGNED · SELECT THE SCALE MARK');emit(step,'Magnifier aligned with the vernier scale.');}
        else status('ALIGN THE MAGNIFIER WITH THE SCALE MARKS');
      }
      active=null;
