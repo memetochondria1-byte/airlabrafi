@@ -1097,3 +1097,14 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - User reports the same parser error. Console identifies the still-loaded entry script as `portal.js?v=20261223-8`, although the branch source had already been updated. This proves the browser was entering through a stale portal asset URL, so the earlier cache refresh was incomplete at the HTML entry point.
 - Updated the `index.html` portal script URL to `20261224-5`, and aligned the dynamic lab import and soil module's legacy-builder import to the same fresh cache generation.
 - **Testing:** no browser runtime test. User should reopen the branch preview and hard-refresh; confirm the console now shows `portal.js?v=20261224-5` rather than `20261223-8`.
+
+
+## 24 December 2026 — User-reported 3D engine parser fixes
+
+- **Latest branch:** `audit/remove-generic-chapter-fallback`; `main` was not touched.
+- In `experiment-lab.js`, renamed the second colliding declarations in the standard-solution, conductivity and hydrate branches (`g2`, `f2`, `liquid2`, `ions2`, `crystal2`, `water2`). Preserved the `parts` API keys as `liquid`, `flask`, `ions`, `crystal`, and `water`.
+- Closed the missing outer brace after the medicinal/timber/broiler/lime apparatus branch.
+- Corrected `ifif(` to `if(`.
+- In `labs/visuals.js`, defined `slowPhone` inside `createLabStudio`, where it is returned.
+- Cache-busted `index.html` portal entry, portal shell/dynamic lab imports, and legacy `experiment-lab.js` imports in wrappers that reference the shared engine to `20261224-6`.
+- **Validation limitation:** GitHub file reads and source-level checks confirmed the requested edits and cache strings. No Node runtime or local checkout was available in this session, so `node --input-type=module --check` was not run on the JavaScript files. No browser/3D/camera test was run; syntax/runtime success is not claimed.
