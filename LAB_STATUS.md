@@ -1154,3 +1154,6 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Added full-stage mirrored camera backdrop rules, a transparent renderer layer, explicit pointer/touch interaction on the 3D canvas, and a non-interactive hand-cursor overlay. Camera visibility is tied to the live tracking state.
 - Step progress now reflects the actual number of apparatus actions plus the final reading action.
 - Updated the portal and shell stylesheet cache tokens. Browser, camera, hand-tracking, pointer and responsive testing remain outstanding; these are source-level fixes, not a verified live deployment.
+
+
+- **Deployment attempt:** the feature-branch Pages workflow was temporarily enabled and triggered on `audit/remove-generic-chapter-fallback`, but GitHub Actions failed before a runner/step started (job reported runner_id 0 and no steps). The workflow was restored to main-only so feature-branch pushes do not keep producing failed deploy runs. The public Pages site has not been updated by this repair.
