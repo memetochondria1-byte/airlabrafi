@@ -1135,3 +1135,12 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 
 - Final source review: soil stage instructions hide the generic tutorial strip and its Next control; the active grabbable object remains highlighted. The initial ruler/measurement marker are hidden until sedimentation finishes. The inert permission-button listener was removed; camera activation remains owned by the shared engine and shell.
 - Final shared cache token: `20261224-7` in the HTML entry, portal, routed lab modules, and legacy builder imports.
+
+
+## 2026-12-24 · Onion root-tip mitosis lab
+- Experiment: `hsc-b-mitosis` — পেঁয়াজের মূলের মাইটোসিস পর্যায় শনাক্তকরণ.
+- Added a dedicated microscope + prepared onion root-tip slide scene with four distinct 3D cell states: prophase, metaphase, anaphase, telophase.
+- Added four gated drag actions. Mouse/touch pointer drag and camera pinch-drag use the shared guided interaction layer.
+- Camera permission and MediaPipe tracking are wired through the shared engine; **not browser/camera tested in this commit**.
+- Status: **BUILT, UNTESTED**. Not counted as Faraday-verified/workable until tested in browser on HTTPS with camera permission.
+- Visual fidelity: high-detail Three.js scene; actual 4K output depends on display/browser/GPU and is not guaranteed as native 4K.
