@@ -1,5 +1,5 @@
-import { THREE, configureLabRenderer, createLabMaterials, createLabStudio, roundedApparatusBox, createBanglaLabel, addGlowParticles, updateGlowParticles } from './visuals.js?v=20261224-2';
-import {createLabEngine} from './engine.js?v=20261224-2';
+import { THREE, configureLabRenderer, createLabMaterials, createLabStudio, roundedApparatusBox, createBanglaLabel, addGlowParticles, updateGlowParticles } from './visuals.js?v=20261224-7';
+import {createLabEngine} from './engine.js?v=20261224-7';
 
 const material=(color,metalness=.3,roughness=.34,transparent=false,opacity=1)=>new THREE.MeshStandardMaterial({color,metalness,roughness,transparent,opacity});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
