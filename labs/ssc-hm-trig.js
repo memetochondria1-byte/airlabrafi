@@ -1,5 +1,5 @@
 /* SSC trigonometry explorer: unit-circle angle, sine and cosine projections. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261223-7';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
 const EXPERIMENT_ID="ssc-hm-trig";
 const setAngle=(value)=>{const el=document.querySelector("#angle");if(el){el.value=String(Math.max(0,Math.min(89,Math.round(value))));el.dispatchEvent(new Event("input",{bubbles:true}));}};
 const workflow={steps:[
