@@ -104,7 +104,6 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     if(bothOpen){
       const a=hands[0][9],b=hands[1][9],span=Math.hypot(a.x-b.x,a.y-b.y);
       zoomCamera(span);setStatus('TWO HANDS · MOVE APART / TOGETHER TO ZOOM');
-      if(now-lastReset>1800&&span<.12){lastReset=now;onReset();setStatus('TWO HANDS · RESET');}
     }else{
       lastHandSpan=null;zoomDistance=null;
       const isOpen=openHand(lm)&&!pinch;
