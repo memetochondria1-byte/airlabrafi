@@ -1145,3 +1145,12 @@ All five use the shared full-screen shell and accept pointer/touch drags or hand
 - Camera permission and MediaPipe tracking are wired through the shared engine; **not browser/camera tested in this commit**.
 - Status: **BUILT, UNTESTED**. Not counted as Faraday-verified/workable until tested in browser on HTTPS with camera permission.
 - Visual fidelity: high-detail Three.js scene; actual 4K output depends on display/browser/GPU and is not guaranteed as native 4K.
+
+
+## 24 December 2026 — Full-stage camera and guided interaction repair
+
+- Compared the experiment shell against `faraday.html` and found that the shared generic lab route lacked a useful per-apparatus fallback workflow whenever a route wrapper did not pass explicit steps. The shell therefore showed generic guidance instead of telling the student which part to grab.
+- Added a fallback workflow that discovers visible apparatus parts and emits specific Bangla/English pinch-drag instructions for up to four real 3D targets. Existing experiment-specific workflows and the onion-root mitosis workflow take priority.
+- Added full-stage mirrored camera backdrop rules, a transparent renderer layer, explicit pointer/touch interaction on the 3D canvas, and a non-interactive hand-cursor overlay. Camera visibility is tied to the live tracking state.
+- Step progress now reflects the actual number of apparatus actions plus the final reading action.
+- Updated the portal and shell stylesheet cache tokens. Browser, camera, hand-tracking, pointer and responsive testing remain outstanding; these are source-level fixes, not a verified live deployment.
