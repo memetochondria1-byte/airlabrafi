@@ -1,5 +1,5 @@
 /* SSC medicinal-plant identification: five labelled plant forms with leaves and roots. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-a-medicinal";
 const workflow={steps:[
 {type:"drag",target:"plants.0",title:"প্রথম উদ্ভিদ শনাক্ত",bn:"প্রথম উদ্ভিদের stem marker-টি ধরে সরান।",en:"Move the stem marker of the first plant."},
