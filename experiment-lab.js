@@ -668,6 +668,11 @@ export function mountExperimentLab(item, workflowSpec=null) {
               const nearTarget=Math.hypot(point.x-sx,point.y-sy)<projectedRadius;
               if(hits.some(hit=>inside(target,hit.object))||nearTarget){
                 handGuidedTarget=target;handDragCompletesStep=true;glowGuided(target,true);
+                handGuidedTarget.getWorldPosition(handWorldTarget);
+                const normal=camera.getWorldDirection(new THREE.Vector3());
+                handDragPlane.setFromNormalAndCoplanarPoint(normal,handWorldTarget);
+                if(raycaster.ray.intersectPlane(handDragPlane,handDragPoint))handDragOffset.copy(handWorldTarget).sub(handDragPoint);
+                else handDragOffset.set(0,0,0);
               }else toastGuided(step.error||'হাইলাইট করা অংশের কাছে হাত নিয়ে pinch করুন।');
             }else{
               const hits=raycaster.intersectObject(group,true);
