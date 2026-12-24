@@ -1,5 +1,5 @@
 /* SSC linear-function explorer: slope, intercept and input-point manipulation. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-6';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261224-7';
 const EXPERIMENT_ID="ssc-hm-function";
 const workflow={steps:[
 {type:"drag",target:"slopeHandle",title:"ঢালের handle ধরুন",bn:"ঢাল নির্দেশক handle-টি ধরে সরান।",en:"Move the slope handle on the graph.",onAction:({apparatus})=>{const el=document.querySelector("#m"),intercept=Number(document.querySelector("#c").value),y=apparatus.parts.slopeHandle.position.y;el.value=String(Math.max(-5,Math.min(5,Math.round(((y/.18-intercept)/1.25)*10)/10)));el.dispatchEvent(new Event("input",{bubbles:true}));}},
