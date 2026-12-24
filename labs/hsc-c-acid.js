@@ -10,7 +10,7 @@ export function mount(item){
   const scene=new THREE.Scene();scene.background=null;
   const camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(0,1.15,8.9);camera.lookAt(0,.2,0);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
-  configureLabRenderer(renderer,host);host.append(renderer.domElement);
+  configureLabRenderer(renderer,host);renderer.domElement.classList.add('lab3d-renderer');host.append(renderer.domElement);
   const studio=createLabStudio(scene,renderer,host,0xc17bd6);
   const mats=createLabMaterials(0x9473d1);
   const steel=mats.polishedSteel,dark=mats.darkSteel,glass=mats.glass,copper=mats.copper;
