@@ -77,3 +77,27 @@
 .protiva-lab-shell .titration-endpoint b{font:11px "DM Mono",monospace;color:#f0c86a}
 .protiva-lab-shell .titration-live-panel p{margin:9px 0 0;font:10px "Hind Siliguri",sans-serif;line-height:1.5;color:#a9cfc0}
 @media(max-width:620px){.protiva-lab-shell .titration-live-panel{margin-top:12px;padding:10px 11px}.protiva-lab-shell .titration-readings strong{font-size:15px}}
+
+/* Camera backdrop + reliable hand/pointer interaction: match Faraday's full-stage composition. */
+.protiva-lab-shell #lab3d video,
+.protiva-lab-shell #lab3d .lab-camera-feed{
+  position:absolute!important;inset:0!important;right:auto!important;top:0!important;
+  display:block!important;width:100%!important;height:100%!important;max-width:none!important;
+  aspect-ratio:auto!important;object-fit:cover!important;object-position:center!important;
+  transform:scaleX(-1)!important;opacity:0!important;z-index:0!important;
+  pointer-events:none!important;border:0!important;border-radius:0!important;
+}
+.protiva-lab-shell #lab3d video.is-live{opacity:.38!important}
+.protiva-lab-shell.plab-camera-live #lab3d video{opacity:.38!important}
+.protiva-lab-shell #lab3d canvas:not(.lab3d-hand-cursor){
+  pointer-events:auto!important;touch-action:none!important;z-index:2!important;background:transparent!important;
+}
+.protiva-lab-shell #lab3d canvas.lab3d-hand-cursor{
+  z-index:6!important;pointer-events:none!important;
+}
+.protiva-lab-shell .plab-step-card{pointer-events:auto!important}
+.protiva-lab-shell .plab-step-main p{line-height:1.65!important}
+@media(max-width:620px){
+  .protiva-lab-shell #lab3d video.is-live{opacity:.28!important}
+  .protiva-lab-shell #lab3d canvas:not(.lab3d-hand-cursor){touch-action:none!important}
+}
