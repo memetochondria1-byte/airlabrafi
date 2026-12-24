@@ -163,7 +163,58 @@ function buildApparatus(item, group) {
   }else if(id==='ssc-b-flower'||id==='hsc-b-flower'){
     kind='flower-anatomy';var g =new THREE.Group();group.add(g);target=g;rod(g,[0,-1,0],[0,.45,0],.06,green);const petals=[],sepals=[],stamens=[],carpels=[];for(let i=0;i<6;i++){const a=i*Math.PI/3;const p=ball(g,Math.cos(a)*.48,.58+Math.sin(a)*.48,0,.27,coral);p.scale.set(.75,1.35,.55);petals.push(p);const sepal=ball(g,Math.cos(a)*.35,.38+Math.sin(a)*.35,-.12,.16,green);sepal.scale.set(.65,1.3,.5);sepals.push(sepal);}parts={petals,sepals,stamens,carpels};cyl(g,0,.68,0,.09,.09,.62,gold);for(let i=0;i<6;i++){const a=i*Math.PI/3;stamens.push(rod(g,[Math.cos(a)*.2,.55+Math.sin(a)*.2,.05],[Math.cos(a)*.35,.95+Math.sin(a)*.2,.05],.025,steel));}for(let i=0;i<2;i++)carpels.push(rod(g,[0,.72,.1],[0,1.25+i*.08,.1],.045,coral));addLabel('FLOWER · REPRODUCTIVE PARTS',0,1.45,0);
   }else if(id==='hsc-b-mitosis'){
-    kind='mitosis-stages';var g =new THREE.Group();group.add(g);target=g;const cells=[],chromosomes=[];for(let i=0;i<4;i++){const x=-1.35+i*.9;const cell=ball(g,x,0,0,.36,glass);cell.scale.set(1.15,1,.65);cells.push(cell);ring(g,x,0,0,.37,.025,mint);const stage=[];for(let j=0;j<4;j++)stage.push(rod(g,[x-.13+j*.08,-.16,.18],[x+.13-j*.08,.16,.18],.035,i%2?coral:gold));chromosomes.push(stage);addLabel(['PROPHASE','METAPHASE','ANAPHASE','TELOPHASE'][i],x,-.62,.25);}parts={cells,chromosomes};addLabel('MITOSIS · FOUR STAGES',0,1.2,0);
+    kind='onion-root-tip-mitosis-microscope';
+    const g=new THREE.Group();group.add(g);target=g;
+    // Premium microscope, glass slide and four individually modelled onion root-tip cells.
+    const microscope=new THREE.Group();g.add(microscope);
+    const base=box(microscope,-1.72,-1.05,-.12,1.35,.16,.82,dark);
+    const foot=box(microscope,-1.72,-.92,-.12,.72,.12,.62,steel);
+    const arm=rod(microscope,[-1.72,-.9,-.12],[-1.72,.72,-.12],.11,steel);
+    const head=cyl(microscope,-1.72,.72,-.12,.24,.24,.72,steel,48);head.rotation.z=Math.PI/2;
+    const eyepiece=cyl(microscope,-1.34,.72,-.12,.13,.13,.46,dark,40);eyepiece.rotation.z=Math.PI/2;
+    const objective=cyl(microscope,-1.72,.12,.14,.09,.09,.54,gold,40);
+    const stage=box(g,.35,-.82,-.15,3.25,.13,1.1,steel);
+    const slide=box(g,.35,-.72,.08,3.05,.035,.78,glass);
+    const rootStrip=box(g,.35,-.685,.08,2.78,.018,.55,M(0xe9b9a4,.08,.6));
+    const cells=[],nuclei=[],chromosomes=[],cellPlates=[];
+    const stageNames=['PROPHASE','METAPHASE','ANAPHASE','TELOPHASE'];
+    const xs=[-1.0,-.12,.76,1.64];
+    for(let i=0;i<4;i++){
+      const cellGroup=new THREE.Group();g.add(cellGroup);cellGroup.position.set(xs[i],.12,.28);cells.push(cellGroup);
+      const membrane=ball(cellGroup,0,0,0,.34, M(0xe8a9a0,.05,.55,true,.24));membrane.scale.set(1.08,1.25,.58);
+      ring(cellGroup,0,0,.02,.34,.018,coral).scale.set(1,1.18,.72);
+      const nucleus=ball(cellGroup,0,0,.13,.18,M(0x7e8fe2,.1,.42,.21112));nucleus.scale.set(.9,1.05,.58);nuclei.push(nucleus);
+      const chromosomeSet=[];
+      const xChrom=(parent,x,y,z,scale=1,mat=gold)=>{const q=new THREE.Group();parent.add(q);q.position.set(x,y,z);rod(q,[-.07*scale,-.12*scale,0],[.07*scale,.12*scale,0],.024*scale,mat);rod(q,[.07*scale,-.12*scale,0],[-.07*scale,.12*scale,0],.024*scale,mat);ball(q,0,0,.012,.035*scale,coral);return q;};
+      if(i===0){
+        nucleus.material=M(0x6572bb,.12,.4,.15152);
+        for(let j=0;j<5;j++)chromosomeSet.push(xChrom(cellGroup,Math.cos(j*1.25)*.1,Math.sin(j*1.25)*.13,.22,.9,j%2?gold:coral));
+      }else if(i===1){
+        nucleus.scale.set(1.02,1.12,.6);
+        for(let j=0;j<5;j++)chromosomeSet.push(xChrom(cellGroup,0,-.22+j*.11,.24,.92,j%2?gold:coral));
+        const equator=line(cellGroup,[[-.24,0,.29],[.24,0,.29]],0x79e8d0);equator.userData.stageGuide=true;
+      }else if(i===2){
+        for(let j=0;j<4;j++){
+          const left=rod(cellGroup,[-.2,-.2+j*.12,.24],[-.08,-.13+j*.12,.24],.027,gold);
+          const right=rod(cellGroup,[.2,.2-j*.12,.24],[.08,.13-j*.12,.24],.027,coral);
+          chromosomeSet.push(left,right);
+        }
+        nucleus.visible=false;
+      }else{
+        nucleus.visible=false;
+        const n1=ball(cellGroup,-.14,0,.17,.13,blue),n2=ball(cellGroup,.14,0,.17,.13,blue);
+        for(const n of [n1,n2]){for(let j=0;j<3;j++)rod(cellGroup,[n.position.x-.06,-.07+j*.06,.24],[n.position.x+.06,.07-j*.06,.24],.014,gold);}
+        const plate=box(cellGroup,0,0,.2,.025,.48,.025,mint);cellPlates.push(plate);
+      }
+      chromosomes.push(chromosomeSet);
+      addLabel(stageNames[i],xs[i],-.42,.32,i===0?'#e9c4ff':i===1?'#f2d28a':i===2?'#ffad9b':'#9be8d4');
+    }
+    // Root-tip tissue ribbon and a small field-of-view reticle make the specimen context clear.
+    for(let i=0;i<9;i++){const x=-1.05+i*.35;line(g,[[x,-.64,.39],[x+.05,-.56,.39],[x+.1,-.64,.39]],0xb77d70);}
+    const reticle=ring(g,.35,.12,.7,.72,.012,mint);reticle.material=M(0x75e6c8,.1,.3,true,.5);
+    parts={cells,nuclei,chromosomes,cellPlates,microscope,slide,stage,rootStrip,reticle};
+    addLabel('ONION ROOT TIP · MITOSIS IDENTIFICATION',.25,1.15,.2);
+    addLabel('DRAG EACH CELL TO INSPECT ITS STAGE',.25,-1.32,.25,'#e6c99b');
   }else if(id==='hsc-b-animal'){
     kind='animal-phyla';var g =new THREE.Group();group.add(g);target=g;const bodies=[];for(let i=0;i<4;i++){const x=-1.35+i*.9;const body=ball(g,x,-.05,0,.32,[blue,coral,gold,mint][i]);body.scale.set(.72,1.2,.55);bodies.push(body);for(let j=0;j<4;j++)rod(g,[x-.2,-.15+j*.12,0],[x-.48,-.38+j*.2,.08],.025,steel);}parts={bodies};addLabel('ANIMAL PHYLA · BODY PLAN',0,1.0,0);
   }else if(id.startsWith('ssc-b-')||id.startsWith('hsc-b-')){
@@ -239,7 +290,15 @@ export function mountExperimentLab(item, workflowSpec=null) {
   const ro=new ResizeObserver(resize);ro.observe(host);
   let dragging=false,lastX=0,lastY=0,startX=0,startY=0,zoom=1,pointerMoved=false,selectedPart=null;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  const guidedSteps=workflowSpec?.steps||[];
+  const mitosisWorkflow={
+    steps:[
+      {type:'drag',target:'cells.0',title:'প্রোফেজ শনাক্ত করুন',bn:'প্রথম কোষটি pinch করে সরান। ক্রোমাটিন ঘনীভূত হয়ে দৃশ্যমান ক্রোমোজোম তৈরি করেছে—এটি প্রোফেজ।',en:'Pinch and move the first cell. Condensed chromosomes identify prophase.',error:'প্রোফেজের প্রথম কোষটি ধরুন।'},
+      {type:'drag',target:'cells.1',title:'মেটাফেজ শনাক্ত করুন',bn:'দ্বিতীয় কোষটি সরান। ক্রোমোজোমগুলো বিষুবীয় সমতলে সারিবদ্ধ—এটি মেটাফেজ।',en:'Move the second cell. Chromosomes aligned at the equator indicate metaphase.',error:'মেটাফেজের দ্বিতীয় কোষটি ধরুন।'},
+      {type:'drag',target:'cells.2',title:'অ্যানাফেজ শনাক্ত করুন',bn:'তৃতীয় কোষটি সরান। সিস্টার ক্রোমাটিড দুই মেরুর দিকে সরে যাচ্ছে—এটি অ্যানাফেজ।',en:'Move the third cell. Sister chromatids moving to opposite poles indicate anaphase.',error:'অ্যানাফেজের তৃতীয় কোষটি ধরুন।'},
+      {type:'drag',target:'cells.3',title:'টেলোফেজ শনাক্ত করুন',bn:'চতুর্থ কোষটি সরান। দুই নতুন নিউক্লিয়াস ও cell plate তৈরি হচ্ছে—এটি টেলোফেজ।',en:'Move the fourth cell. Two daughter nuclei and a cell plate indicate telophase.',error:'টেলোফেজের চতুর্থ কোষটি ধরুন.'}
+    ]
+  };
+  const guidedSteps=(workflowSpec?.steps||(experimentId==='hsc-b-mitosis'?mitosisWorkflow.steps:[]));
   let guidedIndex=0,guidedTarget=null,guidedStart=null,guidedMoved=0,guidedDone=false;
   const resolvePart=key=>key.split('.').reduce((value,part)=>Array.isArray(value)?value[Number(part)]:value?.[part],apparatus.parts||{});
   const inside=(root,node)=>{for(let n=node;n;n=n.parent)if(n===root)return true;return false;};
