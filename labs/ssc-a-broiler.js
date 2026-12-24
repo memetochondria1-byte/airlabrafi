@@ -30,10 +30,10 @@ export function mount(item){
  const feederTarget=add(new THREE.BoxGeometry(.95,.06,.66),m.accent,1.9,-1.04,.55);feederTarget.material=mat(0x315f59,.38,.25);
  add(new THREE.BoxGeometry(2.4,.045,.12),dark,.15,.48,.72);
  for(let i=0;i<=10;i++)add(new THREE.BoxGeometry(.018,i%5===0?.2:.1,.04),gold,-1.05+i*.24,.49,.74);
- const shareKnob=add(new THREE.SphereGeometry(.13,24,18),m.accent,-.57,.55,.76);shareKnob.userData.kind='share';
+ const shareKnob=add(new THREE.SphereGeometry(.13,24,18),m.accent,-1.05,.55,.76);shareKnob.userData.kind='share';
  const shareLabel=createBanglaLabel('মিশ্রণের নির্বাচিত অংশ',{accent:'#e9c58a'});shareLabel.position.set(.12,.92,.5);shareLabel.scale.set(1.55,.34,1);scene.add(shareLabel);
  add(new THREE.BoxGeometry(2.05,.07,.12),gold,1.7,.05,.78);const fulcrum=add(new THREE.ConeGeometry(.17,.32,4),dark,1.7,-.13,.78);fulcrum.rotation.z=Math.PI;
- const massWeight=add(new THREE.BoxGeometry(.22,.32,.2),m.copper,.85,.22,.78);massWeight.userData.kind='mass';
+ const massWeight=add(new THREE.BoxGeometry(.22,.32,.2),m.copper,1.37,.22,.78);massWeight.userData.kind='mass';
  const massScale=createBanglaLabel('মোট মিশ্রণ · kg',{accent:'#e9c58a'});massScale.position.set(1.7,.62,.8);massScale.scale.set(1.25,.28,1);scene.add(massScale);
  const birdLabel=createBanglaLabel('পর্যবেক্ষণ ক্ষেত্র',{accent:'#a9e0d0'});birdLabel.position.set(-1.55,-.2,.6);birdLabel.scale.set(1.2,.3,1);scene.add(birdLabel);
  const feederLabel=createBanglaLabel('ফিডার ও দানাদার নমুনা',{accent:'#e9c58a'});feederLabel.position.set(.7,.42,.55);feederLabel.scale.set(1.45,.3,1);scene.add(feederLabel);
@@ -51,7 +51,7 @@ export function mount(item){
   if(g.type==='move'&&state.drag){const root=state.drag.root,dx=(g.x-state.drag.startX)/Math.max(1,renderer.domElement.clientWidth);if(root===shareKnob){root.position.x=clamp(state.drag.start.x+dx*3.5,-1.05,1.35);state.share=20+(root.position.x+1.05)/2.4*40;}else if(root===massWeight){root.position.x=clamp(state.drag.start.x+dx*3.5,.72,2.68);state.mass=5+(root.position.x-.72)/1.96*15;}else{const r=renderer.domElement.getBoundingClientRect(),ndc=new THREE.Vector2(g.x/Math.max(1,r.width)*2-1,-(g.y/Math.max(1,r.height))*2+1);ray.setFromCamera(ndc,camera);if(ray.ray.intersectPlane(plane,hitPoint)){root.position.x=clamp(hitPoint.x,-2.8,2.8);root.position.y=clamp(hitPoint.y,-1.02,1.1);}}update();}
   if(g.type==='release'&&state.drag){const root=state.drag.root;let ok=false;if(state.step===0)ok=root.position.distanceTo(new THREE.Vector3(-1.35,-1.05,.82))<1.15;if(state.step===1)ok=root.position.distanceTo(new THREE.Vector3(.55,-.73,-.1))<1.1;if(state.step===2){ok=true;state.share=Math.round(clamp(state.share,20,60));shareKnob.position.x=-1.05+(state.share-20)/40*2.4;}if(state.step===3)ok=root.position.distanceTo(new THREE.Vector3(1.9,-1.04,.55))<1.05;if(state.step===4){ok=true;state.mass=Math.round(clamp(state.mass,5,20)*2)/2;}state.drag=null;if(ok)next(state.step+1,state.step===4?'সব ধাপ সম্পন্ন। পাঠ নথিভুক্ত করুন।':'সঠিক অবস্থানে রাখা হয়েছে। পরের ধাপে যান।');else toast('লক্ষ্য চিহ্নের কাছে বস্তুটি ছেড়ে দিন।');update();}
  }
- function reset(){state.step=0;state.share=20;state.mass=10;state.recorded=false;state.drag=null;birds.forEach((b,i)=>b.position.copy(birdHomes[i]));scoop.position.set(-.15,.05,.5);shareKnob.position.x=-.57;feeder.position.set(.55,-.73,-.1);massWeight.position.x=.85;emit(0,steps[0][0],steps[0][1],steps[0][2],steps[1][0],steps[1][2],'মডেল রিসেট হয়েছে।',false);update();}
+ function reset(){state.step=0;state.share=20;state.mass=10;state.recorded=false;state.drag=null;birds.forEach((b,i)=>b.position.copy(birdHomes[i]));scoop.position.set(-.15,.05,.5);shareKnob.position.x=-1.05;feeder.position.set(.55,-.73,-.1);massWeight.position.x=1.37;emit(0,steps[0][0],steps[0][1],steps[0][2],steps[1][0],steps[1][2],'মডেল রিসেট হয়েছে।',false);update();}
  const engine=createLabEngine({host,scene,camera,renderer,onGesture:act,onReset:reset});
  const record=document.querySelector('#lab-record-reading'),resetButton=document.querySelector('#reset-sim');
  const onRecord=()=>{if(state.step!==5)return;state.recorded=true;emit(5,'পাঠ নথিভুক্ত হয়েছে','মোট ভর ও নির্বাচিত অংশের ভর সারণিতে যোগ হয়েছে।','The calculated observation has been recorded.','পরীক্ষা সম্পন্ন','Experiment complete','ফলাফল নথিভুক্ত হয়েছে।',true);update();};
