@@ -27,7 +27,7 @@ export function createLabEngine({
   const ctx=cursor.getContext('2d');
   const bar=document.createElement('div');bar.className='lab-engine-controls';
   Object.assign(bar.style,{position:'absolute',top:'12px',right:'12px',zIndex:'8',display:'flex',gap:'7px',flexWrap:'wrap',alignItems:'center'});
-  const status=statusElement||document.createElement('span');status.textContent='CAMERA OFF · MOUSE/TOUCH READY';
+  const ownStatus=!statusElement;const status=statusElement||document.createElement('span');status.textContent='CAMERA OFF · MOUSE/TOUCH READY';
   Object.assign(status.style,{padding:'8px 10px',borderRadius:'9px',background:'rgba(5,20,22,.86)',color:'#bcebdc',font:'10px monospace'});
   const cameraButton=externalCameraButton||document.createElement('button');
   const resetButton=externalResetButton||document.createElement('button');
@@ -35,8 +35,8 @@ export function createLabEngine({
   cameraButton.type='button';if(ownCamera)cameraButton.textContent='Enable hand tracking';else{cameraButton.setAttribute('aria-label','Enable hand tracking');cameraButton.title='Enable hand tracking';}
   resetButton.type='button';if(ownReset)resetButton.textContent='Reset lab';
   for(const b of [cameraButton,resetButton])Object.assign(b.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});
-  bar.append(status);if(ownCamera)bar.append(cameraButton);if(ownReset)bar.append(resetButton);
-  host.style.position='relative';host.append(video,cursor,bar);
+  if(ownStatus)bar.append(status);if(ownCamera)bar.append(cameraButton);if(ownReset)bar.append(resetButton);
+  host.style.position='relative';host.append(video,cursor);if(bar.childElementCount)host.append(bar);
   const setStatus=s=>{status.textContent=s;};
   function pointFromLandmarks(lm){
     const raw={x:(1-lm[8].x)*host.clientWidth,y:lm[8].y*host.clientHeight};
