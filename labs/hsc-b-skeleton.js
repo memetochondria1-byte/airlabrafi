@@ -320,6 +320,8 @@ export function mount(item) {
     dragPlaneReady = true;
     dragStarted = false;
     twistTotal = 0;
+    moveHeld.lastX = event.x;
+    moveHeld.lastY = event.y;
     updateSelectedBone(mesh);
     setBoneHighlight(mesh, true, 0xf0b982);
     showStep(1, 'অস্থি আলাদা করুন', 'ধরা অস্থিটি কঙ্কাল থেকে সামনের দিকে টেনে আনুন।', 'Pull the selected bone away from the skeleton.', 'BONE GRABBED · PULL OUT');
@@ -436,6 +438,11 @@ export function mount(item) {
     heldBone = null;
     hoveredBone = null;
     selectedBone = null;
+    heldStartWorld = null;
+    dragStarted = false;
+    twistTotal = 0;
+    moveHeld.lastX = null;
+    moveHeld.lastY = null;
     returnTween = null;
     dragPlaneReady = false;
     if (labelSprite) {
