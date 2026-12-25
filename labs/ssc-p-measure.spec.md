@@ -1,44 +1,34 @@
-# স্লাইড ক্যালিপার্সে মাত্রা ও আয়তন (Dimensions and volume with slide calipers)
+# স্লাইড ক্যালিপার্সে মাত্রা ও আয়তন — hand workflow
 
 - **Catalogue ID:** `ssc-p-measure`
-- **Curriculum label:** SSC practical activity
-- **Learning aim:** Explore the relationship represented by this model and interpret its calculated output.
-- **Model relation:** `V = l × w × h`
+- **Level / subject:** SSC · Physics
+- **Shared engine:** `labs/engine.js` + `labs/hand-tracking.js`
+- **Route:** `labs/ssc-p-measure.js`
+- **Status:** Prototype implementation exists; awaiting user's live camera verification. Not camera-verified.
 
-## Virtual apparatus
+## Apparatus and hand actions
 
-This ID has its own registered Three.js apparatus branch in `experiment-lab.js`; the route is pinned by `labs/ssc-p-measure.js`. The scene is a virtual learning model, not a physical laboratory procedure.
+1. **নমুনা বসান:** pinch করে brass sample ধরুন এবং fixed ও moving jaw-এর মাঝখানে টেনে ছেড়ে দিন।
+2. **Moving jaw সরান:** jaw pinch করে নমুনার গায়ে লাগা পর্যন্ত সরান; ভুল অবস্থানে ছাড়লে ধাপ সম্পন্ন হবে না।
+3. **Lock screw ঘোরান:** screw pinch করে কবজি ঘুরিয়ে lock করুন; যথেষ্ট rotation না হলে পরের ধাপ খুলবে না।
+4. **Magnifier মিলান:** magnifier ধরে scale mark-এর ওপর আনুন; সঠিক alignment হলে scale-reading ধাপ খুলবে।
+5. **Scale mark নির্বাচন:** highlighted aligned mark-এ pinch করে reading নিন; live result ও unit দেখাবে।
 
-## Parameters
+## Controls
 
-- দৈর্ঘ্য / Length: 1–20 cm; initial 8
-- প্রস্থ / Width: 1–12 cm; initial 4
-- উচ্চতা / Height: 1–10 cm; initial 3
+- Camera: local MediaPipe hand tracking; pinch = grab, hand movement = drag, wrist rotation = twist.
+- Fallback: mouse/touch drag.
+- Reset: apparatus returns to its initial state.
+- Each action is gated by the current step. There is no generic Next-to-complete shortcut.
 
-## Student workflow
+## Verification checklist
 
-1. Inspect the 3D apparatus. Rotate it with pointer/touch drag; select visible components where supported. With camera permission, use the on-device hand cursor and pinch/drag interaction.
-2. Change at least one parameter and compare the apparatus response and live calculation.
-3. Add the reading to the observation table. Repeat with a second setting, then compare the readings and explain the trend.
+- [ ] Camera permission and live hand cursor
+- [ ] Sample pick-up, move and release
+- [ ] Moving jaw drag and correct collision range
+- [ ] Lock screw wrist twist
+- [ ] Magnifier alignment
+- [ ] Scale-mark pinch and reading
+- [ ] Reset, mouse/touch fallback, desktop/mobile layout
 
-## Output and reset
-
-- Live result and unit are shown beside the apparatus.
-- Record current parameter values and output in the observation table.
-- Reset returns the simulation to its starting configuration; clear removes recorded rows.
-
-## Model limitations
-
-This is a simplified virtual model. It does not represent instrument calibration, measurement uncertainty, environmental variation, or a supervised practical. Verify the exact practical wording and syllabus alignment with the current NCTB/board instructions and the teacher's practical notebook before treating it as an official exam practical.
-
-**Implementation status:** BUILT, UNTESTED. Browser/camera behavior has not been tested.
-
-## Action-gated six-step workflow
-1. Drag the vernier slider along the beam.
-2. Drag the cuboid sample between the jaws.
-3. Drag the sample edge to present another dimension.
-4. Slide the jaw until it meets the sample.
-5. Lock the scale with the apparatus action button.
-6. Record the computed volume in the observation table.
-
-The reading relation is V = l × w × h (cm³). The three dimensions remain adjustable model inputs; this is not a calibrated physical caliper.
+**Model limitation:** educational virtual instrument only; not a calibrated measuring device. Browser, camera, gesture, responsive and end-to-end tests remain outstanding.
