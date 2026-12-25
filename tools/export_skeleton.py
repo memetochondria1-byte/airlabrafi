@@ -187,11 +187,12 @@ def export_model():
         if obj.type == "FONT" or obj not in keep:
             bpy.data.objects.remove(obj, do_unlink=True)
 
-    # Split disconnected bone islands into independent mesh objects where the
-    # source combines them. Existing separate objects remain separate.
-    bpy.ops.object.select_all(action="DESELECT")
-    for obj in list(bpy.data.objects):
-        if obj.type == "MESH":
+    # Z-Anatomy already stores anatomical structures as separate mesh objects.
+    # Only split loose parts if the selected system unexpectedly arrived as a
+    # single/few merged meshes; avoid thousands of unnecessary mode switches.
+    if len(meshes) <= 3:
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in list(meshes):
             bpy.ops.object.select_all(action="DESELECT")
             obj.select_set(True)
             bpy.context.view_layer.objects.active = obj
@@ -204,6 +205,8 @@ def export_model():
                 if bpy.context.object and bpy.context.object.mode != "OBJECT":
                     bpy.ops.object.mode_set(mode="OBJECT")
                 log(f"Loose-part split skipped for {obj.name}: {exc}")
+    else:
+        log(f"Retaining {len(meshes)} source mesh objects as separate bones/structures.")
 
     bone_objects = [obj for obj in bpy.data.objects if obj.type == "MESH"]
     if len(bone_objects) < 10:
