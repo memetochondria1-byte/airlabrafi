@@ -206,9 +206,11 @@ def export_model():
 
     log(f"Selected {len(meshes)} skeletal mesh object(s) before loose-part split.")
     keep = set(meshes)
-    for obj in list(bpy.data.objects):
-        if obj.type == "FONT" or obj not in keep:
-            bpy.data.objects.remove(obj, do_unlink=True)
+    # Batch-delete the thousands of labels and non-skeletal atlas objects.
+    # Per-object unlinking is needlessly slow for this large source scene.
+    remove_objects = [obj for obj in bpy.data.objects if obj not in keep]
+    log(f"Removing {len(remove_objects)} non-bone source objects in one batch.")
+    bpy.data.batch_remove(ids=remove_objects)
 
     # Z-Anatomy already stores anatomical structures as separate mesh objects.
     # Only split loose parts if the selected system unexpectedly arrived as a
@@ -238,18 +240,12 @@ def export_model():
             "this does not look like an individual-bone skeleton. Refusing export."
         )
 
-    # Remove hidden/disabled objects from export and apply transforms.
-    # Explicitly deselect the full scene first: Blender's transform operator
-    # acts on every selected object, not only the active bone.
-    bpy.ops.object.select_all(action="DESELECT")
+    # Keep source object transforms intact. The glTF exporter serializes
+    # object transforms correctly; applying them one-by-one is unnecessary.
     for obj in bone_objects:
         obj.hide_render = False
         obj.hide_viewport = False
         obj.hide_set(False)
-        obj.select_set(True)
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-        obj.select_set(False)
 
     out_dir = Path("assets")
     out_dir.mkdir(parents=True, exist_ok=True)
