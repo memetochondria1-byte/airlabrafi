@@ -168,6 +168,8 @@ const handEngine=createLabEngine({
       $('#gesture-status').textContent='OPEN PALM · ROTATE THE SCENE';
     }else if(event.type==='zoom'){
       $('#gesture-status').textContent='TWO HANDS · CAMERA ZOOM';
+    }else if(event.type==='v-sign'){
+      toggleTutorial();
     }
   }
 });
