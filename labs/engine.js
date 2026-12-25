@@ -73,7 +73,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     tracking=false;
     if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
     if(tracker){try{tracker.close();}catch{}tracker=null;}
-    video.pause();video.srcObject=null;video.style.opacity='0';
+    video.pause();video.srcObject=null;video.style.opacity='0';video.classList.remove('is-live');
     cameraButton.textContent='হাত ট্র্যাকিং চালু করুন';
     cameraButton.disabled=false;
     drawCursor(null,false);
@@ -100,7 +100,22 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
       let localStream=null,localTracker=null;
       try{
         if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera API unavailable. Use HTTPS or a supported browser.');
-        localStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:540}}});
+        const mediaRequest=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:540}}});
+        // A pending browser permission prompt must not leave the camera button disabled forever.
+        // If the user later grants permission, stop that stale stream instead of activating it.
+        mediaRequest.then(lateStream=>{if(!current())lateStream.getTracks().forEach(track=>track.stop());}).catch(()=>{});
+        let permissionTimer;
+        try{
+          localStream=await Promise.race([mediaRequest,new Promise((_,reject)=>{
+            permissionTimer=setTimeout(()=>{
+              if(current()){
+                cameraGeneration++;cameraState='off';cameraButton.disabled=false;
+                setStatus('ক্যামেরার অনুমতি পাওয়া যায়নি · Chrome site settings-এ Camera Allow করে আবার চাপুন');
+              }
+              reject(new Error('Camera permission prompt timed out'));
+            },15000);
+          })]);
+        }finally{clearTimeout(permissionTimer);}
         if(!current()){localStream.getTracks().forEach(track=>track.stop());return false;}
         stream=localStream;video.srcObject=localStream;await video.play();
         let vision;
@@ -115,7 +130,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
         try{localTracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2});}
         catch(e){localTracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2});}
         if(!current()){try{localTracker.close();}catch{}return false;}
-        tracker=localTracker;tracking=true;cameraState='on';video.style.opacity='.34';cameraButton.textContent='Stop camera';
+        tracker=localTracker;tracking=true;cameraState='on';video.style.opacity='.34';video.classList.add('is-live');cameraButton.textContent='ক্যামেরা বন্ধ করুন';
         setStatus('ক্যামেরা চালু · হাত ডিভাইসেই প্রসেস হচ্ছে');
         const loop=()=>{
           if(disposed||generation!==cameraGeneration||cameraState!=='on')return;
@@ -131,7 +146,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
         if(current()){
           if(localTracker){try{localTracker.close();}catch{}}
           releaseMedia();cameraState='off';
-          setStatus(error.name==='NotAllowedError'?'ক্যামেরার অনুমতি নেই · সাইট সেটিংসে অনুমতি দিন':error.name==='NotFoundError'?'কোনো ক্যামেরা পাওয়া যায়নি':error.name==='NotReadableError'?'অন্য অ্যাপে ক্যামেরা ব্যবহৃত হচ্ছে':'ক্যামেরা/ট্র্যাকার চালু হয়নি · আলো ও সংযোগ পরীক্ষা করুন');
+          setStatus(error.name==='NotAllowedError'?'ক্যামেরার অনুমতি নেই · Chrome site settings-এ Camera Allow করুন':error.name==='NotFoundError'?'কোনো ক্যামেরা পাওয়া যায়নি':error.name==='NotReadableError'?'অন্য অ্যাপে ক্যামেরা ব্যবহৃত হচ্ছে':error.message==='Camera permission prompt timed out'?'ক্যামেরার অনুমতি অপেক্ষার সময় শেষ · Site settings থেকে Camera Allow করে আবার চেষ্টা করুন':'ক্যামেরা/ট্র্যাকার চালু হয়নি · সাইটের অনুমতি, সংযোগ ও ক্যামেরা পরীক্ষা করুন');
           console.warn('Protiva LABS camera unavailable:',error);
         }else if(localStream)localStream.getTracks().forEach(track=>track.stop());
         return false;
