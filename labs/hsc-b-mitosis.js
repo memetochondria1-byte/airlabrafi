@@ -114,7 +114,7 @@ export function mount(item){
   const tray=box(group,-2.15,-.2,.32,1.05,.08,.82,dark);
   const slide=new THREE.Group();group.add(slide);slide.position.set(-2.15,.08,.35);
   slide.userData.handDraggable=true;slide.userData.role='slide';
-  slide.userData.snapPosition={x:-.08,y:-.17,z:.35};slide.userData.snapDistance=1.35;
+  slide.userData.snapPosition={x:-.08,y:-.24,z:.35};slide.userData.snapDistance=1.35;
   box(slide,0,0,0,1.2,.055,.82,glass);
   box(slide,0,.035,.02,.82,.018,.54,mat(0xc7e5df,.05,.2,true,.65));
   const slideLabel=box(slide,-.44,.06,-.28,.23,.018,.1,white);
@@ -224,7 +224,7 @@ export function mount(item){
       if(role==='fine')setFocus(focus+e.delta*.07);
     }else if(e.type==='release'&&e.target?.userData?.role==='slide'){
       const p=e.target.position;
-      slidePlaced=Math.hypot(p.x+.08,p.y+.17)<.28;
+      slidePlaced=Math.hypot(p.x+.08,p.y+.24)<.28;
       if(slidePlaced){slideStatus.textContent='Stage-এ বসানো';instruction.textContent='স্লাইড বসেছে। এবার focus knob ঘুরিয়ে কোষ পরিষ্কার করুন।';}
       updatePanel();
     }else if(e.type==='lost'){
