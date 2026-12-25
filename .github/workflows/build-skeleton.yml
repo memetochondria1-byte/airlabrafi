@@ -26,6 +26,11 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
+      - name: Syntax-check skeleton lab and portal
+        run: |
+          node --input-type=module --check < labs/hsc-b-skeleton.js
+          node --input-type=module --check < portal.js
+
       - name: Validate interactive skeleton lab module
         run: bash tools/check-skeleton-lab.sh
 
