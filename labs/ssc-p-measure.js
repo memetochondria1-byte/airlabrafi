@@ -41,6 +41,8 @@ export function mount(item){
  const mat=(color,metalness=.2,roughness=.32,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:.32});
  const steel=mat(0x9caeb9,.9,.22),dark=mat(0x101d2c,.45,.4),blue=mat(0x247bd4,.45,.25,0x063b88),gold=mat(0xdcae45,.72,.2),ruby=mat(0xb82d4b,.35,.22),white=mat(0xe5f1f8,.15,.28),glow=mat(0x43c8ff,.25,.18,0x087bff);
  const glass=new THREE.MeshPhysicalMaterial({color:0xb8eaff,metalness:.05,roughness:.08,transmission:.75,transparent:true,opacity:.32,thickness:.3});
+ // Generous invisible hit targets make bare-hand pinch selection forgiving; visual meshes stay unchanged.
+ const hitMaterial=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide});
  const group=new THREE.Group();scene.add(group);
  const add=(geo,material,x,y,z=0,parent=group)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);parent.add(m);return m;};
  const box=(x,y,z,w,h,d,material,parent=group)=>add(new THREE.BoxGeometry(w,h,d),material,x,y,z,parent);
@@ -78,16 +80,21 @@ export function mount(item){
  const handle=box(.25,-.27,.0,.12,.52,.09,steel,magnifier);handle.rotation.z=-.55;
  const lensGlow=add(new THREE.TorusGeometry(.29,.012,8,48),glow,0,0,.04,magnifier);
  // Verifier line and magnified coincidence ticks.
- const highlight=box(-.35,-.59,.39,.045,.22,.025,glow);highlight.visible=false;
+ const highlight=box(-.35,-.59,.39,.055,.34,.035,glow);highlight.visible=false;
+ const sampleHit=add(new THREE.SphereGeometry(.46,24,18),hitMaterial,0,0,0,sampleGroup);sampleHit.userData.gestureKind='sample';
+ const jawHit=add(new THREE.BoxGeometry(.66,1.48,.72),hitMaterial,-.1,-.12,.18,carriage);jawHit.userData.gestureKind='jaw';
+ const lockHit=add(new THREE.SphereGeometry(.29,20,16),hitMaterial,-.1,.62,.24,carriage);lockHit.userData.gestureKind='lock';
+ const magnifierHit=add(new THREE.SphereGeometry(.49,24,18),hitMaterial,0,0,.02,magnifier);magnifierHit.userData.gestureKind='magnifier';
+ const markHit=add(new THREE.BoxGeometry(.62,.54,.45),hitMaterial,-.35,-.59,.42);markHit.userData.gestureKind='readmark';
  label('VERNIER CALIPER · 0.1 mm LEAST COUNT',0,1.22,'#a8dcff');
  label('FIXED JAW',-1.2,.75,'#c7d8e6');label('MOVING JAW',1.0,.75,'#c7d8e6');
  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0);
  let step=0,active=null,dragOffset=new THREE.Vector3(),twistTotal=0,lastGestureX=0,locked=false,reading=null,disposed=false,raf=0;
  let samplePlaced=false,jawClosed=false,magnifierAligned=false;
- const picks=[sample,fixedJaw,carriage.children[0],lock,lens,rimRing,highlight];
+ const picks=[sampleHit,jawHit,lockHit,magnifierHit,markHit];
  const worldPoint=(x,y)=>{pointer.set((x/Math.max(1,host.clientWidth))*2-1,-(y/Math.max(1,host.clientHeight))*2+1);raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();raycaster.ray.intersectPlane(plane,p);return p;};
  const hitAt=(x,y)=>{pointer.set((x/Math.max(1,host.clientWidth))*2-1,-(y/Math.max(1,host.clientHeight))*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(picks,true);return hits[0]?.object||null;};
- const owner=o=>{for(let n=o;n;n=n.parent){if(n===sampleGroup)return 'sample';if(n===carriage)return 'jaw';if(n===lock||n===lockCore)return 'lock';if(n===magnifier)return 'magnifier';if(n===highlight)return 'readmark';}return o===sample?'sample':o===lock?'lock':o===lens||o===rimRing?'magnifier':null;};
+ const owner=o=>{for(let n=o;n;n=n.parent){if(n.userData?.gestureKind)return n.userData.gestureKind;if(n===sampleGroup)return 'sample';if(n===carriage)return 'jaw';if(n===magnifier)return 'magnifier';}return null;};
  const emit=(index,message='')=>{const s=STEPS[Math.min(index,4)];window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step:index,total:5,title:s.title,bn:s.bn,en:s.en,next:s.next,nextEn:s.nextEn,toast:message}}));};
  const toast=message=>window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message}}));
  const guidance=document.querySelector('#plab-gesture-status');
@@ -99,7 +106,7 @@ export function mount(item){
    if(result)result.textContent=value.toFixed(1);
    if(unit)unit.textContent='mm';
    if(explain)explain.textContent='Main scale: '+main+' mm · Vernier coincidence: '+vernier+' × 0.1 mm';
-   highlight.visible=true;highlight.position.x=-.35+main*.1;highlight.position.y=-.59;
+   highlight.visible=true;highlight.position.x=-.35+main*.1;highlight.position.y=-.59;markHit.position.x=highlight.position.x;markHit.position.y=highlight.position.y;
    toast('পাঠ নেওয়া হয়েছে: '+value.toFixed(1)+' mm');
    root.classList.add('plab-lab-success');
    setTimeout(()=>root.classList.remove('plab-lab-success'),900);
@@ -110,7 +117,7 @@ export function mount(item){
      const obj=hitAt(g.x,g.y),kind=obj?owner(obj):null;
      const allowed=step===0?kind==='sample':step===1?kind==='jaw':step===2?kind==='lock':step===3?kind==='magnifier':step===4?kind==='readmark':false;
      if(!allowed){status('TARGET THE HIGHLIGHTED APPARATUS PART');return;}
-     active=kind;const p=worldPoint(g.x,g.y);
+     active=kind;const p=worldPoint(g.x,g.y);status('GRABBED · '+({sample:'GOLD SAMPLE',jaw:'MOVING JAW',lock:'LOCK SCREW',magnifier:'MAGNIFIER',readmark:'SCALE MARK'}[kind]||kind).toUpperCase());
      if(kind==='sample')dragOffset.copy(sampleGroup.position).sub(p);
      if(kind==='jaw')dragOffset.set(carriage.position.x-p.x,carriage.position.y-p.y,0);
      if(kind==='magnifier')dragOffset.copy(magnifier.position).sub(p);lastGestureX=g.x||0;
@@ -145,7 +152,7 @@ export function mount(item){
  const engine=createLabEngine({host,scene,camera,renderer,onGesture,onReset:reset});
  function reset(){
    step=0;active=null;twistTotal=0;locked=false;reading=null;samplePlaced=false;jawClosed=false;magnifierAligned=false;
-   sampleGroup.position.set(-1.55,-.25,.48);carriage.position.x=1.25;lock.rotation.set(0,0,Math.PI/2);magnifier.position.set(-1.45,.75,.55);highlight.visible=false;
+   sampleGroup.position.set(-1.55,-.25,.48);carriage.position.x=1.25;lock.rotation.set(0,0,Math.PI/2);magnifier.position.set(-1.45,.75,.55);highlight.visible=false;markHit.position.set(-.35,-.59,.42);
    if(result)result.textContent='—';if(explain)explain.textContent='Virtual instrument model · least count 0.1 mm';
    status('RESET · PINCH TO PLACE THE SAMPLE');emit(0,'Lab reset');
  }
