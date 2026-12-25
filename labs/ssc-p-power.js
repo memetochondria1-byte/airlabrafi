@@ -51,7 +51,7 @@ export function mount(item){
  const pulley=cyl(rig,-1.49,1.72,-.05,.28,.12,gold,48);pulley.rotation.z=Math.PI/2;
  const cord=box(rig,-1.49,.73,.18,.035,1.85,.035,white);
  // Load and oversized invisible hit volume.
- const load=new THREE.Group();rig.add(load);load.position.set(-1.72,-.28,.48);
+ const load=new THREE.Group();rig.add(load);load.position.set(-2.25,-.28,.48);
  box(load,0,0,0,.62,.5,.52,gold);box(load,0,.29,0,.42,.09,.38,steel);
  for(const x of [-.2,.2])cyl(load,x,-.12,.27,.055,.08,dark,24);
  const loadHit=new THREE.Mesh(new THREE.BoxGeometry(1.28,1.18,1.05),new THREE.MeshBasicMaterial({color:0x72f0cf,transparent:true,opacity:.015,depthWrite:false}));load.add(loadHit);loadHit.userData.owner='load';
@@ -116,7 +116,7 @@ export function mount(item){
    else if(id==='card'&&step===4){if(Math.hypot(card.position.x-2.12,card.position.y+1.1)<1.12){card.position.set(2.12,-1.1,.5);recorded=true;step=5;status('POWER READING RECORDED · EXPERIMENT COMPLETE');toast('ক্ষমতার পাঠ সংরক্ষিত');emit('Reading card released in the observation tray.');}else status('DROP THE CARD INSIDE THE OBSERVATION TRAY');}
   }
  };
- const reset=()=>{step=0;active=null;twist=0;timerStart=0;elapsed=0;lift=0;power=0;recorded=false;baseY=-.28;load.position.set(-1.72,-.28,.48);load.rotation.set(0,0,0);crown.rotation.set(0,0,0);hand.rotation.set(0,0,0);card.position.set(2.5,.85,.45);if(result)result.textContent='—';if(unit)unit.textContent='W';if(explain)explain.textContent='Student-operated virtual lifting rig and stopwatch';status('RESET · PINCH THE LOAD AND PLACE IT ON THE LOWER PLATFORM');emit('Lab reset.');};
+ const reset=()=>{step=0;active=null;twist=0;timerStart=0;elapsed=0;lift=0;power=0;recorded=false;baseY=-.28;load.position.set(-2.25,-.28,.48);load.rotation.set(0,0,0);crown.rotation.set(0,0,0);hand.rotation.set(0,0,0);card.position.set(2.5,.85,.45);if(result)result.textContent='—';if(unit)unit.textContent='W';if(explain)explain.textContent='Student-operated virtual lifting rig and stopwatch';status('RESET · PINCH THE LOAD AND PLACE IT ON THE LOWER PLATFORM');emit('Lab reset.');};
  const engine=createLabEngine({host,scene,camera,renderer,onGesture,onReset:reset});
  shell.querySelector('#reset-sim')?.addEventListener('click',reset);
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
