@@ -111,7 +111,8 @@ function openExperiment(index){
     <svg aria-hidden="true" style="display:none"><path id="curve"></path><circle id="dot"></circle></svg>
   </div>`;
  const labShell=mountLabShell({item,level,subject:selected[4],translate:tr});
- $("#back-experiment-catalog").onclick=()=>{labShell.dispose();openExperimentCatalog();};
+ let labModule=null,labUnmounted=false;
+ $("#back-experiment-catalog").onclick=()=>{labUnmounted=true;labModule?.dispose?.();labModule=null;labShell.dispose();openExperimentCatalog();};
  if(item.id!=="hsc-c-acid")setupPractical(item);else $("#controls").innerHTML="<p class=\"experiment-safety\">শুধু ভার্চুয়াল যন্ত্রে হাত/মাউসের action দিয়ে পাঠ নেওয়া হবে।</p>";
  let inspected=false,adjusted=false,readingCount=0,parameterChanged=false;const numericReadings=[];
  const stepFeedback=$("#lab-step-feedback");
@@ -150,8 +151,14 @@ function openExperiment(index){
  const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
  $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
  updateTutorial();
-  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261224-16")
-    .then(m=>m.mount(item));
+  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261225-1")
+    .then(m=>{
+      if(labUnmounted)return null;
+      const instance=m.mount(item);
+      if(labUnmounted){instance?.dispose?.();return null;}
+      labModule=instance;
+      return instance;
+    });
   labLoad.catch(e=>{console.error("3D lab failed to load",e);const s=$("#lab3d-status");if(s)s.textContent="3D ENGINE UNAVAILABLE · "+(e.message||"");});
 }
 function setupPractical(configs){
