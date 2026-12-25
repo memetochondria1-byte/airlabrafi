@@ -26,6 +26,9 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
+      - name: Validate interactive skeleton lab module
+        run: bash tools/check-skeleton-lab.sh
+
       - name: Install Blender 4.5.3 LTS
         shell: bash
         run: |
