@@ -33,11 +33,12 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import path from 'node:path';
-          const files=fs.readdirSync('labs').filter(name=>name.endsWith('.js')&&!['engine.js','shell.js'].includes(name));
+          const direct=new Set(['hsc-c-acid.js','hsc-b-skeleton.js','ssc-hm-function.js']);
+          const files=fs.readdirSync('labs').filter(name=>name.endsWith('.js')&&!['engine.js','shell.js','visuals.js'].includes(name));
           const errors=[];
           for(const name of files){
             const source=fs.readFileSync(path.join('labs',name),'utf8');
-            if(name==='hsc-c-acid.js'){
+            if(direct.has(name)){
               if(!source.includes("from './engine.js?v=20261225-01'")) errors.push(name+' does not import the shared engine');
             }else if(!source.includes("experiment-lab.js?v=20261225-01")){
               errors.push(name+' does not route through the shared generic adapter');
