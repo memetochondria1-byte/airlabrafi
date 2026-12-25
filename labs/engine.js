@@ -57,10 +57,7 @@ export function createLabEngine({
     raycaster.setFromCamera(pointer,camera);
   }
   function findDraggable(p){
-    if(typeof pickTarget==='function'){
-      const chosen=pickTarget(p,raycaster,setRayFromPoint);
-      if(chosen)return chosen;
-    }
+    if(typeof pickTarget==='function')return pickTarget(p,raycaster,setRayFromPoint)||null;
     setRayFromPoint(p);
     const hits=raycaster.intersectObjects(scene.children,true);
     for(const hit of hits){
@@ -138,7 +135,8 @@ export function createLabEngine({
       const target=beginDrag(p);
       onGesture({type:'press',target,...p,source:'hand'});
     }
-    onGesture({type:'hover',...p,source:'hand'});
+    const hoverTarget=pinch?dragTarget:findDraggable(p);
+    onGesture({type:'hover',target:hoverTarget,...p,source:'hand'});
     if(pinch&&lastPinch){moveDrag(p);onGesture({type:'move',target:dragTarget,moved:dragMoved,...p,source:'hand'});}
     if(!pinch&&lastPinch){
       const target=endDrag();onGesture({type:'release',target,moved:dragMoved,...p,source:'hand'});
@@ -175,19 +173,20 @@ export function createLabEngine({
     if(dragTarget){const target=endDrag();onGesture({type:'release',target,source:'hand',lost:true,moved:dragMoved});}
     cameraButton.textContent='Enable hand tracking';setStatus('CAMERA OFF · MOUSE/TOUCH READY');
   }
+  const timed=(promise,label,ms=18000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out. Check permission and connection, then retry.')),ms))]);
   async function startCamera(){
     cameraButton.disabled=true;setStatus('REQUESTING CAMERA PERMISSION…');
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera API unavailable. Use HTTPS or a supported browser.');
-      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:540}}});
-      video.srcObject=stream;await video.play();
-      let vision;try{vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');}
-      catch(e){vision=await import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/+esm');}
-      let files;try{files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');}
-      catch(e){files=await vision.FilesetResolver.forVisionTasks('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/wasm');}
+      stream=await timed(navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:540}}}),'Camera request',20000);
+      video.srcObject=stream;await timed(video.play(),'Camera playback',12000);
+      let vision;try{vision=await timed(import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm'),'Hand tracker download');}
+      catch(e){vision=await timed(import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/+esm'),'Hand tracker fallback download');}
+      let files;try{files=await timed(vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'),'Hand tracker WASM');}
+      catch(e){files=await timed(vision.FilesetResolver.forVisionTasks('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/wasm'),'Hand tracker fallback WASM');}
       const model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-      try{tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2});}
-      catch(e){tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2});}
+      try{tracker=await timed(vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2}),'GPU hand tracker');}
+      catch(e){tracker=await timed(vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2}),'CPU hand tracker');}
       tracking=true;video.style.opacity='.94';cameraButton.textContent='Stop camera';setStatus('CAMERA LIVE · LOCAL HAND TRACKING');
       const loop=()=>{if(disposed||!tracking)return;if(video.readyState>=2&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;const result=tracker.detectForVideo(video,performance.now());handleHands(result.landmarks||[]);}raf=requestAnimationFrame(loop);};loop();
     }catch(e){
