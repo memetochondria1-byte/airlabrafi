@@ -151,15 +151,6 @@ export function mount(item){
     cellRoots.push(cell);
   });
 
-  const phaseCards=[];
-  phaseData.forEach((p,i)=>{
-    const card=new THREE.Group();group.add(card);card.position.set(-2.15,.82-i*.48,-.3);
-    box(card,0,0,0,.72,.28,.045,i%2?blue:coral);
-    card.userData.handDraggable=true;card.userData.role='phase-card';card.userData.phase=p.id;card.userData.home=card.position.clone();
-    phaseCards.push(card);
-  });
-
-  const pickables=[slide,coarse,fine,...cellRoots,...phaseCards];
   const panelStep=panel.querySelector('#mitosis-step'),instruction=panel.querySelector('#mitosis-instruction');
   const fillBar=panel.querySelector('#mitosis-progress-fill'),slideStatus=panel.querySelector('#mitosis-slide-status'),focusStatus=panel.querySelector('#mitosis-focus-status'),countStatus=panel.querySelector('#mitosis-count');
   const phaseButtons=[...panel.querySelectorAll('button[data-phase]')];
@@ -196,7 +187,6 @@ export function mount(item){
     if(correct){
       identified.add(id);selectedCell.userData.identified=true;
       const row=observationRows.get(id);if(row)row.lastElementChild.textContent='শনাক্ত হয়েছে';
-      const card=phaseCards.find(c=>c.userData.phase===id);if(card)card.visible=false;
       selectedCell.scale.setScalar(1.25);
       selectedCell.children[1].material=gold;
       instruction.textContent=phaseData.find(p=>p.id===id).bn+' সঠিকভাবে শনাক্ত হয়েছে।';
@@ -251,7 +241,6 @@ export function mount(item){
     slide.position.set(-2.15,.08,.35);slidePlaced=false;setFocus(0);identified.clear();selectedCell=null;
     observationRows.forEach(row=>row.lastElementChild.textContent='অপেক্ষমাণ');
     cellRoots.forEach(c=>{c.scale.setScalar(1);c.children[1].material=mint;});
-    phaseCards.forEach(c=>{c.visible=true;c.position.copy(c.userData.home);});
     updatePanel();
   }
   root.querySelector('#reset-sim')?.addEventListener('click',reset);
