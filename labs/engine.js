@@ -27,6 +27,10 @@ export function createLabEngine({
   const ctx=cursor.getContext('2d');
   const bar=document.createElement('div');bar.className='lab-engine-controls';
   Object.assign(bar.style,{position:'absolute',top:'12px',right:'12px',zIndex:'8',display:'flex',gap:'7px',flexWrap:'wrap',alignItems:'center'});
+  const miniStatus=document.createElement('span');miniStatus.textContent='CAMERA OFF';
+  Object.assign(miniStatus.style,{padding:'7px 9px',borderRadius:'9px',background:'rgba(5,20,22,.86)',color:'#bcebdc',font:'10px monospace'});
+  const proxyCamera=ownProxyButton('Enable camera'),proxyReset=ownProxyButton('Reset lab');
+  function ownProxyButton(label){const b=document.createElement('button');b.type='button';b.textContent=label;Object.assign(b.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});return b;}
   const ownStatus=!statusElement;const status=statusElement||document.createElement('span');status.textContent='CAMERA OFF · MOUSE/TOUCH READY';
   Object.assign(status.style,{padding:'8px 10px',borderRadius:'9px',background:'rgba(5,20,22,.86)',color:'#bcebdc',font:'10px monospace'});
   const cameraButton=externalCameraButton||document.createElement('button');
@@ -35,9 +39,9 @@ export function createLabEngine({
   cameraButton.type='button';if(ownCamera)cameraButton.textContent='Enable hand tracking';else{cameraButton.setAttribute('aria-label','Enable hand tracking');cameraButton.title='Enable hand tracking';}
   resetButton.type='button';if(ownReset)resetButton.textContent='Reset lab';
   for(const b of [cameraButton,resetButton])Object.assign(b.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});
-  if(ownStatus)bar.append(status);if(ownCamera)bar.append(cameraButton);if(ownReset)bar.append(resetButton);
-  host.style.position='relative';host.append(video,cursor);if(bar.childElementCount)host.append(bar);
-  const setStatus=s=>{status.textContent=s;};
+  bar.append(miniStatus,ownCamera?cameraButton:proxyCamera,ownReset?resetButton:proxyReset);
+  host.style.position='relative';host.append(video,cursor,bar);
+  const setStatus=s=>{status.textContent=s;miniStatus.textContent=s;};
   function pointFromLandmarks(lm){
     const raw={x:(1-lm[8].x)*host.clientWidth,y:lm[8].y*host.clientHeight};
     if(!smoothed)smoothed=raw;
@@ -204,7 +208,9 @@ export function createLabEngine({
     }finally{cameraButton.disabled=false;}
   }
   const cameraClick=()=>tracking?stopCamera():startCamera(),resetClick=()=>onReset();
+  const proxyCameraClick=()=>cameraClick(),proxyResetClick=()=>resetClick();
   cameraButton.addEventListener('click',cameraClick);resetButton.addEventListener('click',resetClick);
+  proxyCamera.addEventListener('click',proxyCameraClick);proxyReset.addEventListener('click',proxyResetClick);
   let pointerDown=false;
   const pointerPosition=e=>{const r=renderer.domElement.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
   const down=e=>{pointerDown=true;const p=pointerPosition(e);const target=beginDrag(p);onGesture({type:'press',target,...p,source:'pointer'});};
@@ -218,6 +224,7 @@ export function createLabEngine({
     if(disposed)return;disposed=true;cancelAnimationFrame(raf);stopCamera();ro.disconnect();
     if(pointerControls){renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointercancel',up);renderer.domElement.removeEventListener('lostpointercapture',up);}
     cameraButton.removeEventListener('click',cameraClick);resetButton.removeEventListener('click',resetClick);
+    proxyCamera.removeEventListener('click',proxyCameraClick);proxyReset.removeEventListener('click',proxyResetClick);
     if(disposeScene)scene.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});
     if(disposeRenderer)renderer.dispose();
     video.remove();cursor.remove();bar.remove();
