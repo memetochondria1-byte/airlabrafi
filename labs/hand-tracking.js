@@ -13,7 +13,7 @@ class OneEuro {
   }
   reset(){this.x=null;this.dx=0;this.t=null;}
 }
-export function createHandInput({pinchStart=.29,pinchEnd=.39,graceMs=180}={}){
+export function createHandInput({pinchStart=.34,pinchEnd=.44,graceMs=220}={}){
   const xFilter=new OneEuro(),yFilter=new OneEuro();
   let pinching=false,lastSeen=0,lastPoint=null,released=false;
   function update(lm,time=performance.now()){
@@ -22,7 +22,9 @@ export function createHandInput({pinchStart=.29,pinchEnd=.39,graceMs=180}={}){
     const ratio=Math.hypot(thumb.x-index.x,thumb.y-index.y)/palm;
     const resumed=!!lastSeen&&!lastPoint;
     const was=pinching;pinching=was?ratio<pinchEnd:ratio<pinchStart;
-    const point={x:xFilter.filter(1-index.x,time),y:yFilter.filter(index.y,time)};
+    // While pinching, anchor the cursor between thumb and index fingertip (the actual grasp point).
+    const anchor=pinching?{x:(thumb.x+index.x)/2,y:(thumb.y+index.y)/2}:index;
+    const point={x:xFilter.filter(1-anchor.x,time),y:yFilter.filter(anchor.y,time)};
     lastPoint=point;lastSeen=time;released=false;
     return {point,pinch:pinching,pressed:pinching&&!was,released:!pinching&&was,visible:true,ratio,resumed};
   }
