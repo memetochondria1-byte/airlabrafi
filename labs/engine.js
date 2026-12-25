@@ -179,7 +179,7 @@ export function createLabEngine({
     if(tracker){tracker.close();tracker=null;}video.pause();video.srcObject=null;video.style.opacity='0';
     if(dragTarget){const target=endDrag();onGesture({type:'release',target,source:'hand',lost:true,moved:dragMoved});}
     if(ownCamera)cameraButton.textContent='Enable hand tracking';else{cameraButton.setAttribute('aria-label','Enable hand tracking');cameraButton.title='Enable hand tracking';}
-    setStatus('CAMERA OFF · MOUSE/TOUCH READY');onCameraState(false);
+    proxyCamera.textContent='Enable camera';setStatus('CAMERA OFF · MOUSE/TOUCH READY');onCameraState(false);
   }
   const timed=(promise,label,ms=18000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out. Check permission and connection, then retry.')),ms))]);
   async function startCamera(){
@@ -200,7 +200,7 @@ export function createLabEngine({
       try{tracker=await timed(vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2}),'GPU hand tracker');}
       catch(e){tracker=await timed(vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2}),'CPU hand tracker');}
       tracking=true;video.style.opacity='.94';if(ownCamera)cameraButton.textContent='Stop camera';else{cameraButton.setAttribute('aria-label','Stop camera');cameraButton.title='Stop camera';}
-      setStatus('CAMERA LIVE · LOCAL HAND TRACKING');onCameraState(true);
+      proxyCamera.textContent='Stop camera';setStatus('CAMERA LIVE · LOCAL HAND TRACKING');onCameraState(true);
       const loop=()=>{if(disposed||!tracking)return;if(video.readyState>=2&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;const result=tracker.detectForVideo(video,performance.now());handleHands(result.landmarks||[]);}raf=requestAnimationFrame(loop);};loop();
     }catch(e){
       await stopCamera();setStatus(e.name==='NotAllowedError'?'PERMISSION DENIED · ALLOW CAMERA IN SITE SETTINGS':e.name==='NotFoundError'?'NO CAMERA FOUND':e.name==='NotReadableError'?'CAMERA BUSY IN ANOTHER APP':'TRACKER/CAMERA FAILED · '+(e.message||'CHECK LIGHT AND CONNECTION'));
