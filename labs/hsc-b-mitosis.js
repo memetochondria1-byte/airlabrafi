@@ -129,7 +129,7 @@ export function mount(item){
   const cellRoots=[];
   const cellPositions=[[-.3,.1],[.3,.1],[-.3,-.14],[.3,-.14]];
   phaseData.forEach((phase,i)=>{
-    const cell=new THREE.Group();slide.add(cell);cell.position.set(cellPositions[i][0],.055,cellPositions[i][1]);cell.userData.handDraggable=true;cell.userData.role='cell';cell.userData.phase=phase.id;
+    const cell=new THREE.Group();slide.add(cell);cell.position.set(cellPositions[i][0],.055,cellPositions[i][1]);cell.userData.handDraggable=true;cell.userData.role='cell';cell.userData.phase=phase.id;cell.userData.home=cell.position.clone();
     const membrane=mesh(new THREE.CircleGeometry(.19,48),mat(0x9bcfc0,.1,.35,true,.55),cell,0,0,.03);
     const ring=mesh(new THREE.RingGeometry(.165,.19,48),mint,cell,0,0,.04);
     const nucleus=mesh(new THREE.CircleGeometry(.09,40),mat(0x6e8acb,.2,.3,true,.8),cell,0,0,.06);
@@ -202,7 +202,8 @@ export function mount(item){
       instruction.textContent='এটি সঠিক পর্যায় নয়। কোষের ক্রোমোজোমের বিন্যাস আবার দেখুন।';
     }
   }
-  phaseButtons.forEach(b=>b.addEventListener('click',()=>identify(b.dataset.phase)));
+  const phaseClickHandlers=new Map();
+  phaseButtons.forEach(b=>{const handler=()=>identify(b.dataset.phase);phaseClickHandlers.set(b,handler);b.addEventListener('click',handler);});
   function onGesture(e){
     if(e.type==='press'){
       lastHandX=e.x;
@@ -212,6 +213,7 @@ export function mount(item){
       if(role==='coarse'||role==='fine'){
         e.target.position.copy(role==='coarse'?coarseHome:fineHome);
       }
+      if(role==='cell'&&e.target.userData.home)e.target.position.copy(e.target.userData.home);
       if(role==='phase-card'){
         // Phase cards remain in their tray; classification is completed with the dwell buttons.
         e.target.position.copy(e.target.userData.home);
@@ -255,7 +257,7 @@ export function mount(item){
 
   function dispose(){
     if(disposed)return;disposed=true;cancelAnimationFrame(raf);resizeObserver?.disconnect();engine?.dispose();
-    phaseButtons.forEach(b=>b.removeEventListener('click',()=>identify(b.dataset.phase)));
+    phaseButtons.forEach(b=>b.removeEventListener('click',phaseClickHandlers.get(b)));
     root.querySelector('#reset-sim')?.removeEventListener('click',reset);
     panel.remove();style.remove();renderer.domElement.remove();
     scene.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose?.());else o.material?.dispose?.();});
