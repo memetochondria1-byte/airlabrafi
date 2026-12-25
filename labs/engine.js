@@ -184,7 +184,8 @@ export function createLabEngine({
       onGesture({type:'zoom',span,source:'hand'});
     }else{
       lastHandSpan=null;zoomDistance=null;
-      if(openHand(lm)&&!pinch){
+      const inScene=p.x>=0&&p.y>=0&&p.x<=host.clientWidth&&p.y<=host.clientHeight;
+      if(openHand(lm)&&!pinch&&inScene){
         if(openPoint){const dx=p.x-openPoint.x,dy=p.y-openPoint.y;scene.rotation.y+=dx/Math.max(1,host.clientWidth)*2.8;scene.rotation.x=THREE.MathUtils.clamp(scene.rotation.x+dy/Math.max(1,host.clientHeight)*2,-.8,.8);}
         openPoint=p;onGesture({type:'rotate',source:'hand'});
       }else{openPoint=null;}
