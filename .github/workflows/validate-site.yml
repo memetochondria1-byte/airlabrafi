@@ -27,7 +27,7 @@ jobs:
           while IFS= read -r -d '' file; do
             node --input-type=module --check < "$file"
           done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
-      - name: Verify every catalogue route uses the shared engine
+      - name: Verify one shared hand engine for every lab route
         shell: bash
         run: |
           node --input-type=module <<'NODE'
@@ -36,6 +36,7 @@ jobs:
           const direct=new Set(['hsc-c-acid.js','hsc-b-skeleton.js','ssc-hm-function.js']);
           const files=fs.readdirSync('labs').filter(name=>name.endsWith('.js')&&!['engine.js','shell.js','visuals.js'].includes(name));
           const errors=[];
+          if(files.length!==61) errors.push('Expected 61 catalogue lab modules, found '+files.length);
           for(const name of files){
             const source=fs.readFileSync(path.join('labs',name),'utf8');
             if(direct.has(name)){
@@ -44,8 +45,14 @@ jobs:
               errors.push(name+' does not route through the shared generic adapter');
             }
           }
+          const engine=fs.readFileSync('labs/engine.js','utf8');
+          const generic=fs.readFileSync('experiment-lab.js','utf8');
           const app=fs.readFileSync('app.js','utf8');
+          if(!generic.includes("from './labs/engine.js?v=20261225-01'")) errors.push('experiment-lab.js does not import the shared engine');
+          if(/HandLandmarker|getUserMedia/.test(generic)) errors.push('experiment-lab.js still contains a duplicate camera tracker');
           if(!app.includes("from './labs/engine.js?v=20261225-01'")) errors.push('Faraday app.js does not import the shared engine');
+          if(/HandLandmarker|getUserMedia/.test(app)) errors.push('Faraday app.js still contains a duplicate camera tracker');
+          if(!engine.includes('palmWidth')||!engine.includes('dwellEnabled')||!engine.includes("type:'twist'")) errors.push('Shared engine is missing required gesture controls');
           if(errors.length){console.error(errors.join('\n'));process.exit(1);}
-          console.log('Shared engine route check passed for '+files.length+' lab modules plus Faraday.');
+          console.log('Shared engine check passed: '+files.length+' lab modules + Faraday use labs/engine.js.');
           NODE
