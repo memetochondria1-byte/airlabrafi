@@ -90,7 +90,8 @@ export function mount(item){
  const targets=[cartHit,crownHit,cardHit,trayHit];
  const point=(x,y)=>{pointer.set(x/Math.max(1,host.clientWidth)*2-1,-(y/Math.max(1,host.clientHeight))*2+1);raycaster.setFromCamera(pointer,camera);const p=new THREE.Vector3();raycaster.ray.intersectPlane(plane,p);return p;};
  const hitAt=(x,y)=>{pointer.set(x/Math.max(1,host.clientWidth)*2-1,-(y/Math.max(1,host.clientHeight))*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(targets,false);return hits[0]?.object?.userData.owner||null;};
- const setHighlight=id=>{hovered=id;targets.forEach(o=>{o.material=glowMat;o.material.opacity=o.userData.owner===id?.34:.08;});};
+ const hitMaterials=new Map(targets.map(o=>[o,new THREE.MeshBasicMaterial({color:0x75f0ce,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide})]));targets.forEach(o=>o.material=hitMaterials.get(o));
+ const setHighlight=id=>{hovered=id;targets.forEach(o=>{hitMaterials.get(o).opacity=o.userData.owner===id?.34:0;});};
  const status=message=>{const n=root.querySelector('#plab-gesture-status')||root.querySelector('#lab3d-gesture');if(n)n.textContent=message;};
  const toast=message=>window.dispatchEvent(new CustomEvent('protiva:lab-toast',{detail:{message}}));
  const emit=(message='')=>{const s=STEPS[Math.min(step,STEPS.length-1)];window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step,total:STEPS.length,title:s.title,bn:s.bn,en:s.en,next:STEPS[Math.min(step+1,STEPS.length-1)].title,toast:message}}));};
