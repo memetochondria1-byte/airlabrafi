@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Prepare Z-Anatomy template and export only its real skeletal meshes.
 
+Build revision: syntax-check real skeleton lab before asset generation.
+
 Run --prepare with system Python, then run this file through Blender:
   python3 tools/export_skeleton.py --prepare
   blender --app-template Z-Anatomy --background --python tools/export_skeleton.py
