@@ -17,7 +17,7 @@ export function createLabEngine({
   let disposed=false,stream=null,tracker=null,raf=0,lastVideoTime=-1,tracking=false;
   let pinch=false,lastPinch=false,smoothed=null,previousAngle=null,grabTilt=null;
   let dragTarget=null,dragPlane=new THREE.Plane(),dragOffset=new THREE.Vector3(),dragPoint=new THREE.Vector3();
-  let openPoint=null,lastHandSpan=null,zoomDistance=null,dragStart=null,dragMoved=0;
+  let openPoint=null,lastHandSpan=null,zoomDistance=null,dragStart=null,dragMoved=0,vSince=0,vLatched=false;
   let dwellTarget=null,dwellStart=0,dwellFired=false;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),cameraTarget=new THREE.Vector3();
   const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;
@@ -53,6 +53,7 @@ export function createLabEngine({
     ctx.restore();
   }
   function openHand(lm){return [8,12,16,20].every((tip,i)=>lm[tip].y<lm[[6,10,14,18][i]].y-.012);}
+  function vSign(lm){return lm[8].y<lm[6].y-.012&&lm[12].y<lm[10].y-.012&&lm[16].y>lm[14].y-.012&&lm[20].y>lm[18].y-.012;}
   function setRayFromPoint(p){
     pointer.set((p.x/Math.max(1,host.clientWidth))*2-1,-(p.y/Math.max(1,host.clientHeight))*2+1);
     raycaster.setFromCamera(pointer,camera);
@@ -124,13 +125,14 @@ export function createLabEngine({
     if(!hands.length){
       drawCursor(null,false);onGesture({type:'lost',source:'hand'});
       if(lastPinch){const target=endDrag();onGesture({type:'release',target,source:'hand',lost:true,moved:dragMoved});lastPinch=false;pinch=false;}
-      openPoint=null;lastHandSpan=null;zoomDistance=null;dwellTarget=null;dwellStart=0;dwellFired=false;return;
+      openPoint=null;lastHandSpan=null;zoomDistance=null;dwellTarget=null;dwellStart=0;dwellFired=false;vSince=0;vLatched=false;return;
     }
     const lm=hands[0],p=pointFromLandmarks(lm);
     const pinchDistance=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y);
     const palmWidth=Math.max(.035,Math.hypot(lm[5].x-lm[17].x,lm[5].y-lm[17].y));
     const ratio=pinchDistance/palmWidth;
     pinch=lastPinch?(ratio<.48):(ratio<.34);
+    const v=vSign(lm);if(v){if(!vSince)vSince=now;if(now-vSince>1200&&!vLatched){vLatched=true;onGesture({type:'v-sign',source:'hand'});}}else{vSince=0;vLatched=false;}
     const dwell=updateDwell(p,now);drawCursor(p,pinch,dwell);
     if(pinch&&!lastPinch){
       const target=beginDrag(p);
