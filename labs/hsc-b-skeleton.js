@@ -15,7 +15,7 @@ const BONE_TERMS = [
   [/radius/i, 'রেডিয়াস', 'Radius'],
   [/ulna/i, 'আলনা', 'Ulna'],
   [/scapula/i, 'স্ক্যাপুলা', 'Scapula'],
-  [/clavicle/i, 'কলারবোন', 'Clavicle'),
+  [/clavicle/i, 'কলারবোন', 'Clavicle'],
   [/sternum/i, 'বুকের মাঝের হাড়', 'Sternum'],
   [/rib/i, 'পাঁজরের হাড়', 'Rib'],
   [/vertebra|vertebrae/i, 'মেরুদণ্ডের কশেরুকা', 'Vertebra'],
