@@ -1,0 +1,105 @@
+name: Build Z-Anatomy skeleton asset
+
+on:
+  push:
+    branches:
+      - audit/remove-generic-chapter-fallback
+    paths:
+      - ".github/workflows/build-skeleton.yml"
+      - "tools/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-skeleton-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  export-skeleton:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Install Blender 4.5.3 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 \
+            https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz \
+            -o "$RUNNER_TEMP/blender.tar.xz"
+          mkdir -p "$RUNNER_TEMP/blender"
+          tar -xJf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP/blender" --strip-components=1
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/blender/blender" --version
+
+      - name: Install glTF Draco encoder
+        run: |
+          npm install --global @gltf-transform/cli
+          gltf-transform --version
+
+      - name: Download and install Z-Anatomy template
+        env:
+          BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-user-scripts
+        run: |
+          set -euo pipefail
+          python3 tools/export_skeleton.py --prepare
+
+      - name: Inspect source and export separate skeleton bones
+        env:
+          BLENDER_USER_SCRIPTS: ${{ runner.temp }}/blender-user-scripts
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          blender --app-template Z-Anatomy --background --python tools/export_skeleton.py
+
+      - name: Verify and commit generated asset with attribution
+        shell: bash
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test -s assets/skeleton.glb
+          size=$(stat -c%s assets/skeleton.glb)
+          echo "Generated GLB size: $size bytes"
+          test "$size" -lt 10000000
+          cat > assets/CREDITS.md <<'EOF'
+          # Asset credits
+
+          ## Human skeleton model
+
+          Derived from **Z-Anatomy – The libre 3D atlas of anatomy**,
+          repository: https://github.com/Z-Anatomy/Models-of-human-anatomy
+
+          Z-Anatomy content is distributed under the **Creative Commons
+          Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)** license.
+          This exported, reduced and Draco-compressed skeleton derivative is
+          also provided under CC BY-SA 4.0.
+
+          Attribution from the Z-Anatomy project:
+          - Z-Anatomy: Gauthier Kervyn (design, 3D and anatomy), Marcin Zielinski
+            (Blender add-on), and the contributors listed by the upstream project.
+          - The upstream project identifies BodyParts3D (Database Center for
+            Life Science) as an underlying model source, licensed CC BY-SA 2.1 Japan.
+          - Upstream license and attribution information:
+            https://github.com/Z-Anatomy/Models-of-human-anatomy/blob/master/Readme.md
+            https://github.com/Z-Anatomy/Models-of-human-anatomy/blob/master/License.txt
+
+          The source project also references third-party anatomical assets with
+          separate terms. This build exports only the source's skeletal-system
+          geometry; consult the upstream attribution document for full details.
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/skeleton.glb assets/CREDITS.md
+          if git diff --cached --quiet; then
+            echo "No generated asset changes to commit."
+            exit 0
+          fi
+          git commit -m "Build compressed Z-Anatomy skeleton asset"
+          git push origin "HEAD:${TARGET_BRANCH}"
