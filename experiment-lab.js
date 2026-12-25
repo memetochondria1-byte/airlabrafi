@@ -278,7 +278,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
   camera.position.set(center.x+distance*.10,center.y+distance*.17,center.z+distance);camera.lookAt(center);
   const initialCameraPosition=camera.position.clone();
   const grid=new THREE.GridHelper(12,24,0x24564e,0x173c39);grid.position.y=-1.55;scene.add(grid);
-  let raf=0,disposed=false,handGuidedTarget=null,handMoved=0,handDragCompletesStep=false,labEngine=null;
+  let raf=0,disposed=false,handGuidedTarget=null,handHoverTarget=null,handMoved=0,handDragCompletesStep=false,labEngine=null;
   const state=$('#lab3d-status');const gesture=$('#lab3d-gesture');
   const experimentId=(item.id||'').toLowerCase();
   const controlInputs=[...document.querySelectorAll('#controls input[type="range"]')];
@@ -658,7 +658,13 @@ export function mountExperimentLab(item, workflowSpec=null) {
     return hit?.object||null;
   };
   const onHandGesture=(event)=>{
-    if(event.type==='press'){
+    if(event.type==='hover'){
+      const expected=guidedSteps.length?resolvePart(guidedSteps[guidedIndex]?.target):null;
+      if(handHoverTarget&&handHoverTarget!==event.target&&handHoverTarget!==handGuidedTarget&&handHoverTarget!==expected)glowGuided(handHoverTarget,false);
+      handHoverTarget=event.target||null;
+      if(handHoverTarget&&handHoverTarget!==handGuidedTarget&&handHoverTarget!==expected)glowGuided(handHoverTarget,true);
+    }else if(event.type==='press'){
+      if(handHoverTarget&&handHoverTarget!==handGuidedTarget)glowGuided(handHoverTarget,false);handHoverTarget=null;
       handMoved=0;handDragCompletesStep=false;handGuidedTarget=null;
       if(guidedSteps.length&&guidedSteps[guidedIndex]?.type==='drag'){
         const expected=resolvePart(guidedSteps[guidedIndex].target);
@@ -674,6 +680,9 @@ export function mountExperimentLab(item, workflowSpec=null) {
         else if(!event.lost)toastGuided('বস্তুটি একটু সরিয়ে তারপর হাত ছেড়ে দিন।');
       }
       handGuidedTarget=null;handDragCompletesStep=false;
+      if(handHoverTarget&&handHoverTarget!==handGuidedTarget)glowGuided(handHoverTarget,false);handHoverTarget=null;
+    }else if(event.type==='lost'){
+      if(handHoverTarget&&handHoverTarget!==handGuidedTarget)glowGuided(handHoverTarget,false);handHoverTarget=null;
     }else if(event.type==='twist'&&event.target?.rotation){
       event.target.rotation.y+=event.delta;
     }else if(event.type==='tilt'&&event.target?.rotation){
