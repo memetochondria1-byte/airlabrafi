@@ -495,7 +495,6 @@ export function mount(item) {
 
     if (!bones.length) throw new Error('The real GLB loaded, but it contains no separate mesh bones.');
     loaded = true;
-    draco.dispose();
     if (result) result.textContent = String(bones.length);
     if (countLabel) countLabel.textContent = bones.length + ' SEPARATE BONE OBJECTS';
     if (loadStatus) loadStatus.textContent = 'MODEL READY · Z-ANATOMY · CC BY-SA 4.0';
