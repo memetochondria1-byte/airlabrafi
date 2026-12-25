@@ -1,0 +1,90 @@
+name: Unified lab engine validation
+
+on:
+  push:
+    branches:
+      - rebuild/faraday-grade-unified-engine
+    paths:
+      - '**.js'
+      - 'PROGRESS.md'
+      - '.github/workflows/validate-labs.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  syntax-and-route-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rebuild/faraday-grade-unified-engine
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refresh shared-engine import cache versions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          for path in Path("labs").glob("*.js"):
+              if path.name in {"engine.js", "shell.js"}:
+                  continue
+              text = path.read_text()
+              updated = re.sub(
+                  r"((?:\.\./|\./)experiment-lab\.js)\?v=[^'\" ]+",
+                  r"\1?v=20261225-01",
+                  text,
+              )
+              if updated != text:
+                  path.write_text(updated)
+
+          portal = Path("portal.js")
+          text = portal.read_text()
+          updated = text.replace(
+              '.js?v=20261224-17")',
+              '.js?v=20261225-01")',
+          )
+          if updated != text:
+              portal.write_text(updated)
+          PY
+      - name: Commit refreshed import URLs
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add labs portal.js
+            git commit -m "Refresh shared lab engine module URLs"
+            git push
+          fi
+      - name: JavaScript syntax check
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --input-type=module --check < "$file"
+          done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
+      - name: Confirm every experiment module routes through the shared engine
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          modules = [
+              p for p in Path("labs").glob("*.js")
+              if p.name not in {"engine.js", "shell.js"}
+          ]
+          failures = []
+          for path in modules:
+              text = path.read_text()
+              if "experiment-lab.js" not in text and "engine.js" not in text:
+                  failures.append(str(path))
+          if failures:
+              raise SystemExit("Modules without the shared engine route: " + ", ".join(failures))
+          print(f"Shared engine route references found in all {len(modules)} lab modules.")
+          PY
+      - name: Whitespace and conflict-marker check
+        run: |
+          git diff --check
+          if grep -R -n -E '^(<<<<<<<|=======|>>>>>>>)' --include='*.js' --include='*.md' .; then
+            echo "Conflict marker found"
+            exit 1
+          fi
