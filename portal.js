@@ -155,7 +155,7 @@ function openExperiment(index){
  const updateTutorial=()=>{$("#tutorial-index").textContent=String(tutorialIndex+1).padStart(2,"0")+" / 04";$("#tutorial-text").textContent=tutorialSteps[tutorialIndex];$("#tutorial-next").textContent=(tutorialIndex===3?tr("আবার শুরু","Restart"):tr("পরের ধাপ","Next step"))+" →";};
  $("#tutorial-next").onclick=()=>{tutorialIndex=(tutorialIndex+1)%tutorialSteps.length;updateTutorial();};
  updateTutorial();
-  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261225-1")
+  const labLoad=import("./labs/"+encodeURIComponent(item.id)+".js?v=20261225-2")
     .then(m=>{
       if(labUnmounted)return null;
       const instance=m.mount(item);
@@ -206,10 +206,10 @@ function openChapter(i){
  const entries=experimentEntries();
  const match=experimentId?entries.findIndex(x=>x.id===experimentId):-1;
  if(match>=0){openExperiment(match);return;}
- const related=entries.slice(0,4);
  $("#activity-empty").classList.add("hidden");$("#activity-view").classList.remove("hidden");
- $("#activity-view").innerHTML='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[1].toUpperCase()+' · CHAPTER '+(i+1)+'</span><h3>'+c+'</h3><p>'+tr("এই অধ্যায়ের ল্যাব এখনো তৈরি হয়নি","The lab for this chapter has not been built yet.")+'</p></div><span class="tag">'+tr("ল্যাব অনুপস্থিত","LAB NOT BUILT")+'</span></div><div class="experiment-safety">'+tr("এই অধ্যায়ের জন্য নির্দিষ্ট apparatus, ধাপ ও যাচাইকৃত ফলাফল তৈরি না হওয়া পর্যন্ত কোনো সম্পর্কহীন simulation দেখানো হবে না।","No unrelated simulation is shown until this chapter has its own apparatus, steps and verified results.")+'</div>'+(related.length?'<h4>'+tr("সম্পর্কিত বিদ্যমান ল্যাব","Related available labs")+'</h4><div class="experiment-grid">'+related.map(x=>'<button class="experiment-card" data-related-id="'+x.id+'"><span class="experiment-meta">'+x.paper+'</span><h4>'+tr(x.nameBn,x.nameEn)+'</h4><span class="experiment-open">'+tr("ল্যাব খুলুন","Open lab")+' ↗</span></button>').join("")+'</div>':'<p>'+tr("এই বিষয়ের কোনো ল্যাব ক্যাটালগে নেই।","There are no labs in this subject catalogue yet.")+'</p>');
- $("#activity-view").querySelectorAll("[data-related-id]").forEach(b=>b.onclick=()=>{const n=experimentEntries().findIndex(x=>x.id===b.dataset.relatedId);if(n>=0)openExperiment(n);});
+ const hasCatalogue=entries.length>0;
+ $("#activity-view").innerHTML='<div class="activity-title"><div><span class="eyebrow">'+level+' · '+selected[1].toUpperCase()+' · '+chapterSingular(selected)+' '+(i+1)+'</span><h3>'+c+'</h3><p>'+tr("এই অধ্যায়ের জন্য নির্দিষ্ট interactive lab এখনো তৈরি হয়নি।","A dedicated interactive lab has not been built for this chapter yet.")+'</p></div><span class="tag">'+tr("ল্যাব অনুপস্থিত","LAB NOT BUILT")+'</span></div><div class="experiment-safety">'+tr("এই অধ্যায়ের জন্য নিজস্ব apparatus, interaction, নির্দেশিত ধাপ ও যাচাইকৃত ফলাফল তৈরি না হওয়া পর্যন্ত কোনো সম্পর্কহীন simulation দেখানো হবে না।","No unrelated simulation is shown until this chapter has its own apparatus, interactions, guided steps and verified results.")+'</div>'+(hasCatalogue?'<button class="experiment-index" id="browse-subject-experiments">'+tr("এই বিষয়ের সব ব্যবহারিক ও পরীক্ষণ দেখুন","Browse this subject’s available practicals and experiments")+' ↗</button>':'<p class="experiment-safety">'+tr("এই বিষয়ের কোনো ব্যবহারিক মডেল এখনো ক্যাটালগে নেই।","No practical model is currently listed for this subject.")+'</p>');
+ $("#browse-subject-experiments")?.addEventListener("click",openExperimentCatalog);
 }
 $("#language").onclick=()=>{lang=lang==="bn"?"en":"bn";document.documentElement.lang=lang;$("#language").textContent=lang==="bn"?"EN":"বাংলা";document.querySelectorAll("[data-bn][data-en]").forEach(e=>e.innerHTML=e.dataset[lang]);render();if(selected)openSubject(selected[0]);};
 document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("active",x===b));render();if(selected)openSubject(selected[0]);});
