@@ -3,6 +3,7 @@ set -euo pipefail
 
 # Parse every first-party JavaScript module without executing browser APIs.
 while IFS= read -r -d '' file; do
+  echo "Checking $file"
   node --input-type=module --check < "$file"
 done < <(find . -type f -name '*.js' -not -path './vendor/*' -not -path './.git/*' -print0)
 
