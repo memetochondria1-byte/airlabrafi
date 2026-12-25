@@ -116,7 +116,7 @@ export function createLabEngine({
     if(!dwellEnabled||pinch)return 0;
     const rect=host.getBoundingClientRect(),el=document.elementFromPoint(rect.left+p.x,rect.top+p.y);
     const target=el?.closest?.('button:not(:disabled),[role="button"]:not([aria-disabled="true"]),input[type="button"]:not(:disabled),input[type="submit"]:not(:disabled)');
-    if(!target||target.closest('.lab-engine-controls')||target===cameraButton||target===resetButton){
+    if(!target){
       dwellTarget=null;dwellStart=0;dwellFired=false;return 0;
     }
     if(target!==dwellTarget){dwellTarget=target;dwellStart=now;dwellFired=false;}
