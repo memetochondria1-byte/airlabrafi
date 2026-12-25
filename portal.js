@@ -58,7 +58,7 @@ function openExperiment(index){
   $("#activity-view").innerHTML=`<div class="faraday-experiment-shell">
     <header class="faraday-experiment-topbar">
       <button class="experiment-back" id="back-experiment-catalog">← ${tr("সব পরীক্ষণ","All experiments")}</button>
-      <div class="faraday-brand"><img class="faraday-brand-logo" src="https://protiva.me/assets/protiva-logo-FbvQQtJy.png" alt="Protiva logo"><span><b>PROTIVA LABS</b><small>INTERACTIVE SCIENCE EXPERIMENT</small></span></div>
+      <div class="faraday-brand"><img class="faraday-brand-logo" src="assets/protiva-labs-logo.svg" alt="Protiva logo"><span><b>PROTIVA LABS</b><small>INTERACTIVE SCIENCE EXPERIMENT</small></span></div>
       <div class="faraday-experiment-name"><span class="faraday-live-dot"></span><span>${level} · ${selected[4]} · ${item.paper}</span></div>
       <div class="faraday-top-actions"><span class="faraday-camera-state" id="lab3d-status">CAMERA OFF</span><button id="lab3d-reset" type="button">↺ ${tr("রিসেট","Reset")}</button><button id="lab3d-camera" type="button">◎ ${tr("ক্যামেরা চালু","Enable camera")}</button></div>
     </header>
