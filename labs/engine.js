@@ -116,8 +116,22 @@ export function createLabEngine({
     lastHandSpan=span;zoomDistance=camera.position.distanceTo(cameraTarget);
   }
   function updateDwell(p,now){
-    if(!dwellEnabled||pinch)return 0;
+    if(!dwellEnabled)return 0;
     const rect=uiRoot.getBoundingClientRect(),el=document.elementFromPoint(rect.left+p.x,rect.top+p.y);
+    const range=el?.closest?.('input[type="range"]:not(:disabled)');
+    if(range){
+      if(range!==dwellTarget){dwellTarget=range;dwellStart=now;dwellFired=false;}
+      const progress=Math.min(1,(now-dwellStart)/180);
+      if(progress>=1){
+        const r=range.getBoundingClientRect(),ratio=THREE.MathUtils.clamp((rect.left+p.x-r.left)/Math.max(1,r.width),0,1);
+        const min=Number(range.min||0),max=Number(range.max||100),step=range.step==='any'?0:Number(range.step||1);
+        let value=min+(max-min)*ratio;if(step>0)value=min+Math.round((value-min)/step)*step;
+        value=THREE.MathUtils.clamp(value,min,max);
+        if(Number(range.value)!==value){range.value=String(value);range.dispatchEvent(new Event('input',{bubbles:true}));range.dispatchEvent(new Event('change',{bubbles:true}));}
+      }
+      return progress;
+    }
+    if(pinch)return 0;
     const target=el?.closest?.('button:not(:disabled),[role="button"]:not([aria-disabled="true"]),input[type="button"]:not(:disabled),input[type="submit"]:not(:disabled)');
     if(!target){
       dwellTarget=null;dwellStart=0;dwellFired=false;return 0;
