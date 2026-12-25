@@ -1,4 +1,4 @@
-import {createHandInput} from './hand-tracking.js?v=20261225-1';
+import {createHandInput} from './hand-tracking.js?v=20261225-4';
 /* Shared hand + pointer interaction layer for Protiva LABS.
    Camera frames stay local. Experiment modules own their physics and actions. */
 export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onReset=()=>{}}){
