@@ -150,6 +150,25 @@ All remaining catalogue routes are served through the generic lab bridge and mus
 | `hsc-b-animal` | প্রাণীর পর্ব ও নমুনা শ্রেণিবিন্যাস | বাকি |
 | `hsc-b-skeleton` | মানব কঙ্কালের অস্থি শনাক্তকরণ | বাকি |
 
+## Mathematics coverage gap and scope additions
+
+The current 61-item practical catalogue contains 5 SSC Higher Mathematics activities, but it has **no separate SSC General Mathematics practical entries and no HSC Higher Mathematics activity entries**. These must not be silently omitted. Add the following 10 clearly labelled curriculum activities (not claimed as official board practicals) to the remaining work register:
+
+| Proposed ID | Subject | Hand workflow | Status |
+|---|---|---|---|
+| `ssc-m-points-lines` | SSC General Mathematics | Drag coordinate points; connect them into lines; read coordinates and slope. | বাকি |
+| `ssc-m-angles` | SSC General Mathematics | Place two rays; rotate a protractor; adjust and read the angle. | বাকি |
+| `ssc-m-shapes` | SSC General Mathematics | Drag vertices to form triangles/quadrilaterals; compare sides and area. | বাকি |
+| `ssc-m-circle` | SSC General Mathematics | Move centre and radius; place chord/tangent; inspect circumference and area. | বাকি |
+| `ssc-m-graphs` | SSC General Mathematics | Drag graph points and line handles; change intercept/slope; inspect the graph. | বাকি |
+| `hsc-hm-vectors` | HSC Higher Mathematics | Drag vector tails/heads; add vectors; inspect components and resultant. | বাকি |
+| `hsc-hm-conics` | HSC Higher Mathematics | Drag focus/vertex and point handles; reshape a conic and read its equation. | বাকি |
+| `hsc-hm-matrices` | HSC Higher Mathematics | Move matrix tiles into cells; swap rows/columns; inspect determinant and result. | বাকি |
+| `hsc-hm-calculus` | HSC Higher Mathematics | Drag a point along a curve; adjust tangent/secant; inspect derivative and area. | বাকি |
+| `hsc-hm-probability` | HSC Higher Mathematics | Move outcome tokens into a sample space; group events; inspect probability. | বাকি |
+
+Current catalogue: 61 items. Expanded target including these 10 mathematics activities: **71 items**. The 10 additions remain `বাকি` until implemented and listed in the live catalogue.
+
 ## First camera-test gate
 
 **Pilot:** `hsc-b-mitosis` — HSC Biology, onion root-tip mitosis.
