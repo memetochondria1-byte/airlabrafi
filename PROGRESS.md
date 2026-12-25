@@ -34,7 +34,7 @@ The generic route imports have a cache-version bump. The Acid lab, Faraday app, 
 |---|---|
 | Adaptive pinch threshold using palm width | তৈরি |
 | Pinch hysteresis | তৈরি |
-| Object-aware pickup / target callback | তৈরি |
+| Object-aware pickup, hover highlight and target callback | তৈরি |
 | Camera-plane drag in world/local coordinates | তৈরি |
 | Release and hand-loss continuity (object stays at last position) | তৈরি |
 | Open-palm scene rotation | তৈরি |
@@ -42,7 +42,8 @@ The generic route imports have a cache-version bump. The Acid lab, Faraday app, 
 | Wrist twist and tilt events | তৈরি |
 | Dwell activation for on-screen buttons | তৈরি |
 | Optional snap positions via object metadata | তৈরি |
-| Camera permission/loading failure handling with timeouts | তৈরি |
+| Camera permission/loading failure handling, timeout and late-stream cleanup | তৈরি |
+| Faraday V-sign hold to toggle tutorial | তৈরি |
 | Browser webcam + physical hand validation | বাকি |
 
 ## Experiment status
