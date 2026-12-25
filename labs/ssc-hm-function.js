@@ -83,8 +83,9 @@ export function mount(item){
   const defaults={m:Number(input('m')?.value??2),c:Number(input('c')?.value??1),x:Number(input('x')?.value??3)};
   let values={...defaults},activeHandle=null,hoveredHandle=null,disposed=false,animation=0,inspected=false,adjusted=false;
   const caption=document.querySelector('#lab3d-gesture');
+  const gestureFeedback=document.querySelector('#plab-gesture-status');
   const status=document.querySelector('#lab3d-status');
-  const setStatus=message=>{if(caption)caption.textContent=message;};
+  const setStatus=message=>{if(caption)caption.textContent=message;if(gestureFeedback)gestureFeedback.textContent=message;};
   const dispatchStep=(step,title,bn,en,next,nextEn,recordEnabled=false)=>{
     window.dispatchEvent(new CustomEvent('protiva:lab-step',{detail:{step,total:4,title,bn,en,next,nextEn,recordEnabled}}));
   };
@@ -180,7 +181,11 @@ export function mount(item){
     }else if(event.type==='lost'){
       if(activeHandle){highlight(activeHandle,false);activeHandle=null;}
     }else if(event.type==='twist'&&event.target?.rotation){
-      event.target.rotation.z+=event.delta;
+      event.target.rotation.z+=event.delta;setStatus('WRIST TWIST · HANDLE ROTATED');
+    }else if(event.type==='rotate'){
+      setStatus('OPEN PALM · ROTATE GRAPH');
+    }else if(event.type==='zoom'){
+      setStatus('TWO HANDS · CAMERA ZOOM');
     }
   };
   function syncReset(){
