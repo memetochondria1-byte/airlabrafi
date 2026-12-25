@@ -1,155 +1,183 @@
-# Protiva LABS — Unified Hand Engine Progress
+# Protiva LABS — Unified Hand-Only Experiment Progress
 
 Working branch: `rebuild/faraday-grade-unified-engine`  
-Base: `main` (read-only; do not merge or push to main without explicit approval)  
-Quality reference: `faraday.html`
+Base branch: `main` (read-only; never merge or push there without explicit approval)  
+Quality benchmark: `faraday.html`  
+Shared hand engine: `labs/engine.js`  
+Generic lab bridge: `experiment-lab.js`
 
-## Engine map — before migration
+## Status definitions
 
-| Routes | Previous engine |
-|---|---|
-| HSC Chemistry `hsc-c-acid` | `labs/engine.js` |
-| SSC Chemistry `ssc-c-gas` | `experiment-lab.js` local hand tracker |
-| SSC Physics `ssc-p-power`, `ssc-p-speed` | `experiment-lab.js` local hand tracker |
-| Other 57 route wrappers | Wrapper → `experiment-lab.js` local hand tracker |
-| Faraday page | Separate tracker in `app.js` |
-| `labs/shell.js` | UI shell only; not a hand engine |
+- **বাকি** — experiment-specific hand workflow is not complete.
+- **তৈরি** — implementation is present; this is not proof of camera/hand testing.
+- **হাতে পরীক্ষিত** — only after the user confirms a real camera test.
 
-This split explains why improvements to `labs/engine.js` did not automatically reach the generic labs, and why changes inside `experiment-lab.js` did not update the Acid lab or Faraday page.
+## Catalogue coverage
 
-## Engine map — current branch
+- SSC: 29 experiments
+- HSC: 32 experiments
+- Total: **61**
+- তৈরি: **1**
+- হাতে পরীক্ষিত: **0**
+- বাকি: **60**
 
-All 61 catalogue routes and the Faraday reference page now import/use `labs/engine.js`:
+## Engine architecture
 
-- Three dedicated custom routes: `hsc-c-acid`, `hsc-b-skeleton`, and `ssc-hm-function` import `labs/engine.js` directly.
-- The remaining 58 routes (55 thin wrappers + 3 workflow-specific modules) → `experiment-lab.js` → `labs/engine.js`.
-- Faraday: `app.js` → `labs/engine.js`; Faraday's induction simulation and magnet-specific response remain experiment-specific.
-- `labs/shell.js` remains presentation/UI only.
+All experiment routes must use `labs/engine.js`. Dedicated subject modules may own their 3D apparatus and domain-specific interaction logic, but must not create a second camera/hand tracker. Generic routes must use `experiment-lab.js` → `labs/engine.js`.
 
-The generic route imports have a cache-version bump. The Acid lab, Faraday app, portal route loader and portal entry have also been versioned.
+Current dedicated modules:
+- `hsc-c-acid`
+- `hsc-b-skeleton`
+- `ssc-hm-function`
+- `hsc-b-mitosis` (first pilot in this rebuild)
 
-## Shared engine capabilities
+All remaining catalogue routes are served through the generic lab bridge and must be converted to the same engine contract. Faraday also imports the shared engine while retaining its own induction experiment logic.
 
-| Capability | Source status |
-|---|---|
-| Adaptive pinch threshold using palm width | তৈরি |
-| Pinch hysteresis | তৈরি |
-| Object-aware pickup, hover highlight and target callback | তৈরি |
-| Camera-plane drag in world/local coordinates | তৈরি |
-| Release and hand-loss continuity (object stays at last position) | তৈরি |
-| Open-palm scene rotation | তৈরি |
-| Two-hand camera zoom | তৈরি |
-| Wrist twist and tilt events | তৈরি |
-| Dwell activation for on-screen buttons | তৈরি |
-| Optional snap positions via object metadata | তৈরি |
-| Camera permission/loading failure handling, timeout and late-stream cleanup | তৈরি |
-| Faraday V-sign hold to toggle tutorial | তৈরি |
-| Browser webcam + physical hand validation | বাকি |
+## Experiment register
 
-## Experiment status
+### SSC · পদার্থবিজ্ঞান (3)
 
-Status meanings:
-- **বাকি** — experiment-specific interaction or required validation is not complete.
-- **তৈরি** — experiment-specific implementation is complete and passes source/build checks; camera/hand testing is still pending.
-- **হাতে পরীক্ষিত** — user has actually tested the lab with camera/hand tracking. Never set this status based only on source review or CI.
+| ID | পরীক্ষণ | অবস্থা |
+|---|---|---|
+| `ssc-p-measure` | স্লাইড ক্যালিপার্সে মাত্রা ও আয়তন | বাকি |
+| `ssc-p-speed` | ঢালু তলে গড় দ্রুতি | বাকি |
+| `ssc-p-power` | শারীরিক ক্ষমতার ধারণাগত মডেল | বাকি |
 
-### SSC
+### SSC · রসায়ন (5)
 
-| ID | Subject | Previous route engine | Status |
-|---|---|---|---|
-| `ssc-p-measure` | Physics | experiment-lab.js | বাকি |
-| `ssc-p-speed` | Physics | experiment-lab.js | বাকি |
-| `ssc-p-power` | Physics | experiment-lab.js | বাকি |
-| `ssc-c-conduct` | Chemistry | experiment-lab.js | বাকি |
-| `ssc-c-crystal` | Chemistry | experiment-lab.js | বাকি |
-| `ssc-c-gas` | Chemistry | experiment-lab.js workflow | বাকি |
-| `ssc-c-hydrate` | Chemistry | experiment-lab.js | বাকি |
-| `ssc-c-molar` | Chemistry | experiment-lab.js | বাকি |
-| `ssc-b-cell` | Biology | experiment-lab.js | বাকি |
-| `ssc-b-flower` | Biology | experiment-lab.js | বাকি |
-| `ssc-b-photo` | Biology | experiment-lab.js | বাকি |
-| `ssc-b-resp` | Biology | experiment-lab.js | বাকি |
-| `ssc-a-broiler` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-a-feed` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-a-lime` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-a-medicinal` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-a-pond` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-a-seed` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-a-silage` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-a-soil` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-a-storage` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-a-timber` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-hm-function` | Higher Mathematics | Dedicated graph + shared engine | তৈরি |
-| `ssc-hm-log` | Higher Mathematics | experiment-lab.js | বাকি |
-| `ssc-hm-prob` | Higher Mathematics | experiment-lab.js | বাকি |
-| `ssc-hm-triangle` | Higher Mathematics | experiment-lab.js | বাকি |
-| `ssc-hm-trig` | Higher Mathematics | experiment-lab.js | বাকি |
-| `ssc-home-food` | Home Science legacy route | experiment-lab.js | বাকি |
-| `ssc-home-measure` | Home Science legacy route | experiment-lab.js | বাকি |
+| ID | পরীক্ষণ | অবস্থা |
+|---|---|---|
+| `ssc-c-gas` | কার্বনেট বিক্রিয়ার গ্যাসের মোল অনুপাত | বাকি |
+| `ssc-c-crystal` | স্ফটিকীকরণ ও দ্রাব্যতার মডেল | বাকি |
+| `ssc-c-conduct` | আয়নিক ও সমযোজী পদার্থের পরিবাহিতা | বাকি |
+| `ssc-c-molar` | মোলার দ্রবণের ভর ক্যালকুলেটর | বাকি |
+| `ssc-c-hydrate` | স্ফটিকজলের শতকরা হার | বাকি |
 
-### HSC
+### SSC · জীববিজ্ঞান (4)
 
-| ID | Subject | Previous route engine | Status |
-|---|---|---|---|
-| `hsc-b-anaerobic` | Biology | experiment-lab.js | বাকি |
-| `hsc-b-animal` | Biology | experiment-lab.js | বাকি |
-| `hsc-b-flower` | Biology | experiment-lab.js | বাকি |
-| `hsc-b-histology` | Biology | experiment-lab.js | বাকি |
-| `hsc-b-mitosis` | Biology | experiment-lab.js | বাকি |
-| `hsc-b-mouthparts` | Biology | experiment-lab.js | বাকি |
-| `hsc-b-photo` | Biology | experiment-lab.js | বাকি |
-| `hsc-b-skeleton` | Biology | Dedicated Z-Anatomy + shared engine | তৈরি |
-| `hsc-b-specimens` | Biology | experiment-lab.js | বাকি |
-| `hsc-b-ts` | Biology | experiment-lab.js | বাকি |
-| `hsc-c-acid` | Chemistry | Dedicated titration + shared engine | তৈরি |
-| `hsc-c-anion` | Chemistry | experiment-lab.js | বাকি |
-| `hsc-c-calorimetry` | Chemistry | experiment-lab.js | বাকি |
-| `hsc-c-cation` | Chemistry | experiment-lab.js | বাকি |
-| `hsc-c-crystal` | Chemistry | experiment-lab.js | বাকি |
-| `hsc-c-flame` | Chemistry | experiment-lab.js | বাকি |
-| `hsc-c-functional` | Chemistry | experiment-lab.js | বাকি |
-| `hsc-c-oxalic` | Chemistry | experiment-lab.js | বাকি |
-| `hsc-c-redox` | Chemistry | experiment-lab.js | বাকি |
-| `hsc-c-standard` | Chemistry | experiment-lab.js | বাকি |
-| `hsc-p-diode` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-lens` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-logic` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-meterbridge` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-ohm` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-pendulum` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-pot` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-screw` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-spherometer` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-spring` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-vernier` | Physics | experiment-lab.js | বাকি |
-| `hsc-p-young` | Physics | experiment-lab.js | বাকি |
+| ID | পরীক্ষণ | অবস্থা |
+|---|---|---|
+| `ssc-b-cell` | উদ্ভিদকোষ ও প্রাণীকোষের তুলনা | বাকি |
+| `ssc-b-photo` | সালোকসংশ্লেষে আলো ও ক্লোরোফিল | বাকি |
+| `ssc-b-resp` | শ্বসনে তাপ নির্গমনের ধারণাগত মডেল | বাকি |
+| `ssc-b-flower` | ফুলের স্তবক শনাক্তকরণ | বাকি |
 
-## First three labs — user camera test gate
+### SSC · উচ্চতর গণিত (5)
 
-1. `hsc-c-acid` — Acid–base titration: stopcock, drop flow, flask, endpoint feedback and observation.
-2. `hsc-b-skeleton` — Human skeleton: identifiable bones, separate grab targets, anatomical placement and labels.
-3. `ssc-hm-function` — Linear function: draggable graph controls/points, live equation and plotted result.
+| ID | পরীক্ষণ | অবস্থা |
+|---|---|---|
+| `ssc-hm-triangle` | ত্রিভুজের ক্ষেত্রফল ও বাহুর শর্ত | বাকি |
+| `ssc-hm-function` | ফাংশনের লেখচিত্র | বাকি |
+| `ssc-hm-log` | লগারিদম ও প্রতিলগ | বাকি |
+| `ssc-hm-trig` | ত্রিকোণমিতিক অনুপাত | বাকি |
+| `ssc-hm-prob` | সম্ভাবনার সিমুলেশন | বাকি |
 
-Stop after these three. Provide local test instructions and wait for the user's camera-test approval before starting the remaining labs.
+### SSC · কৃষিশিক্ষা (10)
+
+| ID | পরীক্ষণ | অবস্থা |
+|---|---|---|
+| `ssc-a-soil` | মাটির প্রকৃতি ও বৈশিষ্ট্য শনাক্তকরণ | বাকি |
+| `ssc-a-storage` | ধানবীজ সংরক্ষণে আর্দ্রতার প্রভাব | বাকি |
+| `ssc-a-feed` | মাছের সম্পূরক খাদ্যের অনুপাত ক্যালকুলেটর | বাকি |
+| `ssc-a-seed` | উদ্ভিদতাত্ত্বিক ও কৃষিতাত্ত্বিক বীজ শনাক্তকরণ | বাকি |
+| `ssc-a-pond` | পুকুরে প্রাকৃতিক খাদ্যের উপস্থিতি | বাকি |
+| `ssc-a-silage` | সাইলেজ সংরক্ষণ ধারণা | বাকি |
+| `ssc-a-medicinal` | ঔষধি উদ্ভিদ শনাক্তকরণ | বাকি |
+| `ssc-a-timber` | গোল কাঠের আয়তন নির্ণয় | বাকি |
+| `ssc-a-broiler` | দানাদার খাদ্যের অনুপাত গণনা | বাকি |
+| `ssc-a-lime` | পুকুরে সার ও চুনের পরিমাণ ক্যালকুলেটর | বাকি |
+
+### SSC · গার্হস্থ্য বিজ্ঞান (2)
+
+| ID | পরীক্ষণ | অবস্থা |
+|---|---|---|
+| `ssc-home-food` | খাদ্য উপাদানের অনুপাত ও পরিবেশন মডেল | বাকি |
+| `ssc-home-measure` | মাপজোক ও নকশা স্কেল মডেল | বাকি |
+
+### HSC · পদার্থবিজ্ঞান (12)
+
+| ID | পরীক্ষণ | অবস্থা |
+|---|---|---|
+| `hsc-p-vernier` | ভার্নিয়ার ক্যালিপার্সে সিলিন্ডার/গোলকের আয়তন | বাকি |
+| `hsc-p-screw` | স্ক্রু গজে তারের প্রস্থচ্ছেদের ক্ষেত্রফল | বাকি |
+| `hsc-p-spherometer` | স্ফেরোমিটারে বক্রতার ব্যাসার্ধ | বাকি |
+| `hsc-p-pendulum` | সরল দোলকে অভিকর্ষজ ত্বরণ | বাকি |
+| `hsc-p-young` | তারের ইয়ং গুণাঙ্ক | বাকি |
+| `hsc-p-spring` | স্প্রিং ধ্রুবক নির্ণয় | বাকি |
+| `hsc-p-ohm` | ওহমের সূত্র ও অজানা রোধ | বাকি |
+| `hsc-p-meterbridge` | মিটার ব্রিজে তারের আপেক্ষিক রোধ | বাকি |
+| `hsc-p-pot` | পটেনশিওমিটারে দুই কোষের EMF তুলনা | বাকি |
+| `hsc-p-lens` | উত্তল লেন্সের ফোকাস দূরত্ব | বাকি |
+| `hsc-p-diode` | p-n ডায়োডের I–V বৈশিষ্ট্য | বাকি |
+| `hsc-p-logic` | লজিক গেটের সত্যক সারণি | বাকি |
+
+### HSC · রসায়ন (10)
+
+| ID | পরীক্ষণ | অবস্থা |
+|---|---|---|
+| `hsc-c-cation` | ক্যাটায়ন শনাক্তকরণের ধারণাগত চার্ট | বাকি |
+| `hsc-c-anion` | অ্যানায়ন শনাক্তকরণের ধারণাগত চার্ট | বাকি |
+| `hsc-c-flame` | শিখা পরীক্ষার বর্ণালি ধারণা | বাকি |
+| `hsc-c-crystal` | বিশুদ্ধ স্ফটিক গঠনের তত্ত্ব | বাকি |
+| `hsc-c-calorimetry` | প্রশমন/দ্রবণ তাপের ক্যালরিমেট্রি মডেল | বাকি |
+| `hsc-c-standard` | প্রমাণ দ্রবণের ঘনমাত্রা ক্যালকুলেটর | বাকি |
+| `hsc-c-acid` | অম্ল-ক্ষার টাইট্রেশনের সমতুল্যতা মডেল | বাকি |
+| `hsc-c-redox` | জারণ-বিজারণ মোল অনুপাত | বাকি |
+| `hsc-c-oxalic` | অক্সালিক অ্যাসিডের সমতুল্য ভর | বাকি |
+| `hsc-c-functional` | জৈব কার্যকরী মূলক শনাক্তকরণ | বাকি |
+
+### HSC · জীববিজ্ঞান (10)
+
+| ID | পরীক্ষণ | অবস্থা |
+|---|---|---|
+| `hsc-b-mitosis` | পেঁয়াজের মূলের মাইটোসিস পর্যায় শনাক্তকরণ | তৈরি |
+| `hsc-b-ts` | দ্বিবীজপত্রী ও একবীজপত্রী প্রস্থচ্ছেদ তুলনা | বাকি |
+| `hsc-b-flower` | জবা ফুলের অংশ ও পুষ্পসংকেত | বাকি |
+| `hsc-b-anaerobic` | অবাত শ্বসনের ধারণাগত মডেল | বাকি |
+| `hsc-b-photo` | সালোকসংশ্লেষে অক্সিজেন উৎপাদনের মডেল | বাকি |
+| `hsc-b-specimens` | উদ্ভিদ নমুনা ও স্থায়ী স্লাইড শনাক্তকরণ | বাকি |
+| `hsc-b-mouthparts` | পতঙ্গের মুখোপাঙ্গ শনাক্তকরণ | বাকি |
+| `hsc-b-histology` | রক্তকণিকা ও পেশিকলার স্লাইড শনাক্তকরণ | বাকি |
+| `hsc-b-animal` | প্রাণীর পর্ব ও নমুনা শ্রেণিবিন্যাস | বাকি |
+| `hsc-b-skeleton` | মানব কঙ্কালের অস্থি শনাক্তকরণ | বাকি |
+
+## First camera-test gate
+
+**Pilot:** `hsc-b-mitosis` — HSC Biology, onion root-tip mitosis.
+
+Expected hand-only flow:
+1. Pinch and place the slide on the microscope stage.
+2. Pinch the coarse/fine focus knobs and twist the wrist to focus.
+3. Pinch a cell to select it.
+4. Hold the hand cursor over the matching phase control to dwell-activate it.
+5. Identify all four stages and review the result.
+
+The in-stage camera/reset and phase controls support dwell activation. Mouse/touch fallback remains available. The pilot is not marked hand-tested.
+
+After the user tests this pilot on camera and approves, continue in batches of five labs. Stop after each batch for source/syntax checks and regression checks of every previously completed lab.
 
 ## Regression policy
 
-After every five-lab batch:
-1. Run the JavaScript syntax and route-engine CI checks.
-2. Recheck all earlier completed labs' route imports and workflow hooks.
-3. Re-run the representative smoke checks for Acid, Skeleton and Linear Function.
-4. Record results here. Do not claim browser/camera tests unless actually performed.
+After each five-lab batch:
+1. Run JavaScript syntax checks and route-import checks.
+2. Confirm every completed module still uses the shared engine.
+3. Recheck all earlier completed labs' step controls and hand-target hooks.
+4. Recheck the Faraday reference and the pilot lab.
+5. Record exact results below. Do not claim camera validation unless the user performs it.
 
-## Local camera test
+## Test instructions
 
-From the repository root, run:
-
+From the repository root:
 ```bash
 python -m http.server 8000
 ```
+Open `http://localhost:8000/`, select HSC → Biology → practicals → onion root-tip mitosis, then allow camera access. `localhost` is a secure context for browser camera permissions. Stop the server with Ctrl+C.
 
-Open `http://localhost:8000/`, enter the lab from the catalogue, and allow camera access. `localhost` is a secure context for browser camera permissions. Stop the server with Ctrl+C.
+For the standalone benchmark, open `http://localhost:8000/faraday.html`.
 
-For the standalone Faraday reference, open `http://localhost:8000/faraday.html`.
+## Test record
 
-No live webcam test has been performed by the assistant. The user must confirm actual camera/hand behaviour before a lab is marked **হাতে পরীক্ষিত**.
+- Source edits: in progress on this branch.
+- Static syntax/route checks: pending CI.
+- Browser visual test: not performed by the assistant.
+- Physical webcam/hand test: awaiting user.
