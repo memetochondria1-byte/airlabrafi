@@ -68,7 +68,7 @@ def prepare_template() -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
 
     extracted = WORK / "template-extracted"
-    startup_files = list(extracted.rglob("startup.blend"))
+    startup_files = [p for p in extracted.rglob("*") if p.is_file() and p.name.casefold() == "startup.blend"]
     if not startup_files:
         candidates = sorted(str(p.relative_to(extracted)) for p in extracted.rglob("*") if p.is_file())
         raise RuntimeError(
