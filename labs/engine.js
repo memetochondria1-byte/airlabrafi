@@ -10,6 +10,7 @@ export function createLabEngine({
   host, scene, camera, renderer, onGesture=()=>{}, onReset=()=>{},
   cameraButton: externalCameraButton=null, resetButton: externalResetButton=null,
   statusElement=null, pickTarget=null, pointerControls=true,
+  onCameraState=()=>{}, onCameraError=()=>{},
   disposeScene=true, disposeRenderer=true, dwellEnabled=true
 }) {
   if(!host||!scene||!camera||!renderer) throw new Error('createLabEngine requires host, scene, camera and renderer');
@@ -171,7 +172,7 @@ export function createLabEngine({
     tracking=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
     if(tracker){tracker.close();tracker=null;}video.pause();video.srcObject=null;video.style.opacity='0';
     if(dragTarget){const target=endDrag();onGesture({type:'release',target,source:'hand',lost:true,moved:dragMoved});}
-    cameraButton.textContent='Enable hand tracking';setStatus('CAMERA OFF · MOUSE/TOUCH READY');
+    cameraButton.textContent='Enable hand tracking';setStatus('CAMERA OFF · MOUSE/TOUCH READY');onCameraState(false);
   }
   const timed=(promise,label,ms=18000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out. Check permission and connection, then retry.')),ms))]);
   async function startCamera(){
@@ -187,11 +188,11 @@ export function createLabEngine({
       const model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
       try{tracker=await timed(vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2}),'GPU hand tracker');}
       catch(e){tracker=await timed(vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2}),'CPU hand tracker');}
-      tracking=true;video.style.opacity='.94';cameraButton.textContent='Stop camera';setStatus('CAMERA LIVE · LOCAL HAND TRACKING');
+      tracking=true;video.style.opacity='.94';cameraButton.textContent='Stop camera';setStatus('CAMERA LIVE · LOCAL HAND TRACKING');onCameraState(true);
       const loop=()=>{if(disposed||!tracking)return;if(video.readyState>=2&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;const result=tracker.detectForVideo(video,performance.now());handleHands(result.landmarks||[]);}raf=requestAnimationFrame(loop);};loop();
     }catch(e){
       await stopCamera();setStatus(e.name==='NotAllowedError'?'PERMISSION DENIED · ALLOW CAMERA IN SITE SETTINGS':e.name==='NotFoundError'?'NO CAMERA FOUND':e.name==='NotReadableError'?'CAMERA BUSY IN ANOTHER APP':'TRACKER/CAMERA FAILED · '+(e.message||'CHECK LIGHT AND CONNECTION'));
-      console.warn('Protiva LABS camera unavailable:',e);
+      onCameraError(e);console.warn('Protiva LABS camera unavailable:',e);
     }finally{cameraButton.disabled=false;}
   }
   const cameraClick=()=>tracking?stopCamera():startCamera(),resetClick=()=>onReset();
