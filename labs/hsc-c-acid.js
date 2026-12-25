@@ -35,7 +35,7 @@ export function mount(item){
   add(new THREE.TorusGeometry(.12,.025,12,48),steel,0,.62,0,flask);
   const liquid=add(new THREE.CylinderGeometry(.36,.48,.25,48),indicator,0,-.42,0,flask);
   const drop=add(new THREE.SphereGeometry(.045,20,16),acid,-.95,-1.64,0);drop.visible=false;
-  const glow=add(new THREE.TorusGeometry(.28,.018,12,64),material(0x72e7ca,.2,.25,true,.7),-.95,-1.18,.02);glow.rotation.x=Math.PI/2;
+  const glow=add(new THREE.TorusGeometry(.28,.018,12,64),material(0x72e7ca,.2,.25,true,.7),-.95,-1.18,.02);glow.rotation.x=Math.PI/2;glow.visible=false;
   const ray=new THREE.Raycaster(),v=new THREE.Vector2();
   const state={open:false,volume:0,step:0,complete:false,observations:[]};
   const steps=[
@@ -55,14 +55,18 @@ export function mount(item){
     $('titration-state').textContent=(state.open?'স্টপকক খোলা':'স্টপকক বন্ধ')+' · '+state.volume.toFixed(2)+' mL';
     $('titration-result').textContent=state.complete?'সমতুল্যতা অর্জিত · আদর্শ ১:১ মোল অনুপাত':state.volume>10?'সমতুল্যতা অতিক্রম করেছে':'ছাত্রের action-এর অপেক্ষায়';
   }
-  function reset(){state.open=false;state.volume=0;state.step=0;state.complete=false;flask.position.set(.15,-.63,0);liquid.material=indicator;liquid.scale.y=1;liquid.position.y=-.42;tap.rotation.z=0;drop.visible=false;update();}
+  function reset(){state.open=false;state.volume=0;state.step=0;state.complete=false;flask.position.set(.15,-.63,0);liquid.material=indicator;liquid.scale.y=1;liquid.position.y=-.42;tap.rotation.z=0;glow.visible=false;flask.scale.setScalar(1);drop.visible=false;update();}
   function act(g){
     const rect=renderer.domElement.getBoundingClientRect(),nx=(g.x/Math.max(1,rect.width))*2-1,ny=-(g.y/Math.max(1,rect.height))*2+1;
     v.set(nx,ny);ray.setFromCamera(v,camera);
     const hit=ray.intersectObjects([tap,flask],true);
+    if(g.type==='hover'){
+      const overTap=hit.some(h=>tap===h.object||h.object.parent===tap),overFlask=hit.some(h=>flask===h.object||flask.children.includes(h.object)||h.object.parent===flask);
+      glow.visible=overTap;flask.scale.setScalar(overFlask?1.035:1);return;
+    }
     if(g.type==='press'){
       if(hit.some(h=>tap===h.object||tap.children.includes(h.object)||h.object.parent===tap)){
-        state.open=!state.open;tap.rotation.z=state.open?-.38:0;state.step=state.open?Math.max(state.step,1):(state.volume>0?3:state.step);update();
+        state.open=!state.open;tap.rotation.z=state.open?-.38:0;glow.visible=state.open;state.step=state.open?Math.max(state.step,1):(state.volume>0?3:state.step);update();
       }
     }
   }
