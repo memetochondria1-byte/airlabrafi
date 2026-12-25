@@ -80,8 +80,18 @@ def prepare_template() -> None:
     startup = startup_files[0]
     source_dir = startup.parent
     shutil.copytree(source_dir, destination)
+    # Upstream uses Startup.blend; Blender on Linux expects startup.blend.
+    actual_startup = next(
+        (p for p in destination.rglob('*') if p.is_file() and p.name.casefold() == 'startup.blend'),
+        None,
+    )
+    if actual_startup is None:
+        raise RuntimeError('Installed template is missing its Startup.blend file.')
+    canonical_startup = destination / 'startup.blend'
+    if actual_startup != canonical_startup:
+        actual_startup.replace(canonical_startup)
     log(f"Installed Blender app template at {destination}")
-    log(f"Template startup file: {destination / 'startup.blend'}")
+    log(f"Template startup file: {canonical_startup}")
 
 
 def collection_path_for(obj, collection_names):
