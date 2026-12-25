@@ -55,7 +55,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     pinch=input.pinch;drawCursor(p,pinch);
     if(input.pressed)onGesture({type:'press',...p,source:'hand'});
     if(hands.length){
-      onGesture({type:'hover',...p,source:'hand'});if(pinch)onGesture({type:'move',...p,source:'hand'});
+      onGesture({type:'hover',...p,source:'hand'});if(pinch&&!input.resumed)onGesture({type:'move',...p,source:'hand'});
       if(input.released)onGesture({type:'release',...p,source:'hand'});
       const lm=hands[0],twistAngle=Math.atan2(lm[17].y-lm[5].y,lm[17].x-lm[5].x),tiltAngle=Math.atan2(lm[9].y-lm[0].y,lm[9].x-lm[0].x);
       if(input.pressed){lastTwistAngle=twistAngle;lastTiltAngle=tiltAngle;}
@@ -74,7 +74,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
     if(tracker){try{tracker.close();}catch{}tracker=null;}
     video.pause();video.srcObject=null;video.style.opacity='0';
-    cameraButton.textContent='Enable hand tracking';
+    cameraButton.textContent='হাত ট্র্যাকিং চালু করুন';
     cameraButton.disabled=false;
     drawCursor(null,false);
     lastPinch=false;pinch=false;lastTwistAngle=null;lastTiltAngle=null;smoothed=null;handInput.reset();
@@ -122,7 +122,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
           if(video.readyState>=2&&video.currentTime!==lastVideoTime){
             lastVideoTime=video.currentTime;
             try{const result=tracker?.detectForVideo(video,performance.now());handleHands(result?.landmarks||[]);}
-            catch(error){console.warn('Protiva LABS hand tracking frame failed:',error);setStatus('TRACKING PAUSED · RESTART CAMERA');}
+            catch(error){console.warn('Protiva LABS hand tracking frame failed:',error);setStatus('ট্র্যাকিং থেমেছে · ক্যামেরা আবার চালু করুন');}
           }
           raf=requestAnimationFrame(loop);
         };

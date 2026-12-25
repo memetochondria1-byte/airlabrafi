@@ -20,10 +20,11 @@ export function createHandInput({pinchStart=.29,pinchEnd=.39,graceMs=180}={}){
     const wrist=lm[0],middleMcp=lm[9],thumb=lm[4],index=lm[8];
     const palm=Math.max(.025,Math.hypot(wrist.x-middleMcp.x,wrist.y-middleMcp.y));
     const ratio=Math.hypot(thumb.x-index.x,thumb.y-index.y)/palm;
+    const resumed=!!lastSeen&&!lastPoint;
     const was=pinching;pinching=was?ratio<pinchEnd:ratio<pinchStart;
     const point={x:xFilter.filter(1-index.x,time),y:yFilter.filter(index.y,time)};
     lastPoint=point;lastSeen=time;released=false;
-    return {point,pinch:pinching,pressed:pinching&&!was,released:!pinching&&was,visible:true,ratio};
+    return {point,pinch:pinching,pressed:pinching&&!was,released:!pinching&&was,visible:true,ratio,resumed};
   }
   function lost(time=performance.now()){
     if(!lastSeen||time-lastSeen<=graceMs)return {point:lastPoint,pinch:pinching,pressed:false,released:false,visible:!!lastPoint};

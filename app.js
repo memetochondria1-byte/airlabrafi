@@ -163,7 +163,7 @@ function handleHands(hands,now){
   }
   const primary=hands[0],p=input.point,screenX=p.x*innerWidth;
   state.cursor={x:screenX,y:p.y*innerHeight,pinch:input.pinch};
-  if(input.pinch){setTargetFromScreen(screenX);state.pinch=true;$('#gesture-status').textContent='MAGNET GRABBED · MOVE YOUR HAND';if(state.tutorial&&state.step===0)setStep(1);}
+  if(input.pinch){if(!input.resumed)setTargetFromScreen(screenX);state.pinch=true;$('#gesture-status').textContent='MAGNET GRABBED · MOVE YOUR HAND';if(state.tutorial&&state.step===0)setStep(1);}
   else {state.pinch=false;if(input.released)$('#gesture-status').textContent='MAGNET RELEASED';}
   state.wasPinching=input.pinch;
   if(hands.length){
