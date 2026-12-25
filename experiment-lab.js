@@ -1,3 +1,4 @@
+import {createHandInput} from './labs/hand-tracking.js?v=20261225-1';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const $ = s => document.querySelector(s);
@@ -278,6 +279,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
   const initialCameraPosition=camera.position.clone();
   const grid=new THREE.GridHelper(12,24,0x24564e,0x173c39);grid.position.y=-1.55;scene.add(grid);
   let raf=0,disposed=false,lastVideo=-1,tracker=null,stream=null,tracking=false,handPinchPrev=false,handGuidedTarget=null,handLastPoint=null,handMoved=0;
+  const handInput=createHandInput();
   const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.className='lab-camera-feed';host.appendChild(video);
   const handCursor=document.createElement('canvas');handCursor.className='lab3d-hand-cursor';handCursor.width=host.clientWidth||640;handCursor.height=host.clientHeight||420;host.appendChild(handCursor);const handCtx=handCursor.getContext('2d');
   const state=$('#lab3d-status');const gesture=$('#lab3d-gesture');
@@ -643,66 +645,77 @@ export function mountExperimentLab(item, workflowSpec=null) {
     }
     if(tracking&&tracker&&video.readyState>=2&&video.currentTime!==lastVideo){
       lastVideo=video.currentTime;
-      const result=tracker.detectForVideo(video,performance.now()),hands=result.landmarks||[];
-      if(hands.length){
-        const hand=hands[0],thumb=hand[4],index=hand[8],palm=hand[9];
-        const pinch=Math.hypot(thumb.x-index.x,thumb.y-index.y)<.075;
-        const spread=Math.hypot(hand[8].x-hand[5].x,hand[8].y-hand[5].y)>.12;
+      const now=performance.now(),result=tracker.detectForVideo(video,now),hands=result.landmarks||[];
+      const input=hands.length?handInput.update(hands[0],now):handInput.lost(now);
+      if(input.visible){
+        const hand=hands[0],palm=hand?.[9],pinch=input.pinch;
+        const spread=hand?Math.hypot(hand[8].x-hand[5].x,hand[8].y-hand[5].y)>.12:false;
         const vw=video.videoWidth||host.clientWidth,vh=video.videoHeight||host.clientHeight,w=host.clientWidth,h=host.clientHeight,scale=Math.max(w/vw,h/vh),rw=vw*scale,rh=vh*scale,cropX=(rw-w)/2,cropY=(rh-h)/2;
-        const point={x:(1-index.x)*rw-cropX,y:index.y*rh-cropY};
+        const point={x:input.point.x*rw-cropX,y:input.point.y*rh-cropY};
         handCtx.clearRect(0,0,handCursor.width,handCursor.height);handCtx.save();handCtx.strokeStyle=pinch?'#f0b982':'#86f0d4';handCtx.fillStyle=pinch?'rgba(240,185,130,.16)':'rgba(134,240,212,.12)';handCtx.lineWidth=2;handCtx.shadowColor=handCtx.strokeStyle;handCtx.shadowBlur=14;handCtx.beginPath();handCtx.arc(point.x,point.y,pinch?18:13,0,Math.PI*2);handCtx.fill();handCtx.stroke();handCtx.restore();
-        if(guidedSteps.length){
-          const step=guidedSteps[guidedIndex],waiting=step?.minWaitMs&&performance.now()-(scene.userData.coolingStarted||0)<step.minWaitMs,target=step?.type==='drag'?resolvePart(step.target):null;
-          if(pinch&&!handPinchPrev){
-            handGuidedTarget=null;handLastPoint=point;handMoved=0;
-            if(waiting){toastGuided('স্ফটিক বৃদ্ধির জন্য আরও কিছুক্ষণ অপেক্ষা করুন।');}else if(target){pointer.set((point.x/Math.max(1,w))*2-1,-(point.y/Math.max(1,h))*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(group.children,true);if(hits.some(hit=>inside(target,hit.object))){handGuidedTarget=target;glowGuided(target,true);}else toastGuided(step.error||'ভুল যন্ত্রাংশ। নির্দেশিত অংশটি ধরুন।');}
-          }else if(pinch&&handPinchPrev&&handGuidedTarget&&handLastPoint){
-            const dx=point.x-handLastPoint.x,dy=point.y-handLastPoint.y;handGuidedTarget.position.x+=dx/Math.max(1,w)*5.2;handGuidedTarget.position.y-=dy/Math.max(1,h)*3.6;handMoved+=Math.hypot(dx,dy);handLastPoint=point;
-          }else if(!pinch&&handPinchPrev&&handGuidedTarget){
-            if(handMoved>18)progressGuided();else toastGuided('অংশটি যথেষ্ট সরেনি। আবার pinch করে drag করুন।');
-            handGuidedTarget=null;handLastPoint=null;
-          }
-          if(gesture)gesture.textContent=pinch?'PINCH · MOVE THE HIGHLIGHTED PART':'HAND TRACKED · PINCH A LABELLED PART';
-        }else if(hands.length>=2){
-          const p1=hands[0][9],p2=hands[1][9],span=Math.hypot(p1.x-p2.x,p1.y-p2.y);
-          group.scale.setScalar(THREE.MathUtils.clamp(.8+span*1.35,.85,1.65));
-          if(gesture)gesture.textContent='TWO HANDS · MOVE APART TO ZOOM';
-        }else if(pinch){
-          const target=apparatus?.object||group;
-          const x=(palm.x-.5)*-5.2,y=(.5-palm.y)*2.8;
-          target.position.x=THREE.MathUtils.lerp(target.position.x,THREE.MathUtils.clamp(x,-2.2,2.2),.32);
-          target.position.y=THREE.MathUtils.lerp(target.position.y,THREE.MathUtils.clamp(y,-.7,1.6),.32);
-          if(gesture)gesture.textContent='PINCH & MOVE · GRAB THE LAB OBJECT';
-        }else if(spread){
-          group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,(palm.x-.5)*2.8,.22);
-          group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,(.5-palm.y)*1.4,.22);
-          if(gesture)gesture.textContent='OPEN HAND · ROTATE 3D EXPERIMENT';
-        }else if(gesture)gesture.textContent='HAND TRACKED · PINCH, OPEN PALM OR USE TWO HANDS';
-        handPinchPrev=pinch;
-        if(state)state.textContent='CAMERA LIVE · HANDS '+hands.length+' · ON-DEVICE TRACKING';
-      }else{handCtx.clearRect(0,0,handCursor.width,handCursor.height);handPinchPrev=false;handGuidedTarget=null;handLastPoint=null;if(gesture)gesture.textContent='SHOW YOUR HAND TO THE CAMERA';}
+        if(hands.length){
+          if(guidedSteps.length){
+            const step=guidedSteps[guidedIndex],waiting=step?.minWaitMs&&now-(scene.userData.coolingStarted||0)<step.minWaitMs,target=step?.type==='drag'?resolvePart(step.target):null;
+            if(pinch&&!handPinchPrev){
+              handGuidedTarget=null;handLastPoint=point;handMoved=0;
+              if(waiting){toastGuided('স্ফটিক বৃদ্ধির জন্য আরও কিছুক্ষণ অপেক্ষা করুন।');}
+              else if(target){pointer.set((point.x/Math.max(1,w))*2-1,-(point.y/Math.max(1,h))*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(group.children,true);if(hits.some(hit=>inside(target,hit.object))){handGuidedTarget=target;glowGuided(target,true);}else toastGuided(step.error||'ভুল যন্ত্রাংশ। নির্দেশিত অংশটি ধরুন।');}
+            }else if(pinch&&handPinchPrev&&handGuidedTarget&&handLastPoint&&!input.resumed){
+              const dx=point.x-handLastPoint.x,dy=point.y-handLastPoint.y;handGuidedTarget.position.x+=dx/Math.max(1,w)*5.2;handGuidedTarget.position.y-=dy/Math.max(1,h)*3.6;handMoved+=Math.hypot(dx,dy);handLastPoint=point;
+            }else if(!pinch&&handPinchPrev&&handGuidedTarget){
+              if(handMoved>18)progressGuided();else toastGuided('অংশটি যথেষ্ট সরেনি। আবার চিমটি করে টানুন।');
+              handGuidedTarget=null;handLastPoint=null;
+            }
+            if(gesture)gesture.textContent=pinch?'চিমটি ধরুন · হাইলাইট করা অংশ সরান':'হাত শনাক্ত · নির্দিষ্ট অংশ ধরুন';
+          }else if(hands.length>=2){
+            const p1=hands[0][9],p2=hands[1][9],span=Math.hypot(p1.x-p2.x,p1.y-p2.y);
+            group.scale.setScalar(THREE.MathUtils.clamp(.8+span*1.35,.85,1.65));
+            if(gesture)gesture.textContent='দুই হাত দিয়ে জুম করুন';
+          }else if(pinch&&!input.resumed){
+            const target=apparatus?.object||group,x=(palm.x-.5)*-5.2,y=(.5-palm.y)*2.8;
+            target.position.x=THREE.MathUtils.lerp(target.position.x,THREE.MathUtils.clamp(x,-2.2,2.2),.32);
+            target.position.y=THREE.MathUtils.lerp(target.position.y,THREE.MathUtils.clamp(y,-.7,1.6),.32);
+            if(gesture)gesture.textContent='চিমটি ধরে ল্যাবের বস্তু সরান';
+          }else if(spread){
+            group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,(palm.x-.5)*2.8,.22);
+            group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,(.5-palm.y)*1.4,.22);
+            if(gesture)gesture.textContent='খোলা হাত দিয়ে 3D মডেল ঘোরান';
+          }else if(gesture)gesture.textContent='চিমটি, খোলা হাত অথবা দুই হাত ব্যবহার করুন';
+          handPinchPrev=pinch;
+          if(state)state.textContent='হাত শনাক্ত · ডিভাইসেই ট্র্যাকিং চলছে';
+        }
+      }else{
+        handCtx.clearRect(0,0,handCursor.width,handCursor.height);
+        if(input.released&&handPinchPrev&&handGuidedTarget){
+          if(handMoved>18)progressGuided();else toastGuided('অংশটি যথেষ্ট সরেনি। আবার চিমটি করে টানুন।');
+          handGuidedTarget=null;handLastPoint=null;
+        }
+        handPinchPrev=false;handGuidedTarget=null;handLastPoint=null;
+        if(gesture)gesture.textContent='হাত দেখা যাচ্ছে না · ক্যামেরার সামনে হাত আনুন';
+        if(state)state.textContent='হাত দেখা যাচ্ছে না';
+      }
     }
     renderer.render(scene,camera);
   }
   raf=requestAnimationFrame(animate);
   const cameraButton=$('#lab3d-camera');
   async function stopCamera(){
-    tracking=false;if(tracker){tracker.close();tracker=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;video.classList.remove('is-live');handCtx.clearRect(0,0,handCursor.width,handCursor.height);if(state)state.textContent='CAMERA OFF';if(cameraButton)cameraButton.textContent='◎ Enable camera';
+    tracking=false;handInput.reset();handPinchPrev=false;handGuidedTarget=null;handLastPoint=null;if(tracker){tracker.close();tracker=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;video.classList.remove('is-live');handCtx.clearRect(0,0,handCursor.width,handCursor.height);if(state)state.textContent='ক্যামেরা বন্ধ';if(cameraButton)cameraButton.textContent='◎ ক্যামেরা চালু করুন';
   }
   async function startCamera(){
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera is unavailable. Use HTTPS and a supported browser.');
-      cameraButton.disabled=true;if(state)state.textContent='REQUESTING CAMERA PERMISSION…';if(gesture)gesture.textContent='Allow camera access in the browser permission prompt.';
+      cameraButton.disabled=true;if(state)state.textContent='ক্যামেরার অনুমতি চাওয়া হচ্ছে…';if(gesture)gesture.textContent='ব্রাউজারের অনুমতি বার্তায় ক্যামেরা Allow করুন।';
       const timed=(promise,label,ms=18000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out. Check permission and connection, then retry.')),ms))]);
       stream=await timed(navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:540}}}),'Camera request',20000);
-      video.srcObject=stream;await timed(video.play(),'Camera playback',12000);video.classList.add('is-live');if(state)state.textContent='LOADING HAND TRACKER…';
+      video.srcObject=stream;await timed(video.play(),'Camera playback',12000);video.classList.add('is-live');if(state)state.textContent='হাত শনাক্তকরণ চালু হচ্ছে…';
       let vision;try{vision=await timed(import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm'),'Hand tracker download');}catch(e){vision=await timed(import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/+esm'),'Hand tracker fallback download');}
       let files;try{files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');}catch(e){files=await vision.FilesetResolver.forVisionTasks('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/wasm');}
       const model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
       try{tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:2});}
       catch(e){tracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2});}
-      tracking=true;if(state)state.textContent='CAMERA LIVE · ON-DEVICE TRACKING';cameraButton.textContent='◉ Stop camera';
-    }catch(e){console.error(e);const message=e?.message||'CAMERA ERROR';await stopCamera();if(state)state.textContent='CAMERA ERROR · '+message;if(gesture)gesture.textContent='CHECK CAMERA PERMISSION AND PRESS ENABLE CAMERA TO RETRY';}
+      tracking=true;if(state)state.textContent='ক্যামেরা চালু · ডিভাইসেই ট্র্যাকিং';cameraButton.textContent='◉ ক্যামেরা বন্ধ করুন';
+    }catch(e){console.error(e);const message=e?.name==='NotAllowedError'?'ক্যামেরার অনুমতি দিন':e?.name==='NotFoundError'?'ক্যামেরা পাওয়া যায়নি':e?.name==='NotReadableError'?'অন্য অ্যাপে ক্যামেরা ব্যবহৃত হচ্ছে':e?.message||'ক্যামেরা চালু হয়নি';await stopCamera();if(state)state.textContent='ক্যামেরা সমস্যা · '+message;if(gesture)gesture.textContent='ক্যামেরার অনুমতি পরীক্ষা করে আবার চালু করুন';}
     finally{cameraButton.disabled=false;}
   }
   cameraButton?.addEventListener('click',()=>tracking?stopCamera():startCamera());
