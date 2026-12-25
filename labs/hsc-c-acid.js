@@ -65,10 +65,8 @@ export function mount(item){
       }else if(state.open){state.open=false;tap.rotation.z=0;state.step=3;update();}
     }
   }
-  const engine=createLabEngine({host,scene,camera,renderer,onGesture:act,onReset:reset});
-  const cameraControl=document.querySelector('#lab3d-camera'),resetControl=document.querySelector('#lab3d-reset');
-  cameraControl?.addEventListener('click',()=>engine.toggleCamera());
-  resetControl?.addEventListener('click',reset);
+  const cameraControl=document.querySelector('#lab3d-camera'),resetControl=document.querySelector('#lab3d-reset'),statusControl=document.querySelector('#lab3d-status');
+  const engine=createLabEngine({host,scene,camera,renderer,onGesture:act,onReset:reset,cameraButton:cameraControl,resetButton:resetControl,statusElement:statusControl});
   let previous=performance.now(),raf=0;
   function frame(now){if(engine){const dt=Math.min(.05,(now-previous)/1000);previous=now;
     if(state.open){state.volume=Math.min(20,state.volume+dt*.85);drop.visible=true;drop.position.y=-1.5+Math.sin(now*.014)*.07;
