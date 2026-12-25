@@ -102,19 +102,35 @@ def collection_path_for(obj, collection_names):
 
 
 def print_scene_inventory(bpy) -> None:
-    log("========== Z-ANATOMY COLLECTION INVENTORY ==========")
-    def walk(collection, depth=0):
-        log("  " * depth + f"[COLLECTION] {collection.name}")
-        for obj in sorted(collection.objects, key=lambda item: item.name.casefold()):
-            log("  " * (depth + 1) + f"[{obj.type}] {obj.name}")
-        for child in sorted(collection.children, key=lambda item: item.name.casefold()):
-            walk(child, depth + 1)
-    walk(bpy.context.scene.collection)
-    log("========== ALL OBJECT NAMES ==========")
-    for obj in sorted(bpy.data.objects, key=lambda item: item.name.casefold()):
-        log(f"{obj.type}: {obj.name} | collections={collection_path_for(obj, None)}")
+    # Preserve the complete, unabridged inventory as a workflow artifact.
+    # Printing thousands of anatomical objects directly would exceed GitHub's
+    # per-job log display limit, so only the summary goes to the live log.
+    WORK.mkdir(parents=True, exist_ok=True)
+    inventory_path = WORK / "source-inventory.txt"
+    collection_count = 0
+    object_count = 0
+    with inventory_path.open("w", encoding="utf-8") as inventory:
+        inventory.write("Z-ANATOMY COLLECTION AND OBJECT INVENTORY\\n")
+        inventory.write("===========================================\\n")
+        def walk(collection, depth=0):
+            nonlocal collection_count, object_count
+            collection_count += 1
+            inventory.write("  " * depth + f"[COLLECTION] {collection.name}\\n")
+            for obj in sorted(collection.objects, key=lambda item: item.name.casefold()):
+                object_count += 1
+                inventory.write("  " * (depth + 1) + f"[{obj.type}] {obj.name}\\n")
+            for child in sorted(collection.children, key=lambda item: item.name.casefold()):
+                walk(child, depth + 1)
+        walk(bpy.context.scene.collection)
+        inventory.write("\\nALL DATA OBJECTS\\n")
+        for obj in sorted(bpy.data.objects, key=lambda item: item.name.casefold()):
+            inventory.write(
+                f"{obj.type}: {obj.name} | collections={collection_path_for(obj, None)}\\n"
+            )
+    log("========== Z-ANATOMY INVENTORY COMPLETE ==========")
+    log(f"Full collection/object inventory: {inventory_path}")
+    log(f"Collections listed: {collection_count}; objects listed: {object_count}")
     log("========== END INVENTORY ==========")
-
 
 def all_collection_descendants(collection):
     yield collection
