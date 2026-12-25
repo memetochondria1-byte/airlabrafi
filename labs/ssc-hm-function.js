@@ -157,6 +157,7 @@ export function mount(item){
     return null;
   }
   const onGesture=event=>{
+    if(disposed)return;
     if(event.type==='hover'){
       const target=event.target;
       if(hoveredHandle&&hoveredHandle!==target&&hoveredHandle!==activeHandle)highlight(hoveredHandle,false);
