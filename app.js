@@ -205,13 +205,13 @@ async function startCamera(){
       console.warn('GPU hand tracking unavailable; retrying on CPU',gpuError);
       state.tracker=await vision.HandLandmarker.createFromOptions(files,{...options,baseOptions:{modelAssetPath:modelUrl,delegate:'CPU'}});
     }
-    state.cameraOn=true;state.tracking=true;$('#camera-state').classList.add('on');$('#camera-state span').textContent='Camera live';
+    state.cameraOn=true;state.tracking=true;$('#camera-state').classList.add('on');$('#camera-state span').textContent='ক্যামেরা চালু';
     $('#camera-toggle').textContent='◉';$('#camera-toggle').setAttribute('aria-label','Stop camera');
-    $('#permission-screen').classList.add('hidden');showToast('Camera ready · pinch to grab');
+    $('#permission-screen').classList.add('hidden');showToast('ক্যামেরা প্রস্তুত · চিমটি দিয়ে ধরুন');
     runHandLoop();
   }catch(error){
     console.error(error);stopCamera();$('#permission-screen').classList.remove('hidden');
-    const reason=error.name==='NotAllowedError'?'Camera permission denied. Allow camera access in Chrome site settings.':error.name==='NotFoundError'?'No camera was found on this device.':error.name==='NotReadableError'?'Camera is busy in another app. Close other camera apps and retry.':error.name==='SecurityError'?'Camera requires a secure HTTPS page.':'Camera setup failed: '+(error.message||error.name||'unknown error');
+    const reason=error.name==='NotAllowedError'?'ক্যামেরার অনুমতি দেওয়া হয়নি। ব্রাউজারের Site settings থেকে অনুমতি দিন।':error.name==='NotFoundError'?'এই ডিভাইসে কোনো ক্যামেরা পাওয়া যায়নি।':error.name==='NotReadableError'?'অন্য অ্যাপে ক্যামেরা ব্যবহৃত হচ্ছে। সেটি বন্ধ করে আবার চেষ্টা করুন।':error.name==='SecurityError'?'ক্যামেরার জন্য নিরাপদ HTTPS সংযোগ প্রয়োজন।':'ক্যামেরা চালু হয়নি: '+(error.message||error.name||'অজানা সমস্যা');
     showToast(reason);
     $('#enable-camera').disabled=false;$('#camera-toggle').disabled=false;
   }
@@ -233,7 +233,7 @@ function stopCamera(){
   if(state.stream)state.stream.getTracks().forEach(t=>t.stop());state.stream=null;
   if(state.tracker){state.tracker.close();state.tracker=null;}
   video.srcObject=null;video.classList.remove('ready');$('#camera-state').classList.remove('on');
-  $('#camera-state span').textContent='Camera off';$('#camera-toggle').textContent='◎';
+  $('#camera-state span').textContent='ক্যামেরা বন্ধ';$('#camera-toggle').textContent='◎';
   $('#camera-toggle').setAttribute('aria-label','Enable camera');$('#enable-camera').disabled=false;$('#camera-toggle').disabled=false;
   drawHandCursor();
 }

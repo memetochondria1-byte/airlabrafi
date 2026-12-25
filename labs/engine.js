@@ -1,4 +1,3 @@
-import {createHandInput} from './hand-tracking.js?v=20261225-1';
 /* Shared hand + pointer interaction layer for Protiva LABS.
    Camera frames stay local. Experiment modules own their physics and actions. */
 export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onReset=()=>{}}){
@@ -6,7 +5,6 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   let cameraState='off',cameraTask=null,cameraGeneration=0;
   let pinch=false,lastPinch=false,lastReset=0,smoothed=null;
   let lastTwistAngle=null,lastTiltAngle=null;
-  const handInput=createHandInput();
   const video=document.createElement('video');
   video.autoplay=true;video.playsInline=true;video.muted=true;
   Object.assign(video.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'cover',transform:'scaleX(-1)',borderRadius:'0',border:'0',opacity:'0',zIndex:'0',background:'#102629',pointerEvents:'none'});
@@ -21,19 +19,21 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   const externalCamera=shellRoot?.querySelector('.faraday-experiment-topbar #lab3d-camera');
   const externalReset=shellRoot?.querySelector('.faraday-experiment-topbar #lab3d-reset');
   const status=externalStatus||document.createElement('span');
-  if(!externalStatus){status.id='lab3d-status';status.textContent='ক্যামেরা বন্ধ · মাউস/টাচ প্রস্তুত';Object.assign(status.style,{padding:'8px 10px',borderRadius:'9px',background:'rgba(5,20,22,.86)',color:'#bcebdc',font:'10px monospace'});bar.append(status);}
+  if(!externalStatus){status.id='lab3d-status';status.textContent='CAMERA OFF · MOUSE/TOUCH READY';Object.assign(status.style,{padding:'8px 10px',borderRadius:'9px',background:'rgba(5,20,22,.86)',color:'#bcebdc',font:'10px monospace'});bar.append(status);}
   const cameraButton=externalCamera||document.createElement('button');
-  if(!externalCamera){cameraButton.type='button';cameraButton.textContent='হাত ট্র্যাকিং চালু করুন';Object.assign(cameraButton.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});bar.append(cameraButton);}
+  if(!externalCamera){cameraButton.type='button';cameraButton.textContent='Enable hand tracking';Object.assign(cameraButton.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});bar.append(cameraButton);}
   const resetButton=externalReset||document.createElement('button');
-  if(!externalReset){resetButton.type='button';resetButton.textContent='ল্যাব রিসেট';Object.assign(resetButton.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});bar.append(resetButton);}
+  if(!externalReset){resetButton.type='button';resetButton.textContent='Reset lab';Object.assign(resetButton.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});bar.append(resetButton);}
   host.style.position='relative';host.append(video,cursor,bar);
   const setStatus=s=>{status.textContent=s;};
   const wrapAngle=a=>{while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;return a;};
-  function pointFromLandmarks(lm,normalized){
+  function pointFromLandmarks(lm){
     const w=host.clientWidth||640,h=host.clientHeight||420,vw=video.videoWidth||w,vh=video.videoHeight||h;
     const scale=Math.max(w/vw,h/vh),rw=vw*scale,rh=vh*scale,cropX=(rw-w)/2,cropY=(rh-h)/2;
-    const p=normalized||{x:1-lm[8].x,y:lm[8].y};
-    return {x:p.x*rw-cropX,y:p.y*rh-cropY};
+    const raw={x:(1-lm[8].x)*rw-cropX,y:lm[8].y*rh-cropY};
+    if(!smoothed)smoothed=raw;
+    smoothed={x:smoothed.x*.68+raw.x*.32,y:smoothed.y*.68+raw.y*.32};
+    return smoothed;
   }
   function drawCursor(p,isPinching){
     ctx.clearRect(0,0,cursor.width,cursor.height);if(!p)return;
@@ -44,29 +44,44 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
   function openHand(lm){return [8,12,16,20].every((tip,i)=>lm[tip].y<lm[[6,10,14,18][i]].y-.01);}
   function handleHands(hands){
     const now=performance.now();
-    const input=hands.length?handInput.update(hands[0],now):handInput.lost(now);
-    if(!input.visible){
+    if(!hands.length){
       drawCursor(null,false);
-      if(input.released)onGesture({type:'release',source:'hand'});
-      lastPinch=false;pinch=false;lastTwistAngle=null;lastTiltAngle=null;
-      setStatus('হাত দেখা যাচ্ছে না · ক্যামেরার সামনে হাত আনুন');return;
+      if(lastPinch)onGesture({type:'release',source:'hand'});
+      lastPinch=false;pinch=false;lastTwistAngle=null;lastTiltAngle=null;smoothed=null;
+      setStatus('HAND NOT DETECTED · SHOW YOUR PALM');
+      return;
     }
-    const p=pointFromLandmarks(hands[0]||null,input.point);
-    pinch=input.pinch;drawCursor(p,pinch);
-    if(input.pressed)onGesture({type:'press',...p,source:'hand'});
-    if(hands.length){
-      onGesture({type:'hover',...p,source:'hand'});if(pinch&&!input.resumed)onGesture({type:'move',...p,source:'hand'});
-      if(input.released)onGesture({type:'release',...p,source:'hand'});
-      const lm=hands[0],twistAngle=Math.atan2(lm[17].y-lm[5].y,lm[17].x-lm[5].x),tiltAngle=Math.atan2(lm[9].y-lm[0].y,lm[9].x-lm[0].x);
-      if(input.pressed){lastTwistAngle=twistAngle;lastTiltAngle=tiltAngle;}
-      else if(pinch&&lastPinch){
-        if(lastTwistAngle!==null){const delta=wrapAngle(twistAngle-lastTwistAngle);if(Math.abs(delta)>.035)onGesture({type:'twist',angle:twistAngle,delta,...p,source:'hand'});}
-        if(lastTiltAngle!==null){const delta=wrapAngle(tiltAngle-lastTiltAngle);if(Math.abs(delta)>.035)onGesture({type:'tilt',angle:tiltAngle,delta,...p,source:'hand'});}
-        lastTwistAngle=twistAngle;lastTiltAngle=tiltAngle;
-      }else if(!pinch){lastTwistAngle=null;lastTiltAngle=null;}
-      if(hands.length>1&&openHand(hands[0])&&openHand(hands[1])&&now-lastReset>1800){lastReset=now;onReset();setStatus('দুই হাত খোলা · রিসেট');}
-      else setStatus(pinch?'চিমটি ধরা · বস্তু সরান':'হাত শনাক্ত · ধরতে চিমটি করুন');
+    const lm=hands[0],p=pointFromLandmarks(lm),distance=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y);
+    pinch=lastPinch?(distance<.068):(distance<.045);
+    drawCursor(p,pinch);
+    if(pinch&&!lastPinch)onGesture({type:'press',...p,source:'hand'});
+    onGesture({type:'hover',...p,source:'hand'});
+    if(pinch)onGesture({type:'move',...p,source:'hand'});
+    if(!pinch&&lastPinch){
+      onGesture({type:'release',...p,source:'hand'});
+      lastTwistAngle=null;lastTiltAngle=null;
     }
+
+    // Palm-axis rotation (MCP 5→17) is twist; forearm-to-palm axis (wrist→MCP 9) is tilt.
+    // Incremental wrapped deltas avoid jumps at ±PI and avoid repeatedly applying an old baseline.
+    const twistAngle=Math.atan2(lm[17].y-lm[5].y,lm[17].x-lm[5].x);
+    const tiltAngle=Math.atan2(lm[9].y-lm[0].y,lm[9].x-lm[0].x);
+    if(pinch&&!lastPinch){lastTwistAngle=twistAngle;lastTiltAngle=tiltAngle;}
+    else if(pinch&&lastPinch){
+      if(lastTwistAngle!==null){
+        const delta=wrapAngle(twistAngle-lastTwistAngle);
+        if(Math.abs(delta)>.035)onGesture({type:'twist',angle:twistAngle,delta,...p,source:'hand'});
+      }
+      if(lastTiltAngle!==null){
+        const delta=wrapAngle(tiltAngle-lastTiltAngle);
+        if(Math.abs(delta)>.035)onGesture({type:'tilt',angle:tiltAngle,delta,...p,source:'hand'});
+      }
+      lastTwistAngle=twistAngle;lastTiltAngle=tiltAngle;
+    }else if(!pinch){lastTwistAngle=null;lastTiltAngle=null;}
+
+    if(hands.length>1&&openHand(hands[0])&&openHand(hands[1])&&now-lastReset>1800){
+      lastReset=now;onReset();setStatus('TWO OPEN HANDS · RESET');
+    }else setStatus(pinch?'HAND PINCH · GRABBED':'HAND TRACKED · PINCH TO INTERACT');
     lastPinch=pinch;
   }
   function releaseMedia(){
@@ -74,10 +89,10 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
     if(tracker){try{tracker.close();}catch{}tracker=null;}
     video.pause();video.srcObject=null;video.style.opacity='0';
-    cameraButton.textContent='হাত ট্র্যাকিং চালু করুন';
+    cameraButton.textContent='Enable hand tracking';
     cameraButton.disabled=false;
     drawCursor(null,false);
-    lastPinch=false;pinch=false;lastTwistAngle=null;lastTiltAngle=null;smoothed=null;handInput.reset();
+    lastPinch=false;pinch=false;lastTwistAngle=null;lastTiltAngle=null;smoothed=null;
   }
   async function stopCamera(){
     cameraGeneration++;
@@ -85,7 +100,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     cameraState='off';
     cancelAnimationFrame(raf);raf=0;
     releaseMedia();
-    setStatus('ক্যামেরা বন্ধ · মাউস/টাচ প্রস্তুত');
+    setStatus('CAMERA OFF · MOUSE/TOUCH READY');
     return false;
   }
   async function startCamera(){
@@ -94,7 +109,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
     if(cameraTask)return cameraTask;
     const generation=++cameraGeneration;
     const current=()=>!disposed&&generation===cameraGeneration;
-    cameraState='starting';cameraButton.disabled=true;setStatus('ক্যামেরার অনুমতি চাওয়া হচ্ছে…');
+    cameraState='starting';cameraButton.disabled=true;setStatus('REQUESTING CAMERA PERMISSION…');
     let task;
     task=(async()=>{
       let localStream=null,localTracker=null;
@@ -116,13 +131,13 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
         catch(e){localTracker=await vision.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numHands:2});}
         if(!current()){try{localTracker.close();}catch{}return false;}
         tracker=localTracker;tracking=true;cameraState='on';video.style.opacity='.34';cameraButton.textContent='Stop camera';
-        setStatus('ক্যামেরা চালু · হাত ডিভাইসেই প্রসেস হচ্ছে');
+        setStatus('CAMERA LIVE · LOCAL HAND TRACKING');
         const loop=()=>{
           if(disposed||generation!==cameraGeneration||cameraState!=='on')return;
           if(video.readyState>=2&&video.currentTime!==lastVideoTime){
             lastVideoTime=video.currentTime;
             try{const result=tracker?.detectForVideo(video,performance.now());handleHands(result?.landmarks||[]);}
-            catch(error){console.warn('Protiva LABS hand tracking frame failed:',error);setStatus('ট্র্যাকিং থেমেছে · ক্যামেরা আবার চালু করুন');}
+            catch(error){console.warn('Protiva LABS hand tracking frame failed:',error);setStatus('TRACKING PAUSED · RESTART CAMERA');}
           }
           raf=requestAnimationFrame(loop);
         };
@@ -131,7 +146,7 @@ export function createLabEngine({host,scene,camera,renderer,onGesture=()=>{},onR
         if(current()){
           if(localTracker){try{localTracker.close();}catch{}}
           releaseMedia();cameraState='off';
-          setStatus(error.name==='NotAllowedError'?'ক্যামেরার অনুমতি নেই · সাইট সেটিংসে অনুমতি দিন':error.name==='NotFoundError'?'কোনো ক্যামেরা পাওয়া যায়নি':error.name==='NotReadableError'?'অন্য অ্যাপে ক্যামেরা ব্যবহৃত হচ্ছে':'ক্যামেরা/ট্র্যাকার চালু হয়নি · আলো ও সংযোগ পরীক্ষা করুন');
+          setStatus(error.name==='NotAllowedError'?'PERMISSION DENIED · ALLOW CAMERA IN SITE SETTINGS':error.name==='NotFoundError'?'NO CAMERA FOUND':error.name==='NotReadableError'?'CAMERA BUSY IN ANOTHER APP':'TRACKER/CAMERA FAILED · '+(error.message||'CHECK LIGHT AND CONNECTION'));
           console.warn('Protiva LABS camera unavailable:',error);
         }else if(localStream)localStream.getTracks().forEach(track=>track.stop());
         return false;
