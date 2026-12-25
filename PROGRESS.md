@@ -147,3 +147,4 @@ Legend: **PILOT** = first camera-review candidate; **PENDING** = not yet approve
 - 2026-12-25: Confirmed `ssc-p-measure.js` imports shared engine and gates five separate apparatus actions.
 - 2026-12-25: Corrected `labs/ssc-p-measure.spec.md` to match actual hand workflow (commit `9353f1e5b19e5534b87ef14e8dd8349c6e88d59f`).
 - 2026-12-25: No camera/browser test has been performed in this session. Pilot awaits user's camera review.
+- 2026-12-25: User camera review found the pilot stuck at the camera-permission request and no visible camera feed. Updated shared `labs/engine.js` (commit `1f606fb8bc90287e37e6924a2abb48eb47039d57`) with a 15-second permission-prompt timeout, recovery/retry state, stale-stream cleanup, clearer Chrome camera-permission guidance, and an explicit live-feed class. This is a source-level fix only; the camera still needs a fresh browser test.
