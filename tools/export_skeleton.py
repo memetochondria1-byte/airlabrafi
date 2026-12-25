@@ -24,7 +24,7 @@ SKELETON_TERMS = (
     "sistema oseo", "esqueleto", "skelet",
 )
 EXCLUDE_TERMS = (
-    "muscle", "muscular", "ligament", "tendon", "cartilage", "skin",
+    "muscle", "muscular", "ligament", "tendon", "cartilage", "sinus of", "skin",
     "arter", "vein", "nerve", "organ", "label", "annotation", "text",
     "musculo", "ligament", "tendón", "cartílago",
 )
@@ -110,22 +110,22 @@ def print_scene_inventory(bpy) -> None:
     collection_count = 0
     object_count = 0
     with inventory_path.open("w", encoding="utf-8") as inventory:
-        inventory.write("Z-ANATOMY COLLECTION AND OBJECT INVENTORY\\n")
-        inventory.write("===========================================\\n")
+        inventory.write("Z-ANATOMY COLLECTION AND OBJECT INVENTORY\n")
+        inventory.write("===========================================\n")
         def walk(collection, depth=0):
             nonlocal collection_count, object_count
             collection_count += 1
-            inventory.write("  " * depth + f"[COLLECTION] {collection.name}\\n")
+            inventory.write("  " * depth + f"[COLLECTION] {collection.name}\n")
             for obj in sorted(collection.objects, key=lambda item: item.name.casefold()):
                 object_count += 1
-                inventory.write("  " * (depth + 1) + f"[{obj.type}] {obj.name}\\n")
+                inventory.write("  " * (depth + 1) + f"[{obj.type}] {obj.name}\n")
             for child in sorted(collection.children, key=lambda item: item.name.casefold()):
                 walk(child, depth + 1)
         walk(bpy.context.scene.collection)
-        inventory.write("\\nALL DATA OBJECTS\\n")
+        inventory.write("\nALL DATA OBJECTS\n")
         for obj in sorted(bpy.data.objects, key=lambda item: item.name.casefold()):
             inventory.write(
-                f"{obj.type}: {obj.name} | collections={collection_path_for(obj, None)}\\n"
+                f"{obj.type}: {obj.name} | collections={collection_path_for(obj, None)}\n"
             )
     log("========== Z-ANATOMY INVENTORY COMPLETE ==========")
     log(f"Full collection/object inventory: {inventory_path}")
@@ -186,6 +186,12 @@ def export_model():
             continue
         label = obj.name.casefold()
         if any(term in label for term in EXCLUDE_TERMS):
+            continue
+        # Z-Anatomy names the full left/right bones with .l/.r suffixes.
+        # The .i/.j objects are individual anatomical landmarks/surfaces,
+        # not complete bones; keep unsuffixed midline bones and .l/.r bones.
+        suffix = obj.name.rsplit(".", 1)[-1].casefold() if "." in obj.name else ""
+        if suffix and suffix not in {"l", "r"}:
             continue
         meshes.append(obj)
 
