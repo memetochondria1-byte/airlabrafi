@@ -1,30 +1,25 @@
-# মানব কঙ্কালের অস্থি শনাক্তকরণ (Human skeletal-bone identification)
+# HSC Biology: Human skeletal-bone identification
 
-- **Catalogue ID:** `hsc-b-skeleton`
-- **Curriculum label:** HSC Biology 2nd paper · reference practical
-- **Learning aim:** Explore the model and interpret its calculated output.
-- **Model relation:** `Skeletal anatomy recognition`
+## Source asset
+- Real Z-Anatomy skeletal-system geometry exported to `assets/skeleton.glb`.
+- 257 separate mesh objects; no hand-drawn substitute geometry.
+- Draco-compressed GLB, below 10 MB.
+- Attribution and share-alike terms: `assets/CREDITS.md` (CC BY-SA 4.0).
 
-## Virtual apparatus
+## Interaction
+1. Enable the camera from the lab header, or continue with pointer/touch.
+2. Pinch an individual bone to pick it up.
+3. Move the hand away from the skeleton to pull that bone out.
+4. Twist the wrist to rotate the held bone; hand tilt adds a second rotation axis.
+5. Release the pinch. The selected bone eases back to its original position, rotation and scale.
+6. Select another bone to repeat.
 
-Dedicated ID-specific Three.js apparatus branch: `experiment-lab.js`. Dedicated route: `labs/hsc-b-skeleton.js`. Virtual model only; no physical specimen handling instructions.
+The lab loads the original GLB with Three.js GLTFLoader and DRACOLoader. It does not generate replacement bones or fallback primitives. If the GLB or Draco decoder fails to load, the lab reports the error and does not show a fake skeleton.
 
-## Parameters
+## Names
+Each selectable mesh retains its source object name. The selected-bone panel and floating label show Bangla and English names. Common bones have curated Bangla labels; less common structures use a Bangla bone prefix with the exact English source name.
 
-- অস্থি নির্বাচন / Select bone: 0–3 ; initial 0
-
-## Student workflow
-
-1. Inspect the specimen model and rotate with pointer/touch drag; select visible structures where supported. Optional hand tracking uses pinch/drag.
-2. Change the selector or parameter and observe the highlighted structure and live output.
-3. Record the observation in the table; compare with another selected structure or setting.
-
-## Output and reset
-
-The lab displays a live label/result and captures the current selection in the observation table. Reset restores the starting state; clear removes recorded rows.
-
-## Model limitations
-
-This is a simplified educational model and not a replacement for a supervised microscope or specimen practical. Confirm practical wording and syllabus alignment with current NCTB/board guidance and the teacher's notebook.
-
-**Implementation status:** source routed; browser/camera not tested.
+## Limitations
+- Educational anatomy recognition only; not a medical diagnostic or clinical training tool.
+- Browser camera access requires HTTPS and explicit permission.
+- Webcam/hand tracking must be tested in a real browser session; a successful code build does not prove camera compatibility on every device.
