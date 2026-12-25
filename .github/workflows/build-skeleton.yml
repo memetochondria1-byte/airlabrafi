@@ -58,6 +58,14 @@ jobs:
           mkdir -p assets
           blender --app-template Z-Anatomy --background --python tools/export_skeleton.py
 
+      - name: Upload full source inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: z-anatomy-source-inventory
+          path: ${{ runner.temp }}/z-anatomy-build/source-inventory.txt
+          if-no-files-found: ignore
+
       - name: Verify and commit generated asset with attribution
         shell: bash
         env:
