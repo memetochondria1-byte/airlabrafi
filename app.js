@@ -130,7 +130,7 @@ renderer.domElement.addEventListener('pointercancel',()=>state.dragging=false);
 renderer.domElement.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>0)setMagnetTarget(state.targetX+Math.sign(e.deltaY)*.12);},{passive:true});
 
 const handEngine=createLabEngine({
-  host:sceneHost,scene,camera,renderer,
+  host:sceneHost,scene,camera,renderer,interactionRoot:lab,
   cameraButton:$('#camera-toggle'),
   pointerControls:false,
   pickTarget:()=>null,
