@@ -232,12 +232,15 @@ def export_model():
         )
 
     # Remove hidden/disabled objects from export and apply transforms.
+    # Explicitly deselect the full scene first: Blender's transform operator
+    # acts on every selected object, not only the active bone.
+    bpy.ops.object.select_all(action="DESELECT")
     for obj in bone_objects:
         obj.hide_render = False
         obj.hide_viewport = False
         obj.hide_set(False)
-        bpy.context.view_layer.objects.active = obj
         obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         obj.select_set(False)
 
