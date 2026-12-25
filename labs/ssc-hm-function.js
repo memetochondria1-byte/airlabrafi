@@ -183,13 +183,13 @@ export function mount(item){
       event.target.rotation.z+=event.delta;
     }
   };
-  function reset(){
-    values={...defaults};
-    for(const [id,value] of Object.entries(defaults))setControl(id,value);
-    updateGraph();activeHandle=null;inspected=false;adjusted=false;
+  function syncReset(){
+    readControls();updateGraph();activeHandle=null;inspected=false;adjusted=false;
     dispatchStep(0,'লেখচিত্রের অংশগুলো শনাক্ত করুন','ঢাল, ছেদক ও ইনপুট বিন্দুতে pinch করুন।','Pinch the slope, intercept and input point handles.','একটি মান পরিবর্তন করুন','Change a parameter');
     setStatus('READY · PINCH A GRAPH HANDLE');
   }
+  const resetSim=document.querySelector('#reset-sim');
+  function reset(){if(resetSim)resetSim.click();else{for(const [id,value] of Object.entries(defaults)){const el=input(id);if(el)el.value=String(value);}syncReset();}}
   const engine=createLabEngine({
     host,scene,camera,renderer,onGesture,onReset:reset,
     cameraButton:document.querySelector('#lab3d-camera'),
@@ -199,6 +199,7 @@ export function mount(item){
   });
   const controlInput=()=>{readControls();updateGraph();if(!inspected){inspected=true;document.querySelector('#lab-step-observe')?.click();}if(!adjusted){adjusted=true;document.querySelector('#lab-step-adjust')?.click();}dispatchStep(2,'ফলাফল ও সমীকরণ মিলিয়ে দেখুন','পরামিতি বদলালে লেখচিত্র ও ফলাফলও বদলাবে।','Changing a parameter updates the graph and calculated value.','পাঠ নথিভুক্ত করুন','Record the observation',true);};
   controls?.addEventListener('input',controlInput);
+  resetSim?.addEventListener('click',syncReset);
   updateGraph();
   dispatchStep(0,'লেখচিত্রের অংশগুলো শনাক্ত করুন','ঢাল, ছেদক ও ইনপুট বিন্দুতে pinch করুন।','Pinch the slope, intercept and input point handles.','একটি মান পরিবর্তন করুন','Change a parameter');
   setStatus('READY · PINCH A GRAPH HANDLE');
@@ -206,7 +207,7 @@ export function mount(item){
   const ro=new ResizeObserver(resize);ro.observe(host);
   const animate=()=>{if(disposed)return;animation=requestAnimationFrame(animate);renderer.render(scene,camera);};animate();
   return{reset,dispose(){
-    if(disposed)return;disposed=true;cancelAnimationFrame(animation);ro.disconnect();controls?.removeEventListener('input',controlInput);
+    if(disposed)return;disposed=true;cancelAnimationFrame(animation);ro.disconnect();controls?.removeEventListener('input',controlInput);resetSim?.removeEventListener('click',syncReset);
     engine.dispose();renderer.dispose();renderer.domElement.remove();axisLabels.forEach(s=>s.userData.dispose?.());
     graphLine?.geometry.dispose();guideLine.geometry.dispose();grid.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==gridMat&&o.material!==axisMat&&o.material!==axisAccent)o.material.dispose?.();});
     gridMat.dispose();axisMat.dispose();axisAccent.dispose();graphMaterial.dispose();slopeMaterial.dispose();interceptMaterial.dispose();pointMaterial.dispose();guideMat.dispose();
