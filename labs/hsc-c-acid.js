@@ -55,7 +55,7 @@ export function mount(item){
     $('titration-state').textContent=(state.open?'স্টপকক খোলা':'স্টপকক বন্ধ')+' · '+state.volume.toFixed(2)+' mL';
     $('titration-result').textContent=state.complete?'সমতুল্যতা অর্জিত · আদর্শ ১:১ মোল অনুপাত':state.volume>10?'সমতুল্যতা অতিক্রম করেছে':'ছাত্রের action-এর অপেক্ষায়';
   }
-  function reset(){state.open=false;state.volume=0;state.step=0;state.complete=false;liquid.material=indicator;liquid.scale.y=1;liquid.position.y=-.42;tap.rotation.z=0;drop.visible=false;update();}
+  function reset(){state.open=false;state.volume=0;state.step=0;state.complete=false;flask.position.set(.15,-.63,0);liquid.material=indicator;liquid.scale.y=1;liquid.position.y=-.42;tap.rotation.z=0;drop.visible=false;update();}
   function act(g){
     const rect=renderer.domElement.getBoundingClientRect(),nx=(g.x/Math.max(1,rect.width))*2-1,ny=-(g.y/Math.max(1,rect.height))*2+1;
     v.set(nx,ny);ray.setFromCamera(v,camera);
