@@ -1,0 +1,50 @@
+name: Validate Protiva LABS
+
+on:
+  push:
+    branches:
+      - rebuild/faraday-grade-unified-engine
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --input-type=module --check < "$file"
+          done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
+      - name: Verify every catalogue route uses the shared engine
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const files=fs.readdirSync('labs').filter(name=>name.endsWith('.js')&&!['engine.js','shell.js'].includes(name));
+          const errors=[];
+          for(const name of files){
+            const source=fs.readFileSync(path.join('labs',name),'utf8');
+            if(name==='hsc-c-acid.js'){
+              if(!source.includes("from './engine.js?v=20261225-01'")) errors.push(name+' does not import the shared engine');
+            }else if(!source.includes("experiment-lab.js?v=20261225-01")){
+              errors.push(name+' does not route through the shared generic adapter');
+            }
+          }
+          const app=fs.readFileSync('app.js','utf8');
+          if(!app.includes("from './labs/engine.js?v=20261225-01'")) errors.push('Faraday app.js does not import the shared engine');
+          if(errors.length){console.error(errors.join('\n'));process.exit(1);}
+          console.log('Shared engine route check passed for '+files.length+' lab modules plus Faraday.');
+          NODE
