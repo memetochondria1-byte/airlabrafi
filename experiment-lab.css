@@ -25,7 +25,7 @@
 @media(max-width:720px){.lab3d-caption{max-width:calc(100% - 20px);font-size:9px;}}
 
 /* Faraday-inspired immersive shell shared by the individual experiment scenes */
-.faraday-experiment-shell{min-height:760px;margin:0 -2px 30px;border:1px solid var(--theme-accent-soft);border-radius:20px;overflow:hidden;background:var(--theme-bg);color:var(--theme-muted);box-shadow:0 24px 80px var(--theme-shadow);font-family:'DM Sans','Hind Siliguri',sans-serif}
+.faraday-experiment-shell{min-height:760px;margin:0 -2px 30px;border:1px solid var(--theme-accent-soft);border-radius:20px;overflow:hidden;background:var(--theme-bg);color:var(--theme-muted);box-shadow:0 24px 80px var(--theme-shadow);font-family:'Manrope','Li Ador Noirrit',sans-serif}
 .faraday-experiment-topbar{min-height:70px;display:flex;align-items:center;gap:18px;padding:12px 18px;background:var(--theme-bg);border-bottom:1px solid var(--theme-border);position:relative;z-index:8}
 .faraday-experiment-topbar button{border:1px solid var(--theme-accent-soft);background:var(--theme-surface);color:var(--theme-muted);border-radius:9px;padding:9px 12px;cursor:pointer;font-size:11px}
 .faraday-experiment-topbar button:hover{background:var(--theme-surface-muted);border-color:var(--theme-accent-soft)}
@@ -41,7 +41,7 @@
 .faraday-experiment-info,.faraday-experiment-controls{position:absolute;z-index:4;top:20px;bottom:76px;width:278px;padding:20px 18px;border:1px solid var(--theme-border);border-radius:15px;background:var(--theme-bg);backdrop-filter:blur(20px);box-shadow:0 18px 55px var(--theme-shadow);overflow:auto;scrollbar-width:thin}
 .faraday-experiment-info{left:18px}.faraday-experiment-controls{right:18px}
 .faraday-info-eyebrow,.faraday-result-label,.faraday-control-heading,.faraday-formula-card>span{font:8px 'DM Mono',monospace;letter-spacing:1.1px;color:var(--theme-muted)}
-.faraday-experiment-info h2{font:600 23px/1.45 'Hind Siliguri','DM Sans',sans-serif;margin:17px 0 5px;color:var(--theme-muted)}
+.faraday-experiment-info h2{font:600 23px/1.45 'Li Ador Noirrit','Manrope',sans-serif;margin:17px 0 5px;color:var(--theme-muted)}
 .faraday-info-subtitle{font-size:11px;line-height:1.7;color:var(--theme-muted);margin:0}
 .faraday-panel-rule{height:1px;background:var(--theme-surface-muted);margin:17px 0}
 .faraday-result-value{display:flex;align-items:baseline;gap:8px;margin:6px 0 14px}.faraday-result-value strong{font:500 34px 'DM Mono',monospace;color:var(--theme-muted);letter-spacing:-1.5px}.faraday-result-value small{font:10px 'DM Mono',monospace;color:var(--theme-accent)}
@@ -64,3 +64,7 @@
 
 /* Warm surface and contrast overrides; no layout or behavior changes. */
 .immersive-lab,.faraday-experiment-shell{background:var(--theme-stage)!important;color:var(--theme-text)!important}.lab3d-pill,.lab3d-actions button{background:var(--theme-glass)!important;color:var(--theme-text)!important;border-color:var(--theme-border)!important}.faraday-experiment-topbar,.faraday-experiment-info,.faraday-experiment-controls{background:var(--theme-glass)!important;color:var(--theme-text)!important}.faraday-experiment-topbar button{color:var(--theme-text)!important}.lab3d-caption{background:var(--theme-glass)!important;color:var(--theme-muted)!important}
+/* Consistent brand typography in every embedded experiment header. */
+.faraday-brand-logo{display:block;width:38px;height:38px;flex:0 0 38px;object-fit:contain;padding:3px;border:1px solid var(--theme-border);border-radius:10px;background:#fff;}
+.faraday-brand b{font-family:'Manrope','Li Ador Noirrit',sans-serif!important;font-size:10px;font-weight:800;letter-spacing:1.2px;}
+.faraday-brand small{font-family:'Manrope','Li Ador Noirrit',sans-serif!important;font-size:8px;letter-spacing:.8px;}
