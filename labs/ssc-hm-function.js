@@ -113,8 +113,8 @@ export function mount(item){
       if(e)e.textContent=result.bn||result.en||'';
     }
   }
-  function updateGraph(skip=null){
-    readControls();
+  function updateGraph(skip=null,readValues=true){
+    if(readValues)readControls();
     if(graphLine){graph.remove(graphLine);graphLine.geometry.dispose();graphLine=null;}
     const points=[];
     for(let i=0;i<=120;i++){
@@ -173,7 +173,7 @@ export function mount(item){
       }else if(activeHandle===inputPoint){
         values.x=clamp(activeHandle.position.x/.2,-10,10);
       }
-      updateGraph(activeHandle);updateResult();
+      updateGraph(activeHandle,false);updateResult();
     }else if(event.type==='release'&&activeHandle){
       highlight(activeHandle,false);commitHandle(activeHandle);
     }else if(event.type==='lost'){
