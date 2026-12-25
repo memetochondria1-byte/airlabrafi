@@ -7,7 +7,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  * gesture state, cursor, dwell activation, drag transforms and camera controls.
  */
 export function createLabEngine({
-  host, scene, camera, renderer, onGesture=()=>{}, onReset=()=>{},
+  host, scene, camera, renderer, interactionRoot=null, onGesture=()=>{}, onReset=()=>{},
   cameraButton: externalCameraButton=null, resetButton: externalResetButton=null,
   statusElement=null, pickTarget=null, pointerControls=true,
   onCameraState=()=>{}, onCameraError=()=>{},
@@ -20,9 +20,10 @@ export function createLabEngine({
   let openPoint=null,lastHandSpan=null,zoomDistance=null,dragStart=null,dragMoved=0,vSince=0,vLatched=false;
   let dwellTarget=null,dwellStart=0,dwellFired=false;
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),cameraTarget=new THREE.Vector3();
+  const uiRoot=interactionRoot||host.closest('.faraday-experiment-shell')||host;
   const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;
   Object.assign(video.style,{position:'absolute',right:'16px',top:'58px',width:'clamp(110px,18%,170px)',aspectRatio:'4/3',objectFit:'cover',transform:'scaleX(-1)',borderRadius:'12px',border:'1px solid rgba(126,231,202,.5)',opacity:'0',zIndex:'5',background:'#102629',pointerEvents:'none'});
-  const cursor=document.createElement('canvas');cursor.width=host.clientWidth||640;cursor.height=host.clientHeight||420;
+  const cursor=document.createElement('canvas');cursor.width=uiRoot.clientWidth||640;cursor.height=uiRoot.clientHeight||420;
   Object.assign(cursor.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'7'});
   const ctx=cursor.getContext('2d');
   const bar=document.createElement('div');bar.className='lab-engine-controls';
@@ -40,14 +41,16 @@ export function createLabEngine({
   resetButton.type='button';if(ownReset)resetButton.textContent='Reset lab';
   for(const b of [cameraButton,resetButton])Object.assign(b.style,{padding:'8px 10px',borderRadius:'9px',border:'1px solid rgba(124,228,199,.3)',background:'#102b2b',color:'#e8fff5',cursor:'pointer'});
   bar.append(miniStatus,ownCamera?cameraButton:proxyCamera,ownReset?resetButton:proxyReset);
-  host.style.position='relative';host.append(video,cursor,bar);
+  host.style.position='relative';if(getComputedStyle(uiRoot).position==='static')uiRoot.style.position='relative';
+  host.append(video,bar);uiRoot.append(cursor);
   const setStatus=s=>{status.textContent=s;miniStatus.textContent=s;};
   function pointFromLandmarks(lm){
-    const raw={x:(1-lm[8].x)*host.clientWidth,y:lm[8].y*host.clientHeight};
+    const raw={x:(1-lm[8].x)*uiRoot.clientWidth,y:lm[8].y*uiRoot.clientHeight};
     if(!smoothed)smoothed=raw;
     smoothed={x:smoothed.x*.68+raw.x*.32,y:smoothed.y*.68+raw.y*.32};
     return smoothed;
   }
+  function pointInHost(p){const rootRect=uiRoot.getBoundingClientRect(),hostRect=host.getBoundingClientRect();return{x:p.x-(hostRect.left-rootRect.left),y:p.y-(hostRect.top-rootRect.top)};}
   function drawCursor(p,isPinching,progress=0){
     ctx.clearRect(0,0,cursor.width,cursor.height);if(!p)return;
     ctx.save();ctx.strokeStyle=isPinching?'#f0b982':'#86f0d4';ctx.fillStyle=isPinching?'rgba(240,185,130,.15)':'rgba(134,240,212,.12)';ctx.lineWidth=2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=14;
@@ -114,7 +117,7 @@ export function createLabEngine({
   }
   function updateDwell(p,now){
     if(!dwellEnabled||pinch)return 0;
-    const rect=host.getBoundingClientRect(),el=document.elementFromPoint(rect.left+p.x,rect.top+p.y);
+    const rect=uiRoot.getBoundingClientRect(),el=document.elementFromPoint(rect.left+p.x,rect.top+p.y);
     const target=el?.closest?.('button:not(:disabled),[role="button"]:not([aria-disabled="true"]),input[type="button"]:not(:disabled),input[type="submit"]:not(:disabled)');
     if(!target){
       dwellTarget=null;dwellStart=0;dwellFired=false;return 0;
@@ -131,13 +134,13 @@ export function createLabEngine({
       if(lastPinch){const target=endDrag();onGesture({type:'release',target,source:'hand',lost:true,moved:dragMoved});lastPinch=false;pinch=false;}
       openPoint=null;lastHandSpan=null;zoomDistance=null;dwellTarget=null;dwellStart=0;dwellFired=false;vSince=0;vLatched=false;return;
     }
-    const lm=hands[0],p=pointFromLandmarks(lm);
+    const lm=hands[0],uiPoint=pointFromLandmarks(lm),p=pointInHost(uiPoint);
     const pinchDistance=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y);
     const palmWidth=Math.max(.035,Math.hypot(lm[5].x-lm[17].x,lm[5].y-lm[17].y));
     const ratio=pinchDistance/palmWidth;
     pinch=lastPinch?(ratio<.48):(ratio<.34);
     const v=vSign(lm);if(v){if(!vSince)vSince=now;if(now-vSince>1200&&!vLatched){vLatched=true;onGesture({type:'v-sign',source:'hand'});}}else{vSince=0;vLatched=false;}
-    const dwell=updateDwell(p,now);drawCursor(p,pinch,dwell);
+    const dwell=updateDwell(uiPoint,now);drawCursor(uiPoint,pinch,dwell);
     if(pinch&&!lastPinch){
       const target=beginDrag(p);
       onGesture({type:'press',target,...p,source:'hand'});
@@ -219,7 +222,7 @@ export function createLabEngine({
   if(pointerControls){
     renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',up);renderer.domElement.addEventListener('lostpointercapture',up);
   }
-  const resize=()=>{cursor.width=Math.max(1,host.clientWidth);cursor.height=Math.max(1,host.clientHeight);};const ro=new ResizeObserver(resize);ro.observe(host);
+  const resize=()=>{cursor.width=Math.max(1,uiRoot.clientWidth);cursor.height=Math.max(1,uiRoot.clientHeight);};const ro=new ResizeObserver(resize);ro.observe(uiRoot);
   function dispose(){
     if(disposed)return;disposed=true;cancelAnimationFrame(raf);stopCamera();ro.disconnect();
     if(pointerControls){renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointercancel',up);renderer.domElement.removeEventListener('lostpointercapture',up);}
