@@ -2,6 +2,8 @@
 
 ## Human skeleton model
 
+**Z-Anatomy, CC BY-SA 4.0.**
+
 Derived from **Z-Anatomy – The libre 3D atlas of anatomy**,
 repository: https://github.com/Z-Anatomy/Models-of-human-anatomy
 
