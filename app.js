@@ -136,7 +136,7 @@ const handEngine=createLabEngine({
   dwellEnabled:true,
   onReset:()=>{setMagnetTarget(-2.15);state.pinch=false;},
   onCameraState:live=>{
-    state.cameraOn=live;
+    state.cameraOn=live;if(!live){state.cursor=null;state.pinch=false;}
     $('#camera-state').classList.toggle('on',live);
     $('#camera-state span').textContent=live?'Camera live':'Camera off';
     $('#camera-toggle').setAttribute('aria-label',live?'Stop camera':'Enable camera');
@@ -149,6 +149,7 @@ const handEngine=createLabEngine({
   },
   onGesture:event=>{
     const rect=sceneHost.getBoundingClientRect(),clientX=rect.left+(event.x||0);
+    if(event.type==='lost')state.cursor=null;
     if(event.type==='hover')state.cursor={x:clientX,y:rect.top+(event.y||0),pinch:state.pinch};
     if(event.type==='press'){
       state.pinch=true;setTargetFromScreen(clientX);
