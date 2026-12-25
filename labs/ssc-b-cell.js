@@ -2,7 +2,7 @@
  * Apparatus geometry and experiment-specific motion are registered in experiment-lab.js.
  * This file pins the route to one catalogue ID so unrelated experiments cannot be mounted here.
  */
-import { mountExperimentLab } from '../experiment-lab.js';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261225-01';
 
 const EXPERIMENT_ID = "ssc-b-cell";
 export function mount(item) {

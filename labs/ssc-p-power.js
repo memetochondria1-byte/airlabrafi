@@ -1,5 +1,5 @@
 /* SSC power concept lab: lift a virtual load and time the work interval. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261224-16';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261225-01?v=20261224-16';
 const EXPERIMENT_ID="ssc-p-power";
 const workflow={
  steps:[
