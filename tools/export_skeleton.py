@@ -132,8 +132,19 @@ def export_model():
     # above and matched semantically at runtime.
     candidates = []
     for collection in bpy.data.collections:
-        name = collection.name.casefold()
-        score = sum(1 for term in SKELETON_TERMS if term in name)
+        name = collection.name.casefold().strip()
+        # Prefer the actual system-level collection over incidental labels
+        # such as "bone marrow" or "head of bone" elsewhere in the atlas.
+        if "skeletal system" in name:
+            score = 100
+        elif "skeleton" in name or "squelette" in name or "esqueleto" in name:
+            score = 90
+        elif "osteolog" in name:
+            score = 80
+        elif name in {"bone", "bones", "ossa", "ossature"}:
+            score = 60
+        else:
+            score = 0
         if score:
             candidates.append((score, collection))
     candidates.sort(key=lambda pair: (-pair[0], pair[1].name.casefold()))
@@ -142,7 +153,7 @@ def export_model():
     if candidates:
         best_score = candidates[0][0]
         best = [collection for score, collection in candidates if score == best_score]
-        log("Detected skeletal collection candidate(s): " + ", ".join(c.name for c in best))
+        log("Detected skeletal system collection: " + ", ".join(c.name for c in best))
         for collection in best:
             for descendant in all_collection_descendants(collection):
                 selected.update(descendant.objects)
