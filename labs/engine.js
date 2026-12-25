@@ -122,7 +122,7 @@ export function createLabEngine({
   function handleHands(hands){
     const now=performance.now();
     if(!hands.length){
-      drawCursor(null,false);
+      drawCursor(null,false);onGesture({type:'lost',source:'hand'});
       if(lastPinch){const target=endDrag();onGesture({type:'release',target,source:'hand',lost:true,moved:dragMoved});lastPinch=false;pinch=false;}
       openPoint=null;lastHandSpan=null;zoomDistance=null;dwellTarget=null;dwellStart=0;dwellFired=false;return;
     }
