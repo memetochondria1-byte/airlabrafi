@@ -655,6 +655,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
         handCtx.clearRect(0,0,handCursor.width,handCursor.height);handCtx.save();handCtx.strokeStyle=pinch?'#f0b982':'#86f0d4';handCtx.fillStyle=pinch?'rgba(240,185,130,.16)':'rgba(134,240,212,.12)';handCtx.lineWidth=2;handCtx.shadowColor=handCtx.strokeStyle;handCtx.shadowBlur=14;handCtx.beginPath();handCtx.arc(point.x,point.y,pinch?18:13,0,Math.PI*2);handCtx.fill();handCtx.stroke();handCtx.restore();
         if(hands.length){
           if(guidedSteps.length){
+            if(pinch&&input.resumed&&handGuidedTarget)handLastPoint=point;
             const step=guidedSteps[guidedIndex],waiting=step?.minWaitMs&&now-(scene.userData.coolingStarted||0)<step.minWaitMs,target=step?.type==='drag'?resolvePart(step.target):null;
             if(pinch&&!handPinchPrev){
               handGuidedTarget=null;handLastPoint=point;handMoved=0;
