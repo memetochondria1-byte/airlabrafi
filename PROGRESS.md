@@ -25,6 +25,15 @@ Generic lab bridge: `experiment-lab.js`
 
 All experiment routes must use `labs/engine.js`. Dedicated subject modules may own their 3D apparatus and domain-specific interaction logic, but must not create a second camera/hand tracker. Generic routes must use `experiment-lab.js` → `labs/engine.js`.
 
+Shared interaction contract currently implemented in `labs/engine.js`:
+- Palm-width-relative pinch with hysteresis; independent object targeting and drag.
+- Hand cursor spans the full experiment shell, so controls outside the 3D canvas remain reachable.
+- Wrist twist/tilt events for knobs and rotatable objects.
+- Open-palm rotation within the 3D viewport; two-hand pinch-distance zoom.
+- Dwell activation for buttons (0.9 s) and hand-position control of range sliders.
+- In-stage camera/reset proxies, object snap metadata and hand-loss release handling.
+- Mouse/touch fallback remains available.
+
 Current dedicated modules:
 - `hsc-c-acid`
 - `hsc-b-skeleton`
@@ -178,6 +187,6 @@ For the standalone benchmark, open `http://localhost:8000/faraday.html`.
 ## Test record
 
 - Source edits: in progress on this branch.
-- Static syntax/route checks: pending CI.
-- Browser visual test: not performed by the assistant.
-- Physical webcam/hand test: awaiting user.
+- Static JavaScript syntax and 61-route shared-engine checks: **PASS** on commit `b789aaa1de1880cc14bc2be76bdd14d81358531f` (GitHub Actions).
+- Browser visual/runtime test: not performed by the assistant.
+- Physical webcam/hand test: awaiting user; do not mark the pilot `হাতে পরীক্ষিত` yet.
