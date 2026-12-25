@@ -164,6 +164,10 @@ const handEngine=createLabEngine({
       magnet.rotation.z+=event.delta;
     }else if(event.type==='tilt'){
       magnet.rotation.y+=event.delta;
+    }else if(event.type==='rotate'){
+      $('#gesture-status').textContent='OPEN PALM · ROTATE THE SCENE';
+    }else if(event.type==='zoom'){
+      $('#gesture-status').textContent='TWO HANDS · CAMERA ZOOM';
     }
   }
 });
