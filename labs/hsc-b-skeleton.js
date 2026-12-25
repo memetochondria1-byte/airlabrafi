@@ -105,6 +105,7 @@ export function mount(item) {
     '<div class="skeleton-bone-en" id="skeleton-bone-en">No bone selected</div>',
     '<div class="skeleton-divider"></div>',
     '<div class="skeleton-load-status" id="skeleton-load-status">লোড হচ্ছে · Loading original Z-Anatomy model…</div>',
+    '<div class="skeleton-action-status" id="skeleton-action-status">READY · PINCH A BONE</div>',
     '<div class="skeleton-count" id="skeleton-count">257 INDIVIDUAL BONE OBJECTS</div>',
     '<p class="skeleton-help" id="skeleton-help">কঙ্কালের যেকোনো অস্থির ওপর pinch করুন। অস্থিটি আলাদা করে টেনে আনুন, কবজি ঘুরিয়ে twist করুন, তারপর ছেড়ে দিন।</p>',
     '<div class="skeleton-gesture-legend"><span><i>①</i> PINCH · ধরুন</span><span><i>②</i> TWIST · ঘোরান</span><span><i>③</i> RELEASE · ফিরিয়ে দিন</span></div>'
@@ -119,6 +120,7 @@ export function mount(item) {
     '.skeleton-bone-en{margin-top:2px;font:11px "DM Sans",sans-serif;color:#e3f0eb;overflow-wrap:anywhere}',
     '.skeleton-divider{height:1px;background:rgba(182,226,215,.13);margin:13px 0}',
     '.skeleton-load-status{font:10px/1.6 "DM Sans","Hind Siliguri",sans-serif;color:#b4d4c9}',
+    '.skeleton-action-status{margin-top:8px;font:8px/1.5 "DM Mono",monospace;letter-spacing:.45px;color:#72e2ca}',
     '.skeleton-count{margin-top:9px;font:8px "DM Mono",monospace;letter-spacing:.8px;color:#72e2ca}',
     '.skeleton-help{font:10px/1.75 "Hind Siliguri","DM Sans",sans-serif;color:#a9c7be;margin:12px 0 0}',
     '.skeleton-gesture-legend{display:grid;gap:7px;margin-top:13px;padding-top:12px;border-top:1px solid rgba(182,226,215,.1);font:8px "DM Mono",monospace;letter-spacing:.4px;color:#a9c7be}',
@@ -197,11 +199,14 @@ export function mount(item) {
   const boneBn = detail.querySelector('#skeleton-bone-bn');
   const boneEn = detail.querySelector('#skeleton-bone-en');
   const loadStatus = detail.querySelector('#skeleton-load-status');
+  const actionStatus = detail.querySelector('#skeleton-action-status');
   const countLabel = detail.querySelector('#skeleton-count');
   const help = detail.querySelector('#skeleton-help');
   const caption = root.querySelector('#lab3d-gesture');
 
   function showStep(index, title, bn, en, status) {
+    const statusNode = root.querySelector('#plab-gesture-status');
+    if (statusNode && status) statusNode.textContent = status;
     window.dispatchEvent(new CustomEvent('protiva:lab-step', {
       detail: {
         step: index, total: 5, title, bn, en,
@@ -218,7 +223,7 @@ export function mount(item) {
 
   function setActionStatus(message) {
     if (caption) caption.textContent = message;
-    if (help) help.textContent = message;
+    if (actionStatus) actionStatus.textContent = message;
   }
 
   function materialList(mesh) {
@@ -504,7 +509,9 @@ export function mount(item) {
     loaded = true;
     if (result) result.textContent = String(bones.length);
     if (countLabel) countLabel.textContent = bones.length + ' SEPARATE BONE OBJECTS';
-    if (loadStatus) loadStatus.textContent = 'MODEL READY · Z-ANATOMY · CC BY-SA 4.0';
+    if (loadStatus) loadStatus.textContent = bones.length === EXPECTED_BONES
+      ? 'MODEL READY · Z-ANATOMY · CC BY-SA 4.0'
+      : 'MODEL READY · ' + bones.length + ' OBJECTS (EXPECTED ' + EXPECTED_BONES + ')';
     setActionStatus('PINCH A BONE · TWIST TO ROTATE · RELEASE TO SNAP BACK');
     showStep(0, 'অস্থি নির্বাচন করুন', 'কঙ্কালের যেকোনো অস্থির ওপর pinch করে ধরুন।', 'Pinch any individual bone to pick it up.', 'READY · ' + bones.length + ' INDIVIDUAL BONES');
     toast('বাস্তব কঙ্কাল মডেল লোড হয়েছে · Skeleton model loaded');
