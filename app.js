@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createHandInput} from './labs/hand-tracking.js?v=20261225-1';
 
 const $ = (selector) => document.querySelector(selector);
 const video = $('#camera');
@@ -6,6 +7,7 @@ const lab = $('#lab');
 const sceneHost = $('#scene');
 const cursorCanvas = $('#hand-cursor');
 const cursorCtx = cursorCanvas.getContext('2d');
+const handInput = createHandInput();
 
 const state = {
   x: -2.15, targetX: -2.15, velocity: 0, turns: 120, speed: 1,
@@ -152,23 +154,26 @@ function isVSign(lm){return fingerUp(lm,8,6)&&fingerUp(lm,12,10)&&!fingerUp(lm,1
 function handPoint(lm){return {x:1-lm[8].x,y:lm[8].y};}
 function handleHands(hands,now){
   state.hands=hands;
-  if(!hands.length){state.cursor=null;state.pinch=false;state.wasPinching=false;$('#gesture-status').textContent=state.tutorial?steps[state.step].status:'HAND NOT DETECTED';return;}
-  const primary=hands[0],p=handPoint(primary);
-  const screenX=p.x*innerWidth,screenY=p.y*innerHeight;
-  const pinchDist=Math.hypot(primary[4].x-primary[8].x,primary[4].y-primary[8].y);
-  const pinching=pinchDist<.052;
-  state.cursor={x:screenX,y:screenY,pinch:pinching};
-  if(pinching){setTargetFromScreen(screenX);state.pinch=true;$('#gesture-status').textContent='MAGNET GRABBED · MOVE YOUR HAND';if(state.tutorial&&state.step===0)setStep(1);}
-  else {state.pinch=false;if(state.wasPinching)$('#gesture-status').textContent='MAGNET RELEASED';}
-  state.wasPinching=pinching;
-
-  const bothOpen=hands.length>=2&&isOpenHand(hands[0])&&isOpenHand(hands[1]);
-  if(bothOpen&&!state.twoOpen&&now-state.lastReset>1800){setMagnetTarget(-2.15);state.lastReset=now;showToast('Experiment reset');}
-  state.twoOpen=bothOpen;
-
-  const v=isVSign(primary);
-  if(v){if(!state.vSince)state.vSince=now;if(now-state.vSince>1200&&!state.vLatched){toggleTutorial();state.vLatched=true;}}
-  else {state.vSince=0;state.vLatched=false;}
+  const input=hands.length?handInput.update(hands[0],now):handInput.lost(now);
+  if(!input.visible){
+    state.cursor=null;state.pinch=false;
+    if(input.released){state.wasPinching=false;$('#gesture-status').textContent='MAGNET RELEASED';}
+    else $('#gesture-status').textContent=state.tutorial?steps[state.step].status:'HAND NOT DETECTED';
+    return;
+  }
+  const primary=hands[0],p=input.point,screenX=p.x*innerWidth;
+  state.cursor={x:screenX,y:p.y*innerHeight,pinch:input.pinch};
+  if(input.pinch){setTargetFromScreen(screenX);state.pinch=true;$('#gesture-status').textContent='MAGNET GRABBED · MOVE YOUR HAND';if(state.tutorial&&state.step===0)setStep(1);}
+  else {state.pinch=false;if(input.released)$('#gesture-status').textContent='MAGNET RELEASED';}
+  state.wasPinching=input.pinch;
+  if(hands.length){
+    const bothOpen=hands.length>=2&&isOpenHand(hands[0])&&isOpenHand(hands[1]);
+    if(bothOpen&&!state.twoOpen&&now-state.lastReset>1800){setMagnetTarget(-2.15);state.lastReset=now;showToast('Experiment reset');}
+    state.twoOpen=bothOpen;
+    const v=isVSign(primary);
+    if(v){if(!state.vSince)state.vSince=now;if(now-state.vSince>1200&&!state.vLatched){toggleTutorial();state.vLatched=true;}}
+    else {state.vSince=0;state.vLatched=false;}
+  }
 }
 let lastVideoTime=-1,handLoop=false;
 async function startCamera(){
@@ -224,7 +229,7 @@ function runHandLoop(){
   };requestAnimationFrame(loop);
 }
 function stopCamera(){
-  state.tracking=false;state.cameraOn=false;handLoop=false;state.cursor=null;state.hands=[];
+  state.tracking=false;state.cameraOn=false;handLoop=false;state.cursor=null;state.hands=[];state.wasPinching=false;state.pinch=false;handInput.reset();
   if(state.stream)state.stream.getTracks().forEach(t=>t.stop());state.stream=null;
   if(state.tracker){state.tracker.close();state.tracker=null;}
   video.srcObject=null;video.classList.remove('ready');$('#camera-state').classList.remove('on');
