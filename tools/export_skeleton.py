@@ -24,7 +24,8 @@ SKELETON_TERMS = (
     "sistema oseo", "esqueleto", "skelet",
 )
 EXCLUDE_TERMS = (
-    "muscle", "muscular", "ligament", "tendon", "cartilage", "sinus of", "skin",
+    "muscle", "muscular", "ligament", "tendon", "cartilage", "sinus of", "cells of", "skin",
+    "tooth", "teeth", "canine", "molar", "premolar", "incisor",
     "arter", "vein", "nerve", "organ", "label", "annotation", "text",
     "musculo", "ligament", "tendón", "cartílago",
 )
