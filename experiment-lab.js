@@ -658,6 +658,7 @@ export function mountExperimentLab(item, workflowSpec=null) {
     return hit?.object||null;
   };
   const onHandGesture=(event)=>{
+    const feedback=document.querySelector('#plab-gesture-status');
     if(event.type==='hover'){
       const expected=guidedSteps.length?resolvePart(guidedSteps[guidedIndex]?.target):null;
       if(handHoverTarget&&handHoverTarget!==event.target&&handHoverTarget!==handGuidedTarget&&handHoverTarget!==expected)glowGuided(handHoverTarget,false);
@@ -671,22 +672,28 @@ export function mountExperimentLab(item, workflowSpec=null) {
         if(event.target===expected||inside(expected,event.target)){handGuidedTarget=expected;handDragCompletesStep=true;glowGuided(expected,true);}
         else toastGuided(guidedSteps[guidedIndex]?.error||'হাইলাইট করা অংশটিই ধরুন।');
       }else handGuidedTarget=event.target||null;
+      if(feedback)feedback.textContent=handGuidedTarget?'PINCH · OBJECT GRABBED':'PINCH · AIM AT A HIGHLIGHTED PART';
     }else if(event.type==='move'){
-      handMoved=event.moved||handMoved;
+      handMoved=event.moved||handMoved;if(feedback&&handGuidedTarget)feedback.textContent='DRAGGING · KEEP HOLDING';
     }else if(event.type==='release'){
       if(handGuidedTarget&&handDragCompletesStep){
         glowGuided(handGuidedTarget,false);
         if(!event.lost&&handMoved>14)progressGuided();
         else if(!event.lost)toastGuided('বস্তুটি একটু সরিয়ে তারপর হাত ছেড়ে দিন।');
       }
-      handGuidedTarget=null;handDragCompletesStep=false;
+      handGuidedTarget=null;handDragCompletesStep=false;if(feedback)feedback.textContent=event.lost?'HAND LOST · OBJECT STAYS IN PLACE':'RELEASED · CHECK THE RESULT';
       if(handHoverTarget&&handHoverTarget!==handGuidedTarget)glowGuided(handHoverTarget,false);handHoverTarget=null;
     }else if(event.type==='lost'){
+      if(feedback)feedback.textContent='HAND NOT DETECTED · OBJECT STAYS IN PLACE';
       if(handHoverTarget&&handHoverTarget!==handGuidedTarget)glowGuided(handHoverTarget,false);handHoverTarget=null;
     }else if(event.type==='twist'&&event.target?.rotation){
-      event.target.rotation.y+=event.delta;
+      event.target.rotation.y+=event.delta;if(feedback)feedback.textContent='WRIST TWIST · OBJECT ROTATED';
     }else if(event.type==='tilt'&&event.target?.rotation){
-      event.target.rotation.x+=event.delta;
+      event.target.rotation.x+=event.delta;if(feedback)feedback.textContent='WRIST TILT · OBJECT ROTATED';
+    }else if(event.type==='rotate'){
+      if(feedback)feedback.textContent='OPEN PALM · ROTATING 3D SCENE';
+    }else if(event.type==='zoom'){
+      if(feedback)feedback.textContent='TWO HANDS · CAMERA ZOOM';
     }
   };
   const resetAll=()=>{
