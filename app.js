@@ -133,6 +133,7 @@ const handEngine=createLabEngine({
   host:sceneHost,scene,camera,renderer,
   cameraButton:$('#camera-toggle'),
   pointerControls:false,
+  pickTarget:()=>null,
   dwellEnabled:true,
   onReset:()=>{setMagnetTarget(-2.15);state.pinch=false;},
   onCameraState:live=>{
