@@ -1,18 +1,14 @@
 import * as THREE from 'three';
+import {createLabEngine} from './labs/engine.js?v=20261225-01';
 
 const $ = (selector) => document.querySelector(selector);
-const video = $('#camera');
 const lab = $('#lab');
 const sceneHost = $('#scene');
-const cursorCanvas = $('#hand-cursor');
-const cursorCtx = cursorCanvas.getContext('2d');
 
 const state = {
   x: -2.15, targetX: -2.15, velocity: 0, turns: 120, speed: 1,
   current: 0, emf: 0, previousFlux: 0, lastTime: performance.now(),
-  cameraOn: false, tracking: false, tracker: null, stream: null,
-  hands: [], pinch: false, wasPinching: false, cursor: null,
-  twoOpen: false, vSince: 0, vLatched: false, lastReset: 0, holdSince: 0,
+  cameraOn: false, pinch: false, cursor: null, holdSince: 0,
   tutorial: true, step: 0, lastStepAdvance: 0, dragging: false,
   toastTimer: 0
 };
@@ -116,8 +112,6 @@ const halo=new THREE.Mesh(new THREE.TorusGeometry(2.6,.006,4,128),new THREE.Mesh
 
 function resize(){
   const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
-  const dpr=Math.min(devicePixelRatio,2);cursorCanvas.width=Math.round(w*dpr);cursorCanvas.height=Math.round(h*dpr);
-  cursorCanvas.style.width=w+'px';cursorCanvas.style.height=h+'px';cursorCtx.setTransform(dpr,0,0,dpr,0,0);
   const mobile=w<620;apparatus.scale.setScalar(mobile?.78:1);
   apparatus.position.set(mobile?0:.65,mobile?.15:-.05,0);
 }
@@ -135,107 +129,45 @@ renderer.domElement.addEventListener('pointerup',()=>state.dragging=false);
 renderer.domElement.addEventListener('pointercancel',()=>state.dragging=false);
 renderer.domElement.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>0)setMagnetTarget(state.targetX+Math.sign(e.deltaY)*.12);},{passive:true});
 
-function drawHandCursor(){
-  const ctx=cursorCtx;ctx.clearRect(0,0,innerWidth,innerHeight);
-  if(!state.cursor)return;
-  const {x,y,pinch}=state.cursor;ctx.save();
-  ctx.strokeStyle=pinch?'#f3c18d':'#8af1d7';ctx.fillStyle=pinch?'rgba(243,193,141,.15)':'rgba(138,241,215,.12)';
-  ctx.lineWidth=1.5;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=16;
-  ctx.beginPath();ctx.arc(x,y,pinch?19:14,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(x-27,y);ctx.lineTo(x-9,y);ctx.moveTo(x+9,y);ctx.lineTo(x+27,y);ctx.moveTo(x,y-27);ctx.lineTo(x,y-9);ctx.moveTo(x,y+9);ctx.lineTo(x,y+27);ctx.stroke();
-  if(pinch){ctx.beginPath();ctx.arc(x,y,25,0,Math.PI*2);ctx.strokeStyle='rgba(243,193,141,.35)';ctx.stroke();}
-  ctx.restore();
-}
-function fingerUp(lm,tip,pip){return lm[tip].y<lm[pip].y-.015;}
-function isOpenHand(lm){return fingerUp(lm,8,6)&&fingerUp(lm,12,10)&&fingerUp(lm,16,14)&&fingerUp(lm,20,18);}
-function isVSign(lm){return fingerUp(lm,8,6)&&fingerUp(lm,12,10)&&!fingerUp(lm,16,14)&&!fingerUp(lm,20,18);}
-function handPoint(lm){return {x:1-lm[8].x,y:lm[8].y};}
-function handleHands(hands,now){
-  state.hands=hands;
-  if(!hands.length){state.cursor=null;state.pinch=false;state.wasPinching=false;$('#gesture-status').textContent=state.tutorial?steps[state.step].status:'HAND NOT DETECTED';return;}
-  const primary=hands[0],p=handPoint(primary);
-  const screenX=p.x*innerWidth,screenY=p.y*innerHeight;
-  const pinchDist=Math.hypot(primary[4].x-primary[8].x,primary[4].y-primary[8].y);
-  const pinching=pinchDist<.052;
-  state.cursor={x:screenX,y:screenY,pinch:pinching};
-  if(pinching){setTargetFromScreen(screenX);state.pinch=true;$('#gesture-status').textContent='MAGNET GRABBED · MOVE YOUR HAND';if(state.tutorial&&state.step===0)setStep(1);}
-  else {state.pinch=false;if(state.wasPinching)$('#gesture-status').textContent='MAGNET RELEASED';}
-  state.wasPinching=pinching;
-
-  const bothOpen=hands.length>=2&&isOpenHand(hands[0])&&isOpenHand(hands[1]);
-  if(bothOpen&&!state.twoOpen&&now-state.lastReset>1800){setMagnetTarget(-2.15);state.lastReset=now;showToast('Experiment reset');}
-  state.twoOpen=bothOpen;
-
-  const v=isVSign(primary);
-  if(v){if(!state.vSince)state.vSince=now;if(now-state.vSince>1200&&!state.vLatched){toggleTutorial();state.vLatched=true;}}
-  else {state.vSince=0;state.vLatched=false;}
-}
-let lastVideoTime=-1,handLoop=false;
-async function startCamera(){
-  if(!navigator.mediaDevices?.getUserMedia){showToast('Camera is not available in this browser');return;}
-  try{
-    $('#enable-camera').disabled=true;$('#camera-toggle').disabled=true;
-    state.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
-    video.srcObject=state.stream;await video.play();video.classList.add('ready');
-    // Load MediaPipe with a CDN fallback so a single blocked host does not stop camera setup.
-    let vision;
-    try {
-      vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
-    } catch (cdnError) {
-      console.warn('jsDelivr MediaPipe import failed; trying unpkg',cdnError);
-      vision=await import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/+esm');
-    }
-    let files;
-    try {
-      files=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-    } catch (cdnError) {
-      console.warn('jsDelivr MediaPipe WASM failed; trying unpkg',cdnError);
-      files=await vision.FilesetResolver.forVisionTasks('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/wasm');
-    }
-    const modelUrl='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-    const options={runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.55,minHandPresenceConfidence:.55,minTrackingConfidence:.55};
-    try {
-      state.tracker=await vision.HandLandmarker.createFromOptions(files,{...options,baseOptions:{modelAssetPath:modelUrl,delegate:'GPU'}});
-    } catch (gpuError) {
-      console.warn('GPU hand tracking unavailable; retrying on CPU',gpuError);
-      state.tracker=await vision.HandLandmarker.createFromOptions(files,{...options,baseOptions:{modelAssetPath:modelUrl,delegate:'CPU'}});
-    }
-    state.cameraOn=true;state.tracking=true;$('#camera-state').classList.add('on');$('#camera-state span').textContent='Camera live';
-    $('#camera-toggle').textContent='◉';$('#camera-toggle').setAttribute('aria-label','Stop camera');
-    $('#permission-screen').classList.add('hidden');showToast('Camera ready · pinch to grab');
-    runHandLoop();
-  }catch(error){
-    console.error(error);stopCamera();$('#permission-screen').classList.remove('hidden');
-    const reason=error.name==='NotAllowedError'?'Camera permission denied. Allow camera access in Chrome site settings.':error.name==='NotFoundError'?'No camera was found on this device.':error.name==='NotReadableError'?'Camera is busy in another app. Close other camera apps and retry.':error.name==='SecurityError'?'Camera requires a secure HTTPS page.':'Camera setup failed: '+(error.message||error.name||'unknown error');
+const handEngine=createLabEngine({
+  host:sceneHost,scene,camera,renderer,
+  cameraButton:$('#camera-toggle'),
+  pointerControls:false,
+  dwellEnabled:true,
+  onReset:()=>{setMagnetTarget(-2.15);state.pinch=false;},
+  onCameraState:live=>{
+    state.cameraOn=live;
+    $('#camera-state').classList.toggle('on',live);
+    $('#camera-state span').textContent=live?'Camera live':'Camera off';
+    $('#camera-toggle').setAttribute('aria-label',live?'Stop camera':'Enable camera');
+    if(live){$('#permission-screen').classList.add('hidden');showToast('Camera ready · pinch to grab');}
+  },
+  onCameraError:error=>{
+    $('#permission-screen').classList.remove('hidden');
+    const reason=error?.name==='NotAllowedError'?'Camera permission denied. Allow camera access in Chrome site settings.':error?.name==='NotFoundError'?'No camera was found on this device.':error?.name==='NotReadableError'?'Camera is busy in another app. Close other camera apps and retry.':'Camera setup failed: '+(error?.message||'unknown error');
     showToast(reason);
-    $('#enable-camera').disabled=false;$('#camera-toggle').disabled=false;
-  }
-}
-function runHandLoop(){
-  if(handLoop)return;handLoop=true;
-  const loop=()=>{
-    if(!state.tracking){handLoop=false;return;}
-    if(video.readyState>=2&&video.currentTime!==lastVideoTime){
-      lastVideoTime=video.currentTime;
-      const result=state.tracker.detectForVideo(video,performance.now());
-      handleHands(result.landmarks||[],performance.now());
+  },
+  onGesture:event=>{
+    const rect=sceneHost.getBoundingClientRect(),clientX=rect.left+(event.x||0);
+    if(event.type==='hover')state.cursor={x:clientX,y:rect.top+(event.y||0),pinch:state.pinch};
+    if(event.type==='press'){
+      state.pinch=true;setTargetFromScreen(clientX);
+      if(state.tutorial&&state.step===0)setStep(1);
+      $('#gesture-status').textContent='MAGNET GRABBED · MOVE YOUR HAND';
+    }else if(event.type==='move'&&state.pinch){
+      setTargetFromScreen(clientX);
+    }else if(event.type==='release'){
+      state.pinch=false;$('#gesture-status').textContent='MAGNET RELEASED';
+    }else if(event.type==='twist'){
+      magnet.rotation.z+=event.delta;
+    }else if(event.type==='tilt'){
+      magnet.rotation.y+=event.delta;
     }
-    drawHandCursor();requestAnimationFrame(loop);
-  };requestAnimationFrame(loop);
-}
-function stopCamera(){
-  state.tracking=false;state.cameraOn=false;handLoop=false;state.cursor=null;state.hands=[];
-  if(state.stream)state.stream.getTracks().forEach(t=>t.stop());state.stream=null;
-  if(state.tracker){state.tracker.close();state.tracker=null;}
-  video.srcObject=null;video.classList.remove('ready');$('#camera-state').classList.remove('on');
-  $('#camera-state span').textContent='Camera off';$('#camera-toggle').textContent='◎';
-  $('#camera-toggle').setAttribute('aria-label','Enable camera');$('#enable-camera').disabled=false;$('#camera-toggle').disabled=false;
-  drawHandCursor();
-}
-$('#enable-camera').addEventListener('click',startCamera);
-$('#camera-toggle').addEventListener('click',()=>state.cameraOn?stopCamera():startCamera());
+  }
+});
+$('#enable-camera').addEventListener('click',()=>handEngine.startCamera());
 $('#continue-mouse').addEventListener('click',()=>$('#permission-screen').classList.add('hidden'));
-addEventListener('beforeunload',stopCamera);
+addEventListener('beforeunload',()=>handEngine.dispose());
 
 function updateTutorialProgress(now){
   if(!state.tutorial)return;
@@ -290,7 +222,6 @@ function animate(now){
   updatePhysics(dt);
   coil.rotation.x=Math.sin(now*.00025)*.018;
   renderer.render(scene,camera);
-  if(!state.tracking)drawHandCursor();
 }
 requestAnimationFrame(animate);
 setStep(0);
