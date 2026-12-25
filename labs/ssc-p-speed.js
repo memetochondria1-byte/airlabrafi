@@ -1,5 +1,5 @@
 /* SSC inclined-plane lab: cart travel and a student-operated stopwatch. */
-import { mountExperimentLab } from '../experiment-lab.js?v=20261225-01?v=20261224-16';
+import { mountExperimentLab } from '../experiment-lab.js?v=20261225-01';
 const EXPERIMENT_ID="ssc-p-speed";
 const workflow={
  steps:[
