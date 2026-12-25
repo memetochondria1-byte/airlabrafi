@@ -33,7 +33,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import path from 'node:path';
-          const direct=new Set(['hsc-c-acid.js','hsc-b-skeleton.js','ssc-hm-function.js']);
+          const direct=new Set(['hsc-c-acid.js','hsc-b-skeleton.js','ssc-hm-function.js','hsc-b-mitosis.js']);
           const files=fs.readdirSync('labs').filter(name=>name.endsWith('.js')&&!['engine.js','shell.js','visuals.js'].includes(name));
           const errors=[];
           if(files.length!==61) errors.push('Expected 61 catalogue lab modules, found '+files.length);
