@@ -157,14 +157,14 @@ export function createLabEngine({
     }
     const bothOpen=hands.length>1&&openHand(hands[0])&&openHand(hands[1]);
     if(bothOpen){
-      const a=hands[0][9],b=hands[1][9];zoomCamera(Math.hypot(a.x-b.x,a.y-b.y));
-      setStatus('TWO HANDS · MOVE APART / TOGETHER TO ZOOM');
+      const a=hands[0][9],b=hands[1][9],span=Math.hypot(a.x-b.x,a.y-b.y);zoomCamera(span);
+      onGesture({type:'zoom',span,source:'hand'});
     }else{
       lastHandSpan=null;zoomDistance=null;
       if(openHand(lm)&&!pinch){
         if(openPoint){const dx=p.x-openPoint.x,dy=p.y-openPoint.y;scene.rotation.y+=dx/Math.max(1,host.clientWidth)*2.8;scene.rotation.x=THREE.MathUtils.clamp(scene.rotation.x+dy/Math.max(1,host.clientHeight)*2,-.8,.8);}
-        openPoint=p;setStatus('OPEN PALM · ROTATE 3D MODEL');
-      }else{openPoint=null;setStatus(pinch?(dragTarget?'PINCH · OBJECT GRABBED':'PINCH · NO OBJECT UNDER HAND'):'HAND TRACKED · PINCH TO GRAB');}
+        openPoint=p;onGesture({type:'rotate',source:'hand'});
+      }else{openPoint=null;}
     }
     lastPinch=pinch;
   }
