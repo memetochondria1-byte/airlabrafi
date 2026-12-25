@@ -1,6 +1,6 @@
 /* Dedicated SSC slide-calipers lab. Built, untested until camera confirmation. */
 import * as THREE from 'three';
-import {createLabEngine} from './engine.js?v=20261224-12';
+import {createLabEngine} from './engine.js?v=20261225-4';
 
 const ID='ssc-p-measure';
 const STEPS=[
