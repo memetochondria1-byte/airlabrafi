@@ -37,7 +37,7 @@ export function mount(item){
   .mitosis-actions{display:flex;gap:6px;flex-wrap:wrap}.mitosis-actions button{border:1px solid #47786d;border-radius:9px;background:#153632;color:#effff8;padding:7px 9px;font:inherit;cursor:pointer;min-height:36px}
   .mitosis-actions button:disabled{opacity:.35}.mitosis-actions button.active{background:#276b5d;border-color:#9ae9d4}
   .mitosis-step{color:#9fe4d2;font-size:11px;letter-spacing:.04em}.mitosis-observation{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #294743}
-  .mitosis-observation b{color:#f0c98d}.mitosis-legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mitosis-legend span{border:1px solid #355b53;border-radius:20px;padding:3px 7px;color:#b8d8ce;font-size:10px}
+  .mitosis-observation b{color:#f0c98d}.mitosis-table{width:100%;border-collapse:collapse;margin-top:9px;font-size:11px}.mitosis-table th,.mitosis-table td{text-align:left;padding:5px 6px;border-bottom:1px solid #294743}.mitosis-table td:last-child{color:#f0c98d}.mitosis-legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mitosis-legend span{border:1px solid #355b53;border-radius:20px;padding:3px 7px;color:#b8d8ce;font-size:10px}
   @media(max-width:720px){.mitosis-panel{max-height:52%;font-size:11px}.mitosis-panel h3{font-size:13px}}
   `;
   root.append(style);
@@ -56,6 +56,7 @@ export function mount(item){
       <button data-phase="telophase" disabled>Telophase</button>
     </div>
     <div class="mitosis-observation"><span>স্লাইড</span><b id="mitosis-slide-status">বসানো হয়নি</b><span>ফোকাস</span><b id="mitosis-focus-status">0%</b><span>শনাক্ত পর্যায়</span><b id="mitosis-count">0 / 4</b></div>
+    <table class="mitosis-table"><thead><tr><th>কোষ</th><th>পর্যায়</th><th>অবস্থা</th></tr></thead><tbody id="mitosis-observations"><tr data-phase="prophase"><td>১</td><td>Prophase</td><td>অপেক্ষমাণ</td></tr><tr data-phase="metaphase"><td>২</td><td>Metaphase</td><td>অপেক্ষমাণ</td></tr><tr data-phase="anaphase"><td>৩</td><td>Anaphase</td><td>অপেক্ষমাণ</td></tr><tr data-phase="telophase"><td>৪</td><td>Telophase</td><td>অপেক্ষমাণ</td></tr></tbody></table>
     <div class="mitosis-legend"><span>Pinch = ধরো/টানো</span><span>Wrist twist = knob</span><span>হাত স্থির = বোতাম</span></div>
   `;
   host.append(panel);
@@ -161,7 +162,8 @@ export function mount(item){
   const pickables=[slide,coarse,fine,...cellRoots,...phaseCards];
   const panelStep=panel.querySelector('#mitosis-step'),instruction=panel.querySelector('#mitosis-instruction');
   const fillBar=panel.querySelector('#mitosis-progress-fill'),slideStatus=panel.querySelector('#mitosis-slide-status'),focusStatus=panel.querySelector('#mitosis-focus-status'),countStatus=panel.querySelector('#mitosis-count');
-  const phaseButtons=[...panel.querySelectorAll('[data-phase]')];
+  const phaseButtons=[...panel.querySelectorAll('button[data-phase]')];
+  const observationRows=new Map([...panel.querySelectorAll('#mitosis-observations tr')].map(row=>[row.dataset.phase,row]));
   let slidePlaced=false,focus=0,selectedCell=null,identified=new Set(),lastHandX=null,disposed=false,raf=0,resizeObserver=null,engine=null;
   let phaseTargets=new Map();
 
@@ -193,6 +195,7 @@ export function mount(item){
     const correct=selectedCell.userData.phase===id;
     if(correct){
       identified.add(id);selectedCell.userData.identified=true;
+      const row=observationRows.get(id);if(row)row.lastElementChild.textContent='শনাক্ত হয়েছে';
       const card=phaseCards.find(c=>c.userData.phase===id);if(card)card.visible=false;
       selectedCell.scale.setScalar(1.25);
       selectedCell.children[1].material=gold;
@@ -246,6 +249,7 @@ export function mount(item){
 
   function reset(){
     slide.position.set(-2.15,.08,.35);slidePlaced=false;setFocus(0);identified.clear();selectedCell=null;
+    observationRows.forEach(row=>row.lastElementChild.textContent='অপেক্ষমাণ');
     cellRoots.forEach(c=>{c.scale.setScalar(1);c.children[1].material=mint;});
     phaseCards.forEach(c=>{c.visible=true;c.position.copy(c.userData.home);});
     updatePanel();
