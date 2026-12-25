@@ -180,7 +180,11 @@ export function createLabEngine({
     cameraButton.disabled=true;setStatus('REQUESTING CAMERA PERMISSION…');
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera API unavailable. Use HTTPS or a supported browser.');
-      stream=await timed(navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:540}}}),'Camera request',20000);
+      let requestExpired=false;
+      const cameraRequest=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:960},height:{ideal:540}}});
+      cameraRequest.then(lateStream=>{if(requestExpired||disposed)lateStream.getTracks().forEach(track=>track.stop());}).catch(()=>{});
+      try{stream=await timed(cameraRequest,'Camera request',20000);}catch(error){if(/timed out/i.test(error.message||''))requestExpired=true;throw error;}
+      if(disposed){stream.getTracks().forEach(track=>track.stop());stream=null;return;}
       video.srcObject=stream;await timed(video.play(),'Camera playback',12000);
       let vision;try{vision=await timed(import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm'),'Hand tracker download');}
       catch(e){vision=await timed(import('https://unpkg.com/@mediapipe/tasks-vision@0.10.14/+esm'),'Hand tracker fallback download');}
