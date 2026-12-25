@@ -21,8 +21,8 @@ This split explains why improvements to `labs/engine.js` did not automatically r
 
 All 61 catalogue routes and the Faraday reference page now import/use `labs/engine.js`:
 
-- Direct custom route: `hsc-c-acid`.
-- 60 route modules (57 thin wrappers + 3 workflow-specific modules) → `experiment-lab.js` → `labs/engine.js`.
+- Three dedicated custom routes: `hsc-c-acid`, `hsc-b-skeleton`, and `ssc-hm-function` import `labs/engine.js` directly.
+- The remaining 58 routes (55 thin wrappers + 3 workflow-specific modules) → `experiment-lab.js` → `labs/engine.js`.
 - Faraday: `app.js` → `labs/engine.js`; Faraday's induction simulation and magnet-specific response remain experiment-specific.
 - `labs/shell.js` remains presentation/UI only.
 
@@ -49,7 +49,7 @@ The generic route imports have a cache-version bump. The Acid lab, Faraday app, 
 
 Status meanings:
 - **বাকি** — experiment-specific interaction or required validation is not complete.
-- **তৈরি** — experiment-specific implementation is complete and passes source/build checks.
+- **তৈরি** — experiment-specific implementation is complete and passes source/build checks; camera/hand testing is still pending.
 - **হাতে পরীক্ষিত** — user has actually tested the lab with camera/hand tracking. Never set this status based only on source review or CI.
 
 ### SSC
@@ -78,7 +78,7 @@ Status meanings:
 | `ssc-a-soil` | Agriculture | experiment-lab.js | বাকি |
 | `ssc-a-storage` | Agriculture | experiment-lab.js | বাকি |
 | `ssc-a-timber` | Agriculture | experiment-lab.js | বাকি |
-| `ssc-hm-function` | Higher Mathematics | experiment-lab.js | বাকি |
+| `ssc-hm-function` | Higher Mathematics | Dedicated graph + shared engine | তৈরি |
 | `ssc-hm-log` | Higher Mathematics | experiment-lab.js | বাকি |
 | `ssc-hm-prob` | Higher Mathematics | experiment-lab.js | বাকি |
 | `ssc-hm-triangle` | Higher Mathematics | experiment-lab.js | বাকি |
@@ -97,10 +97,10 @@ Status meanings:
 | `hsc-b-mitosis` | Biology | experiment-lab.js | বাকি |
 | `hsc-b-mouthparts` | Biology | experiment-lab.js | বাকি |
 | `hsc-b-photo` | Biology | experiment-lab.js | বাকি |
-| `hsc-b-skeleton` | Biology | experiment-lab.js | বাকি |
+| `hsc-b-skeleton` | Biology | Dedicated Z-Anatomy + shared engine | তৈরি |
 | `hsc-b-specimens` | Biology | experiment-lab.js | বাকি |
 | `hsc-b-ts` | Biology | experiment-lab.js | বাকি |
-| `hsc-c-acid` | Chemistry | labs/engine.js | বাকি |
+| `hsc-c-acid` | Chemistry | Dedicated titration + shared engine | তৈরি |
 | `hsc-c-anion` | Chemistry | experiment-lab.js | বাকি |
 | `hsc-c-calorimetry` | Chemistry | experiment-lab.js | বাকি |
 | `hsc-c-cation` | Chemistry | experiment-lab.js | বাকি |
